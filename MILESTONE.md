@@ -82,3 +82,45 @@ No issues found! (ran in 3.9s)
 ## 6. One thing we will change before Milestone 2
 
 We will improve the overall UI design by replacing placeholder elements with meaningful, relevant widgets and making the interface more visually appealing and user-friendly.
+
+# Milestone 2 — Implementation Plan
+
+## User stories, data sources and repository contracts
+
+| Feature / user story | Data source | Repository contract |
+|---|---|---|
+| Register, login and restore session (US-03) | Firebase Auth and Firestore users/{uid} | register, signIn, signOut, restoreSession, updateProfile — asynchronous |
+| Browse, view, post and edit listings (US-01, US-03, US-04) | Firestore source of truth, Drift offline cache | Existing six listing methods through a cached repository |
+| Filter and sort (US-02) | Cached listing data; SharedPreferences for last filter | SettingsRepository: load and save |
+| Favourites (US-05) | Drift local storage, mirrored to Firestore | add, remove, listByUser, isFavorite — asynchronous |
+| Unfinished listing drafts | Drift | ListingDraftRepository: save, load, delete |
+| Area average rent | REST API | AreaStatsRepository.getAreaStats({subCity, neighbourhood, bedrooms}) |
+| Viewing requests (US-07) | Firestore | Existing four viewing-request methods |
+| Reports and moderation | Firestore | submit, list, resolve — asynchronous |
+| Theme, notifications, language and onboarding | SharedPreferences | Settings and onboarding repositories |
+
+Every screen that reads a repository must provide loading, error and empty states.
+
+## Data-source ownership
+
+| Member | Responsibility |
+|---|---|
+| Natnael | Repository contracts, shared state widgets and UI |
+| Lammi | SharedPreferences and asynchronous authentication contract |
+| Molalign | Drift database and local persistence |
+| Miruts | REST service, Firestore listings and viewing requests |
+| Lelisa | Firebase Auth, Firestore users, favourites mirror, reports and security rules |
+
+## Milestone 2 scope exclusions
+
+GPS-based nearby search, camera and gallery integration, AI description generation, and photo uploads are outside this milestone.
+
+## Integration decisions
+
+- The bootstrap layer is the application composition root.
+- Dependencies are initialized before ProviderScope is created.
+- Provider overrides connect production implementations while tests retain in-memory fakes.
+- Generated Freezed, JSON and Drift files are committed.
+- The REST API base URL is configurable using the API_BASE_URL Dart define.
+- Remote data is preferred; cached data is used when remote access fails.
+- Writes use a write-through cache policy.
