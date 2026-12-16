@@ -25,71 +25,75 @@ void main() {
     repository = InMemoryReportsRepository();
   });
 
-  test('submits and lists a report', () {
+  test('submits and lists a report', () async {
     final report = createReport();
 
-    repository.submit(report);
+    await repository.submit(report);
 
-    expect(repository.list(), [report]);
+    expect(await repository.list(), [report]);
   });
 
-  test('rejects duplicate unresolved reports from the same user', () {
-    repository.submit(createReport());
+  test('rejects duplicate unresolved reports from the same user', () async {
+    await repository.submit(createReport());
 
-    expect(
-      () => repository.submit(
+    await expectLater(
+      repository.submit(
         createReport(id: 'report-2'),
       ),
       throwsA(isA<StateError>()),
     );
   });
 
-  test('allows different users to report the same listing', () {
-    repository.submit(createReport());
+  test('allows different users to report the same listing', () async {
+    await repository.submit(createReport());
 
-    repository.submit(
+    await repository.submit(
       createReport(
         id: 'report-2',
         reporterId: 'user-2',
       ),
     );
 
-    expect(repository.list(), hasLength(2));
+    expect(await repository.list(), hasLength(2));
   });
 
-  test('allows the same user to report again after resolution', () {
-    repository.submit(createReport());
+  test('allows the same user to report again after resolution', () async {
+    await repository.submit(createReport());
 
-    repository.resolve('report-1');
+    await repository.resolve('report-1');
 
-    repository.submit(
+    await repository.submit(
       createReport(id: 'report-2'),
     );
 
-    expect(repository.list(), hasLength(2));
-    expect(repository.list().last.resolved, false);
+    final reports = await repository.list();
+
+    expect(reports, hasLength(2));
+    expect(reports.last.resolved, false);
   });
 
-  test('resolves a report', () {
-    repository.submit(createReport());
+  test('resolves a report', () async {
+    await repository.submit(createReport());
 
-    repository.resolve('report-1');
+    await repository.resolve('report-1');
 
-    expect(repository.list().single.resolved, true);
+    final reports = await repository.list();
+
+    expect(reports.single.resolved, true);
   });
 
-  test('throws when resolving an unknown report', () {
-    expect(
-      () => repository.resolve('missing-report'),
+  test('throws when resolving an unknown report', () async {
+    await expectLater(
+      repository.resolve('missing-report'),
       throwsA(isA<StateError>()),
     );
   });
 
-  test('rejects duplicate report IDs', () {
-    repository.submit(createReport());
+  test('rejects duplicate report IDs', () async {
+    await repository.submit(createReport());
 
-    expect(
-      () => repository.submit(
+    await expectLater(
+      repository.submit(
         createReport(
           listingId: 'listing-2',
         ),

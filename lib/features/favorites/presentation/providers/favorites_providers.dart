@@ -12,81 +12,79 @@ final favoritesRepositoryProvider = Provider<FavoritesRepository>(
 );
 
 final favoritesProvider =
-    NotifierProvider<FavoritesNotifier, List<Favorite>>(
+    AsyncNotifierProvider<FavoritesNotifier, List<Favorite>>(
   FavoritesNotifier.new,
 );
 
-class FavoritesNotifier extends Notifier<List<Favorite>> {
+class FavoritesNotifier extends AsyncNotifier<List<Favorite>> {
   @override
-  List<Favorite> build() {
+  Future<List<Favorite>> build() async {
     final user = ref.watch(currentUserProvider);
 
     if (user == null) return [];
 
-    return ref
-        .read(favoritesRepositoryProvider)
-        .listByUser(user.id);
+    return ref.read(favoritesRepositoryProvider).listByUser(user.id);
   }
 
-  void toggle(String listingId) {
+  Future<void> toggle(String listingId) async {
     final user = ref.read(currentUserProvider);
 
     if (user == null) return;
 
     final repository = ref.read(favoritesRepositoryProvider);
 
-    if (repository.isFavorite(
-      userId: user.id,
-      listingId: listingId,
-    )) {
-      repository.remove(
+    try {
+      final alreadyFavorite = await repository.isFavorite(
         userId: user.id,
         listingId: listingId,
       );
-    } else {
-      repository.add(
-        Favorite(
+
+      if (alreadyFavorite) {
+        await repository.remove(
           userId: user.id,
           listingId: listingId,
-          createdAt: DateTime.now(),
-        ),
-      );
+        );
+      } else {
+        await repository.add(
+          Favorite(
+            userId: user.id,
+            listingId: listingId,
+            createdAt: DateTime.now(),
+          ),
+        );
+      }
+
+      state = AsyncData(await repository.listByUser(user.id));
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+      rethrow;
     }
-
-    state = repository.listByUser(user.id);
   }
 
-  bool isFavorite(String listingId) {
-    final user = ref.read(currentUserProvider);
-
-    if (user == null) return false;
-
-    return ref.read(favoritesRepositoryProvider).isFavorite(
-      userId: user.id,
-      listingId: listingId,
-    );
-  }
-
-  void remove(String listingId) {
+  Future<void> remove(String listingId) async {
     final user = ref.read(currentUserProvider);
 
     if (user == null) return;
 
-    ref.read(favoritesRepositoryProvider).remove(
-      userId: user.id,
-      listingId: listingId,
-    );
+    final repository = ref.read(favoritesRepositoryProvider);
 
-    state = ref
-        .read(favoritesRepositoryProvider)
-        .listByUser(user.id);
+    try {
+      await repository.remove(
+        userId: user.id,
+        listingId: listingId,
+      );
+
+      state = AsyncData(await repository.listByUser(user.id));
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+      rethrow;
+    }
   }
 }
 
 final favoriteListingsProvider = FutureProvider<List<Listing>>(
   (ref) async {
-    final favorites = ref.watch(favoritesProvider);
-
+    final favorites = await ref.watch(favoritesProvider.future);
     final repository = ref.watch(listingRepositoryProvider);
 
     final listings = <Listing>[];
