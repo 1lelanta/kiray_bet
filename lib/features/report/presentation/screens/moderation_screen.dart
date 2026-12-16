@@ -11,6 +11,7 @@ import 'package:kiray_bet/features/listings/presentation/providers/listing_provi
 import 'package:kiray_bet/features/report/domain/report.dart';
 import 'package:kiray_bet/features/report/presentation/moderation_strings.dart';
 import 'package:kiray_bet/features/report/presentation/providers/reports_providers.dart';
+import 'package:kiray_bet/core/widgets/async_value_view.dart';
 
 class ModerationScreen extends ConsumerStatefulWidget {
   const ModerationScreen({super.key});
@@ -86,8 +87,31 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
                       ),
               ),
             ],
-          );
-        },
+            selected: {_showResolved},
+            onSelectionChanged: (selection) {
+              setState(() {
+                _showResolved = selection.first;
+              });
+            },
+          ),
+          SizedBox(height: 16),
+          Expanded(
+            child: filteredReports.isEmpty
+                ? EmptyState(
+                    icon: Icons.inbox_outlined,
+                    title: _showResolved
+                        ? ModerationStrings.noResolvedReports
+                        : ModerationStrings.noOpenReports,
+                  )
+                : ListView.separated(
+                    itemCount: filteredReports.length,
+                    separatorBuilder: (_, _) => SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      return ReportCard(report: filteredReports[index]);
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -121,21 +145,14 @@ class ReportCard extends ConsumerWidget {
     }
   }
 
-  Future<void> _resolveWithoutHiding(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  void _resolveWithoutHiding(BuildContext context, WidgetRef ref) {
     try {
       await ref.read(reportsProvider.notifier).resolve(report.id);
-
-      if (!context.mounted) return;
 
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(ModerationStrings.resolveSuccess)));
     } catch (_) {
-      if (!context.mounted) return;
-
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(ModerationStrings.actionError)));
     }
@@ -148,10 +165,15 @@ class ReportCard extends ConsumerWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: listing.when(
-          loading: () => Center(child: CircularProgressIndicator()),
-          error: (_, _) => Text(ModerationStrings.listingNotFound),
-          data: (item) {
+        child: AsyncValueView<Listing?>(
+          value: listing,
+          onRetry: () {
+            ref.invalidate(listingByIdProvider(report.listingId));
+          },
+          isEmpty: (item) => item == null,
+          emptyBuilder: () => Text(ModerationStrings.listingNotFound),
+          errorMessage: ModerationStrings.listingNotFound,
+          dataBuilder: (item) {
             if (item == null) {
               return Text(ModerationStrings.listingNotFound);
             }

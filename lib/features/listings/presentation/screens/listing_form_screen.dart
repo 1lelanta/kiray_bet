@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/async_value_view.dart';
 import '../../domain/listing.dart';
 import '../listing_strings.dart';
 import '../providers/listing_data_providers.dart';
@@ -9,6 +10,7 @@ import '../providers/listing_providers.dart';
 
 class ListingFormScreen extends ConsumerStatefulWidget {
   const ListingFormScreen({super.key, this.listingId});
+
   final String? listingId;
 
   @override
@@ -28,16 +30,19 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
   final _address = TextEditingController();
   final _latitude = TextEditingController(text: '8.995');
   final _longitude = TextEditingController(text: '38.789');
+
   String _subCity = 'Bole';
   ListingStatus _status = ListingStatus.available;
+
   final List<String> _photos = [];
   final Set<String> _amenities = {};
+
   Listing? _existing;
   bool _loaded = false;
 
   @override
   void dispose() {
-    for (final c in [
+    for (final controller in [
       _title,
       _description,
       _rent,
@@ -50,8 +55,9 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       _latitude,
       _longitude,
     ]) {
-      c.dispose();
+      controller.dispose();
     }
+
     super.dispose();
   }
 
@@ -59,180 +65,180 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
   Widget build(BuildContext context) {
     if (widget.listingId != null) {
       final found = ref.watch(listingByIdProvider(widget.listingId!));
-      return found.when(
-        loading: () =>
-            Scaffold(body: Center(child: CircularProgressIndicator())),
-        error: (e, s) =>
-            Scaffold(body: Center(child: Text(ListingStrings.error))),
-        data: (listing) {
-          if (listing == null) {
-            return Scaffold(
-              body: Center(child: Text(ListingStrings.notFound)),
-            );
-          }
-          if (ref.watch(currentOwnerIdProvider) != listing.ownerId) {
-            return Scaffold(
-              body: Center(child: Text(ListingStrings.signInRequired)),
-            );
-          }
-          if (!_loaded) _prefill(listing);
-          return _form();
-        },
-      );
-    }
-    if (ref.watch(currentOwnerIdProvider) == null) {
+
       return Scaffold(
-        body: Center(child: Text(ListingStrings.signInRequired)),
+        appBar: AppBar(title: Text(ListingStrings.editListing)),
+        body: AsyncValueView<Listing?>(
+          value: found,
+          onRetry: () {
+            ref.invalidate(listingByIdProvider(widget.listingId!));
+          },
+          isEmpty: (listing) => listing == null,
+          emptyBuilder: () => Center(child: Text(ListingStrings.notFound)),
+          errorMessage: ListingStrings.error,
+          dataBuilder: (listing) {
+            if (listing == null) {
+              return Center(child: Text(ListingStrings.notFound));
+            }
+
+            if (ref.watch(currentOwnerIdProvider) != listing.ownerId) {
+              return Center(child: Text(ListingStrings.signInRequired));
+            }
+
+            if (!_loaded) {
+              _prefill(listing);
+            }
+
+            return _formBody();
+          },
+        ),
       );
     }
-    return _form();
+
+    if (ref.watch(currentOwnerIdProvider) == null) {
+      return Scaffold(body: Center(child: Text(ListingStrings.signInRequired)));
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: Text(ListingStrings.addListing)),
+      body: _formBody(),
+    );
   }
 
-  Widget _form() => Scaffold(
-    appBar: AppBar(
-      title: Text(
-        widget.listingId == null
-            ? ListingStrings.addListing
-            : ListingStrings.editListing,
-      ),
-    ),
-    body: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _text(_title, ListingStrings.title, required: true),
-            ListingDescriptionField(
-              controller: _description,
-              values: ListingDraftValues(
-                subCity: _subCity,
-                neighbourhood: _neighbourhood.text,
-                rentBirr: int.tryParse(_rent.text),
-                bedrooms: int.tryParse(_bedrooms.text),
-                bathrooms: int.tryParse(_bathrooms.text),
-                amenities: _amenities.toList(),
-              ),
-              onChanged: () => setState(() {}),
+  Widget _formBody() => SingleChildScrollView(
+    padding: const EdgeInsets.all(16),
+    child: Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _text(_title, ListingStrings.title, required: true),
+          ListingDescriptionField(
+            controller: _description,
+            values: ListingDraftValues(
+              subCity: _subCity,
+              neighbourhood: _neighbourhood.text,
+              rentBirr: int.tryParse(_rent.text),
+              bedrooms: int.tryParse(_bedrooms.text),
+              bathrooms: int.tryParse(_bathrooms.text),
+              amenities: _amenities.toList(),
             ),
-            _text(
-              _rent,
-              ListingStrings.monthlyRent,
-              integer: true,
-              required: true,
-            ),
-            _text(
-              _deposit,
-              ListingStrings.depositMonths,
-              integer: true,
-              required: true,
-            ),
-            _text(
-              _bedrooms,
-              ListingStrings.bedrooms,
-              integer: true,
-              required: true,
-            ),
-            _text(
-              _bathrooms,
-              ListingStrings.bathrooms,
-              integer: true,
-              required: true,
-            ),
-            _text(_area, ListingStrings.area, number: true, required: true),
-            DropdownButtonFormField<String>(
-              initialValue: _subCity,
-              decoration: InputDecoration(
-                labelText: ListingStrings.subCity,
-              ),
-              items: ListingStrings.subCities
-                  .map((v) => DropdownMenuItem(value: v, child: Text(v)))
-                  .toList(),
-              onChanged: (v) => setState(() {
-                _subCity = v ?? _subCity;
-                final point = _subCityCoordinates[_subCity]!;
-                _latitude.text = '${point.$1}';
-                _longitude.text = '${point.$2}';
-              }),
-            ),
-            _text(_neighbourhood, ListingStrings.neighbourhood, required: true),
-            _text(_address, ListingStrings.address, required: true),
-            _text(
-              _latitude,
-              ListingStrings.latitude,
-              number: true,
-              required: true,
-              validator: (value) => _coordinate(value, min: 8.90, max: 9.10),
-            ),
-            _text(
-              _longitude,
-              ListingStrings.longitude,
-              number: true,
-              required: true,
-              validator: (value) => _coordinate(value, min: 38.67, max: 38.88),
-            ),
-            Text(ListingStrings.amenities),
-            Wrap(
-              spacing: 8,
-              children: ListingStrings.availableAmenities
+            onChanged: () => setState(() {}),
+          ),
+          _text(
+            _rent,
+            ListingStrings.monthlyRent,
+            integer: true,
+            required: true,
+          ),
+          _text(
+            _deposit,
+            ListingStrings.depositMonths,
+            integer: true,
+            required: true,
+          ),
+          _text(
+            _bedrooms,
+            ListingStrings.bedrooms,
+            integer: true,
+            required: true,
+          ),
+          _text(
+            _bathrooms,
+            ListingStrings.bathrooms,
+            integer: true,
+            required: true,
+          ),
+          _text(_area, ListingStrings.area, number: true, required: true),
+          DropdownButtonFormField<String>(
+            initialValue: _subCity,
+            decoration: InputDecoration(labelText: ListingStrings.subCity),
+            items: ListingStrings.subCities
+                .map(
+                  (value) => DropdownMenuItem(value: value, child: Text(value)),
+                )
+                .toList(),
+            onChanged: (value) => setState(() {
+              _subCity = value ?? _subCity;
+              final point = _subCityCoordinates[_subCity]!;
+              _latitude.text = '${point.$1}';
+              _longitude.text = '${point.$2}';
+            }),
+          ),
+          _text(_neighbourhood, ListingStrings.neighbourhood, required: true),
+          _text(_address, ListingStrings.address, required: true),
+          _text(
+            _latitude,
+            ListingStrings.latitude,
+            number: true,
+            required: true,
+            validator: (value) => _coordinate(value, min: 8.90, max: 9.10),
+          ),
+          _text(
+            _longitude,
+            ListingStrings.longitude,
+            number: true,
+            required: true,
+            validator: (value) => _coordinate(value, min: 38.67, max: 38.88),
+          ),
+          Text(ListingStrings.amenities),
+          Wrap(
+            spacing: 8,
+            children: ListingStrings.availableAmenities
+                .map(
+                  (amenity) => FilterChip(
+                    label: Text(amenity),
+                    selected: _amenities.contains(amenity),
+                    onSelected: (selected) => setState(() {
+                      if (selected) {
+                        _amenities.add(amenity);
+                      } else {
+                        _amenities.remove(amenity);
+                      }
+                    }),
+                  ),
+                )
+                .toList(),
+          ),
+          if (widget.listingId != null)
+            DropdownButtonFormField<ListingStatus>(
+              key: Key(ListingStrings.status),
+              initialValue: _status,
+              decoration: InputDecoration(labelText: ListingStrings.status),
+              items: ListingStatus.values
                   .map(
-                    (amenity) => FilterChip(
-                      label: Text(amenity),
-                      selected: _amenities.contains(amenity),
-                      onSelected: (selected) => setState(() {
-                        if (selected) {
-                          _amenities.add(amenity);
-                        } else {
-                          _amenities.remove(amenity);
-                        }
-                      }),
+                    (status) => DropdownMenuItem(
+                      value: status,
+                      child: Text(ListingStrings.listingStatusLabel(status)),
                     ),
                   )
                   .toList(),
+              onChanged: (value) {
+                setState(() => _status = value ?? _status);
+              },
             ),
-            if (widget.listingId != null)
-              DropdownButtonFormField<ListingStatus>(
-                key: Key(ListingStrings.status),
-                initialValue: _status,
-                decoration: InputDecoration(
-                  labelText: ListingStrings.status,
-                ),
-                items: ListingStatus.values
-                    .map(
-                      (status) => DropdownMenuItem(
-                        value: status,
-                        child: Text(
-                          ListingStrings.listingStatusLabel(status),
-                        ),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (v) => setState(() => _status = v ?? _status),
-              ),
-            Text('${ListingStrings.photos}: ${_photos.length}'),
-            TextButton.icon(
-              key: Key(ListingStrings.addPhoto),
-              onPressed: () => setState(
-                () => _photos.add('placeholder://photo-${_photos.length + 1}'),
-              ),
-              icon: Icon(Icons.add_photo_alternate_outlined),
-              label: Text(ListingStrings.addPhoto),
+          Text('${ListingStrings.photos}: ${_photos.length}'),
+          TextButton.icon(
+            key: Key(ListingStrings.addPhoto),
+            onPressed: () => setState(
+              () => _photos.add('placeholder://photo-${_photos.length + 1}'),
             ),
-            SizedBox(height: 16),
-            FilledButton(
-              key: Key(ListingStrings.saveListing),
-              onPressed: _save,
-              child: Text(ListingStrings.saveListing),
-            ),
-          ],
-        ),
+            icon: Icon(Icons.add_photo_alternate_outlined),
+            label: Text(ListingStrings.addPhoto),
+          ),
+          SizedBox(height: 16),
+          FilledButton(
+            key: Key(ListingStrings.saveListing),
+            onPressed: _save,
+            child: Text(ListingStrings.saveListing),
+          ),
+        ],
       ),
     ),
   );
 
   Widget _text(
-    TextEditingController c,
+    TextEditingController controller,
     String label, {
     bool number = false,
     bool integer = false,
@@ -240,7 +246,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     String? Function(String?)? validator,
   }) => TextFormField(
     key: Key(label),
-    controller: c,
+    controller: controller,
     onChanged: (_) => setState(() {}),
     keyboardType: number || integer ? TextInputType.number : TextInputType.text,
     decoration: InputDecoration(labelText: label),
@@ -250,21 +256,25 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
           if (required && (value == null || value.trim().isEmpty)) {
             return ListingStrings.required;
           }
+
           if ((number || integer) &&
               value != null &&
               value.trim().isNotEmpty &&
               num.tryParse(value) == null) {
             return ListingStrings.invalidNumber;
           }
+
           if ((number || integer) &&
               value != null &&
               num.tryParse(value) != null &&
               num.parse(value) < 0) {
             return ListingStrings.invalidNumber;
           }
+
           if (integer && value != null && int.tryParse(value) == null) {
             return ListingStrings.invalidNumber;
           }
+
           return null;
         },
   );
@@ -275,9 +285,11 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     required double max,
   }) {
     final coordinate = double.tryParse(value ?? '');
+
     if (coordinate == null || coordinate < min || coordinate > max) {
       return ListingStrings.coordinateError;
     }
+
     return null;
   }
 
@@ -303,16 +315,19 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+
     if (_photos.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ListingStrings.photoRequired)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ListingStrings.photoRequired)));
       return;
     }
+
     final ownerId = ref.read(currentOwnerIdProvider);
     if (ownerId == null) return;
+
     final previous = _existing;
     final now = DateTime.now();
+
     final listing = Listing(
       id: previous?.id ?? 'listing-${now.microsecondsSinceEpoch}',
       ownerId: ownerId,
@@ -334,18 +349,25 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       createdAt: previous?.createdAt ?? now,
       updatedAt: now,
     );
+
     final repo = ref.read(listingRepositoryProvider);
+
     if (previous == null) {
       await repo.addListing(listing);
     } else {
       await repo.updateListing(listing);
     }
+
     ref.invalidate(allListingsProvider);
     ref.invalidate(currentOwnerListingsProvider);
+
     if (previous != null) {
       ref.invalidate(listingByIdProvider(listing.id));
     }
-    if (mounted) context.pop();
+
+    if (mounted) {
+      context.pop();
+    }
   }
 }
 
@@ -357,9 +379,11 @@ class ListingDescriptionField extends StatelessWidget {
     this.builder,
     this.onChanged,
   });
+
   final TextEditingController controller;
   final ListingDraftValues values;
   final VoidCallback? onChanged;
+
   final Widget Function(
     BuildContext,
     ListingDraftValues,
@@ -375,9 +399,7 @@ class ListingDescriptionField extends StatelessWidget {
         onChanged: (_) => onChanged?.call(),
         minLines: 3,
         maxLines: 6,
-        decoration: InputDecoration(
-          labelText: ListingStrings.description,
-        ),
+        decoration: InputDecoration(labelText: ListingStrings.description),
       ),
       if (builder != null) builder!(context, values, controller),
     ],
@@ -404,7 +426,11 @@ class ListingDraftValues {
     this.bathrooms,
     this.amenities = const [],
   });
-  final String? subCity, neighbourhood;
-  final int? rentBirr, bedrooms, bathrooms;
+
+  final String? subCity;
+  final String? neighbourhood;
+  final int? rentBirr;
+  final int? bedrooms;
+  final int? bathrooms;
   final List<String> amenities;
 }

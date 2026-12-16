@@ -7,6 +7,8 @@ import 'package:kiray_bet/features/authentication/presentation/providers/authent
 import 'package:kiray_bet/features/listings/presentation/providers/listing_providers.dart';
 import 'package:kiray_bet/features/report/presentation/providers/reports_providers.dart';
 import 'package:kiray_bet/features/report/presentation/report_strings.dart';
+import 'package:kiray_bet/core/widgets/async_value_view.dart';
+import 'package:kiray_bet/features/listings/domain/listing.dart';
 
 class ReportScamScreen extends ConsumerStatefulWidget {
   const ReportScamScreen({super.key, required this.listingId});
@@ -102,10 +104,15 @@ class _ReportScamScreenState extends ConsumerState<ReportScamScreen> {
 
     return AppScaffold(
       title: ReportStrings.title,
-      body: listing.when(
-        loading: () => Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(ReportStrings.listingNotFound)),
-        data: (item) {
+      body: AsyncValueView<Listing?>(
+        value: listing,
+        onRetry: () {
+          ref.invalidate(listingByIdProvider(widget.listingId));
+        },
+        isEmpty: (item) => item == null,
+        emptyBuilder: () => Center(child: Text(ReportStrings.listingNotFound)),
+        errorMessage: ReportStrings.listingNotFound,
+        dataBuilder: (item) {
           if (item == null) {
             return Center(child: Text(ReportStrings.listingNotFound));
           }
@@ -141,7 +148,6 @@ class _ReportScamScreenState extends ConsumerState<ReportScamScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 SizedBox(height: 8),
-
                 RadioGroup<String>(
                   groupValue: _selectedReason,
                   onChanged: (value) {
@@ -162,7 +168,6 @@ class _ReportScamScreenState extends ConsumerState<ReportScamScreen> {
                     ],
                   ),
                 ),
-
                 if (_selectedReason == ReportStrings.other) ...[
                   SizedBox(height: 12),
                   TextFormField(
@@ -178,14 +183,11 @@ class _ReportScamScreenState extends ConsumerState<ReportScamScreen> {
                           (value == null || value.trim().isEmpty)) {
                         return ReportStrings.otherRequired;
                       }
-
                       return null;
                     },
                   ),
                 ],
-
                 SizedBox(height: 24),
-
                 ElevatedButton(
                   onPressed: _isSubmitting ? null : _submitReport,
                   child: Text(

@@ -6,9 +6,8 @@ import '../../../../core/constants/route_names.dart';
 import '../../../../core/formatters/birr_formatter.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/async_value_view.dart';
 import '../../../../core/widgets/empty_state.dart';
-import '../../../../core/widgets/error_view.dart';
-import '../../../../core/widgets/loading_view.dart';
 import '../../domain/listing.dart';
 import '../listing_strings.dart';
 import '../providers/listing_data_providers.dart';
@@ -18,21 +17,38 @@ import 'package:kiray_bet/features/favorites/presentation/widgets/favorite_butto
 
 class ListingDetailScreen extends ConsumerWidget {
   const ListingDetailScreen({super.key, required this.listingId});
+
   final String listingId;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final result = ref.watch(listingByIdProvider(listingId));
+
     return AppScaffold(
       title: ListingStrings.details,
-      body: result.when(
-        loading: () => LoadingView(),
-        error: (error, stack) => ErrorView(message: ListingStrings.error),
-        data: (listing) => listing == null
-            ? EmptyState(
-                icon: Icons.home_work_outlined,
-                title: ListingStrings.notFound,
-              )
-            : _Details(listing: listing),
+      body: AsyncValueView<Listing?>(
+        value: result,
+
+        onRetry: () {
+          ref.invalidate(listingByIdProvider(listingId));
+        },
+
+        isEmpty: (listing) => listing == null,
+
+        emptyBuilder: () => EmptyState(
+          icon: Icons.home_work_outlined,
+          title: ListingStrings.notFound,
+        ),
+
+        errorMessage: ListingStrings.error,
+
+        dataBuilder: (listing) {
+          if (listing == null) {
+            return const SizedBox.shrink();
+          }
+
+          return _Details(listing: listing);
+        },
       ),
     );
   }

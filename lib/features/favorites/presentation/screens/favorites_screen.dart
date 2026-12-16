@@ -1,10 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:kiray_bet/core/widgets/app_scaffold.dart';
 import 'package:kiray_bet/core/widgets/empty_state.dart';
-import 'package:kiray_bet/core/widgets/loading_view.dart';
+import 'package:kiray_bet/core/widgets/async_value_view.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
 import 'package:kiray_bet/features/favorites/presentation/providers/favorites_providers.dart';
 import 'package:kiray_bet/features/favorites/presentation/favorites_strings.dart';
@@ -34,21 +33,24 @@ class FavoritesScreen extends ConsumerWidget {
 
     return AppScaffold(
       title: FavoritesStrings.title,
-      body: listings.when(
-        loading: () => const LoadingView(),
-        error: (error, stack) => EmptyState(
-          icon: Icons.error_outline,
-          title: FavoritesStrings.loadError,
-        ),
-        data: (items) {
-          if (items.isEmpty) {
-            return EmptyState(
-              icon: Icons.favorite_border,
-              title: FavoritesStrings.emptyTitle,
-              message: FavoritesStrings.emptyMessage,
-            );
-          }
+      body: AsyncValueView<List<Listing>>(
+        value: listings,
 
+        onRetry: () {
+          ref.invalidate(favoriteListingsProvider);
+        },
+
+        isEmpty: (items) => items.isEmpty,
+
+        emptyBuilder: () => EmptyState(
+          icon: Icons.favorite_border,
+          title: FavoritesStrings.emptyTitle,
+          message: FavoritesStrings.emptyMessage,
+        ),
+
+        errorMessage: FavoritesStrings.loadError,
+
+        dataBuilder: (items) {
           return ListView.separated(
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -60,16 +62,11 @@ class FavoritesScreen extends ConsumerWidget {
                 children: [
                   ListingCard(
                     listing: listing,
-                    trailing: FavoriteButton(
-                      listingId: listing.id,
-                    ),
+                    trailing: FavoriteButton(listingId: listing.id),
                   ),
                   if (listing.status != ListingStatus.available)
                     Padding(
-                      padding: const EdgeInsets.only(
-                        left: 12,
-                        top: 4,
-                      ),
+                      padding: const EdgeInsets.only(left: 12, top: 4),
                       child: Chip(
                         label: Text(
                           ListingStrings.listingStatusLabel(listing.status),

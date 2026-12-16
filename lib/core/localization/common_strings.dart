@@ -16,6 +16,21 @@ abstract final class CommonStrings {
 
   static String perMonthFor(String languageCode) =>
       L10n.textFor('common.perMonth', '/ month', languageCode);
+
+  static String get somethingWentWrong =>
+    L10n.text(
+      'common.somethingWentWrong',
+      'Something went wrong. Please try again.',
+    );
+
+static String get noDataAvailable =>
+    L10n.text('common.noDataAvailable', 'No data available');
+
+static String get offlineMessage =>
+    L10n.text(
+      'common.offlineMessage',
+      'You are offline. Showing saved data.',
+    );
 }
 
 abstract final class NavigationStrings {

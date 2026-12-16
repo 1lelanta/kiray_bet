@@ -10,6 +10,7 @@ import '../../domain/listing.dart';
 import '../listing_strings.dart';
 import '../providers/listing_providers.dart';
 import '../widgets/listing_card.dart';
+import '../../../../core/widgets/async_value_view.dart';
 
 class ListingMapScreen extends ConsumerStatefulWidget {
   const ListingMapScreen({super.key});
@@ -19,18 +20,24 @@ class ListingMapScreen extends ConsumerStatefulWidget {
 
 class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
   String? _area;
+
   @override
   Widget build(BuildContext context) {
     final results = ref.watch(filteredListingsProvider);
+
     return AppScaffold(
       title: ListingStrings.map,
-      body: results.when(
-        loading: () => Center(child: CircularProgressIndicator()),
-        error: (e, s) => Center(child: Text(ListingStrings.error)),
-        data: (all) {
+      body: AsyncValueView<List<Listing>>(
+        value: results,
+        onRetry: () {
+          ref.invalidate(allListingsProvider);
+        },
+        errorMessage: ListingStrings.error,
+        dataBuilder: (all) {
           final listings = _area == null
               ? all
               : all.where((item) => item.subCity == _area).toList();
+
           return Column(
             children: [
               DropdownButtonFormField<String>(
@@ -123,10 +130,7 @@ class _AddisMapPainter extends CustomPainter {
   final List<Listing> listings;
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = Color(0xFFEAF0ED),
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = Color(0xFFEAF0ED));
     final road = Paint()
       ..color = Colors.white
       ..strokeWidth = 5;
