@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiray_bet/features/favorites/data/in_memory_favorites_repository.dart';
 import 'package:kiray_bet/features/favorites/domain/favorite.dart';
@@ -10,51 +9,51 @@ void main() {
     repository = InMemoryFavoritesRepository();
   });
 
-  test('adds and retrieves a favorite', () {
+  test('adds and retrieves a favorite', () async {
     final favorite = Favorite(
       userId: 'tenant-1',
       listingId: 'listing-1',
       createdAt: DateTime(2026, 11, 26),
     );
 
-    repository.add(favorite);
+    await repository.add(favorite);
 
-    final result = repository.listByUser('tenant-1');
+    final result = await repository.listByUser('tenant-1');
 
     expect(result, hasLength(1));
     expect(result.first.listingId, 'listing-1');
   });
 
-  test('does not add duplicate favorites', () {
+  test('does not add duplicate favorites', () async {
     final favorite = Favorite(
       userId: 'tenant-1',
       listingId: 'listing-1',
       createdAt: DateTime(2026, 11, 26),
     );
 
-    repository.add(favorite);
-    repository.add(favorite);
+    await repository.add(favorite);
+    await repository.add(favorite);
 
-    final result = repository.listByUser('tenant-1');
+    final result = await repository.listByUser('tenant-1');
 
     expect(result, hasLength(1));
   });
 
-  test('removes a favorite', () {
+  test('removes a favorite', () async {
     final favorite = Favorite(
       userId: 'tenant-1',
       listingId: 'listing-1',
       createdAt: DateTime(2026, 11, 26),
     );
 
-    repository.add(favorite);
-    repository.remove(
+    await repository.add(favorite);
+    await repository.remove(
       userId: 'tenant-1',
       listingId: 'listing-1',
     );
 
     expect(
-      repository.isFavorite(
+      await repository.isFavorite(
         userId: 'tenant-1',
         listingId: 'listing-1',
       ),
@@ -62,20 +61,8 @@ void main() {
     );
   });
 
-  test('keeps favorites separate between users', () {
-    repository.add(
-      Favorite(
-        userId: 'tenant-1',
-        listingId: 'listing-1',
-        createdAt: DateTime(2026, 11, 26),
-      ),
-    );
-
-    expect(repository.listByUser('tenant-2'), isEmpty);
-  });
-
-  test('checks whether a listing is a favorite', () {
-    repository.add(
+  test('keeps favorites separate between users', () async {
+    await repository.add(
       Favorite(
         userId: 'tenant-1',
         listingId: 'listing-1',
@@ -84,7 +71,22 @@ void main() {
     );
 
     expect(
-      repository.isFavorite(
+      await repository.listByUser('tenant-2'),
+      isEmpty,
+    );
+  });
+
+  test('checks whether a listing is a favorite', () async {
+    await repository.add(
+      Favorite(
+        userId: 'tenant-1',
+        listingId: 'listing-1',
+        createdAt: DateTime(2026, 11, 26),
+      ),
+    );
+
+    expect(
+      await repository.isFavorite(
         userId: 'tenant-1',
         listingId: 'listing-1',
       ),
@@ -92,7 +94,7 @@ void main() {
     );
 
     expect(
-      repository.isFavorite(
+      await repository.isFavorite(
         userId: 'tenant-1',
         listingId: 'listing-2',
       ),

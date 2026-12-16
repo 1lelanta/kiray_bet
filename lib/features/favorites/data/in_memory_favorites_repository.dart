@@ -8,8 +8,8 @@ class InMemoryFavoritesRepository implements FavoritesRepository {
   final List<Favorite> _favorites;
 
   @override
-  void add(Favorite favorite) {
-    if (isFavorite(
+  Future<void> add(Favorite favorite) async {
+    if (await isFavorite(
       userId: favorite.userId,
       listingId: favorite.listingId,
     )) {
@@ -20,10 +20,10 @@ class InMemoryFavoritesRepository implements FavoritesRepository {
   }
 
   @override
-  void remove({
+  Future<void> remove({
     required String userId,
     required String listingId,
-  }) {
+  }) async {
     _favorites.removeWhere(
       (favorite) =>
           favorite.userId == userId &&
@@ -32,17 +32,17 @@ class InMemoryFavoritesRepository implements FavoritesRepository {
   }
 
   @override
-  List<Favorite> listByUser(String userId) {
+  Future<List<Favorite>> listByUser(String userId) async {
     return List.unmodifiable(
       _favorites.where((favorite) => favorite.userId == userId),
     );
   }
 
   @override
-  bool isFavorite({
+  Future<bool> isFavorite({
     required String userId,
     required String listingId,
-  }) {
+  }) async {
     return _favorites.any(
       (favorite) =>
           favorite.userId == userId &&

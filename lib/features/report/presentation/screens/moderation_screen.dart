@@ -37,25 +37,54 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
       );
     }
 
-    final reports = ref.watch(reportsProvider);
-
-    final filteredReports = reports
-        .where((report) => report.resolved == _showResolved)
-        .toList();
+    final reportsAsync = ref.watch(reportsProvider);
 
     return AppScaffold(
       title: ModerationStrings.title,
-      body: Column(
-        children: [
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment<bool>(
-                value: false,
-                label: Text(ModerationStrings.open),
+      body: reportsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(child: Text(ModerationStrings.actionError)),
+        data: (reports) {
+          final filteredReports = reports
+              .where((report) => report.resolved == _showResolved)
+              .toList();
+
+          return Column(
+            children: [
+              SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment<bool>(
+                    value: false,
+                    label: Text(ModerationStrings.open),
+                  ),
+                  ButtonSegment<bool>(
+                    value: true,
+                    label: Text(ModerationStrings.resolved),
+                  ),
+                ],
+                selected: {_showResolved},
+                onSelectionChanged: (selection) {
+                  setState(() {
+                    _showResolved = selection.first;
+                  });
+                },
               ),
-              ButtonSegment<bool>(
-                value: true,
-                label: Text(ModerationStrings.resolved),
+              SizedBox(height: 16),
+              Expanded(
+                child: filteredReports.isEmpty
+                    ? EmptyState(
+                        icon: Icons.inbox_outlined,
+                        title: _showResolved
+                            ? ModerationStrings.noResolvedReports
+                            : ModerationStrings.noOpenReports,
+                      )
+                    : ListView.separated(
+                        itemCount: filteredReports.length,
+                        separatorBuilder: (_, _) => SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          return ReportCard(report: filteredReports[index]);
+                        },
+                      ),
               ),
             ],
             selected: {_showResolved},
@@ -99,7 +128,7 @@ class ReportCard extends ConsumerWidget {
           .read(listingRepositoryProvider)
           .updateListingStatus(report.listingId, ListingStatus.hidden);
 
-      ref.read(reportsProvider.notifier).resolve(report.id);
+      await ref.read(reportsProvider.notifier).resolve(report.id);
 
       ref.invalidate(allListingsProvider);
       ref.invalidate(listingByIdProvider(report.listingId));
@@ -118,7 +147,7 @@ class ReportCard extends ConsumerWidget {
 
   void _resolveWithoutHiding(BuildContext context, WidgetRef ref) {
     try {
-      ref.read(reportsProvider.notifier).resolve(report.id);
+      await ref.read(reportsProvider.notifier).resolve(report.id);
 
       ScaffoldMessenger.of(
         context,

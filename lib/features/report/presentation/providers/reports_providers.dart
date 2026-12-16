@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../features/authentication/presentation/providers/authentication_providers.dart';
@@ -11,20 +10,20 @@ final reportsRepositoryProvider = Provider<ReportsRepository>(
 );
 
 final reportsProvider =
-    NotifierProvider<ReportsNotifier, List<Report>>(
+    AsyncNotifierProvider<ReportsNotifier, List<Report>>(
   ReportsNotifier.new,
 );
 
-class ReportsNotifier extends Notifier<List<Report>> {
+class ReportsNotifier extends AsyncNotifier<List<Report>> {
   @override
-  List<Report> build() {
+  Future<List<Report>> build() {
     return ref.read(reportsRepositoryProvider).list();
   }
 
-  void submit({
+  Future<void> submit({
     required String listingId,
     required String reason,
-  }) {
+  }) async {
     final user = ref.read(currentUserProvider);
 
     if (user == null) {
@@ -42,20 +41,31 @@ class ReportsNotifier extends Notifier<List<Report>> {
 
     final repository = ref.read(reportsRepositoryProvider);
 
-    repository.submit(report);
-
-    state = repository.list();
+    try {
+      await repository.submit(report);
+      state = AsyncData(await repository.list());
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+      rethrow;
+    }
   }
 
-  void resolve(String reportId) {
+  Future<void> resolve(String reportId) async {
     final repository = ref.read(reportsRepositoryProvider);
 
-    repository.resolve(reportId);
-
-    state = repository.list();
+    try {
+      await repository.resolve(reportId);
+      state = AsyncData(await repository.list());
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+      rethrow;
+    }
   }
 
-  void refresh() {
-    state = ref.read(reportsRepositoryProvider).list();
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => ref.read(reportsRepositoryProvider).list(),
+    );
   }
 }

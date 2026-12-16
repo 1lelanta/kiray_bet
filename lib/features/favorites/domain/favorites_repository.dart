@@ -1,16 +1,16 @@
 import 'favorite.dart';
 
 abstract interface class FavoritesRepository {
-  void add(Favorite favorite);
+  Future<void> add(Favorite favorite);
 
-  void remove({
+  Future<void> remove({
     required String userId,
     required String listingId,
   });
 
-  List<Favorite> listByUser(String userId);
+  Future<List<Favorite>> listByUser(String userId);
 
-  bool isFavorite({
+  Future<bool> isFavorite({
     required String userId,
     required String listingId,
   });
