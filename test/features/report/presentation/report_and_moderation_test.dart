@@ -66,7 +66,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child:  MaterialApp(
+        child: MaterialApp(
           home: ModerationScreen(),
         ),
       ),
@@ -108,7 +108,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child:  MaterialApp(
+        child: MaterialApp(
           home: ModerationScreen(),
         ),
       ),
@@ -127,92 +127,96 @@ void main() {
     final updatedListing =
         await listingRepository.getListingById('listing-1');
 
+    final reports = await reportsRepository.list();
+
     expect(updatedListing?.status, ListingStatus.hidden);
-    expect(reportsRepository.list().single.resolved, isTrue);
+    expect(reports.single.resolved, isTrue);
   });
 
-  
-testWidgets('Other requires details before report submission',
-    (tester) async {
-  final listingRepository = InMemoryListingRepository(
-    initialListings: [createListing()],
-  );
+  testWidgets('Other requires details before report submission',
+      (tester) async {
+    final listingRepository = InMemoryListingRepository(
+      initialListings: [createListing()],
+    );
 
-  final reportsRepository = InMemoryReportsRepository();
+    final reportsRepository = InMemoryReportsRepository();
 
-  final container = ProviderContainer(
-    overrides: [
-      listingRepositoryProvider.overrideWith(
-        (ref) => listingRepository,
+    final container = ProviderContainer(
+      overrides: [
+        listingRepositoryProvider.overrideWith(
+          (ref) => listingRepository,
+        ),
+        reportsRepositoryProvider.overrideWith(
+          (ref) => reportsRepository,
+        ),
+      ],
+    );
+
+    addTearDown(container.dispose);
+
+    container.read(currentUserProvider.notifier).signIn(
+          email: 'tenant@kiray.demo',
+          password: 'Demo1234',
+        );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: ReportScamScreen(listingId: 'listing-1'),
+        ),
       ),
-      reportsRepositoryProvider.overrideWith(
-        (ref) => reportsRepository,
-      ),
-    ],
-  );
+    );
 
-  addTearDown(container.dispose);
+    await tester.pumpAndSettle();
 
-  container.read(currentUserProvider.notifier).signIn(
-        email: 'tenant@kiray.demo',
-        password: 'Demo1234',
-      );
+    expect(find.text('Listing: Test apartment'), findsOneWidget);
+    expect(find.text(ReportStrings.chooseReason), findsOneWidget);
+    expect(find.text(ReportStrings.other), findsOneWidget);
 
-  await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child:  MaterialApp(
-        home: ReportScamScreen(listingId: 'listing-1'),
-      ),
-    ),
-  );
+    await tester.tap(find.text(ReportStrings.other));
+    await tester.pumpAndSettle();
 
-  await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsOneWidget);
 
-  expect(find.text('Listing: Test apartment'), findsOneWidget);
-  expect(find.text(ReportStrings.chooseReason), findsOneWidget);
-  expect(find.text(ReportStrings.other), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(ReportStrings.submit),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
 
-  await tester.tap(find.text(ReportStrings.other));
-  await tester.pumpAndSettle();
+    final submitButton = find.byType(ElevatedButton);
 
-  expect(find.byType(TextFormField), findsOneWidget);
+    expect(submitButton, findsOneWidget);
 
-  await tester.scrollUntilVisible(
-    find.text(ReportStrings.submit),
-    300,
-    scrollable: find.byType(Scrollable).first,
-  );
+    await tester.tap(submitButton);
+    await tester.pumpAndSettle();
 
-  final submitButton = find.byType(ElevatedButton);
+    expect(find.text(ReportStrings.otherRequired), findsOneWidget);
+    expect(await reportsRepository.list(), isEmpty);
 
-  expect(submitButton, findsOneWidget);
+    await tester.enterText(
+      find.byType(TextFormField),
+      'The photos do not match the property.',
+    );
 
-  await tester.tap(submitButton);
-  await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text(ReportStrings.submit),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
 
-  expect(find.text(ReportStrings.otherRequired), findsOneWidget);
-  expect(reportsRepository.list(), isEmpty);
+    await tester.tap(submitButton);
+    await tester.pumpAndSettle();
 
-  await tester.enterText(
-    find.byType(TextFormField),
-    'The photos do not match the property.',
-  );
+    expect(find.text(ReportStrings.success), findsOneWidget);
 
-  await tester.scrollUntilVisible(
-    find.text(ReportStrings.submit),
-    300,
-    scrollable: find.byType(Scrollable).first,
-  );
+    final reports = await reportsRepository.list();
 
-  await tester.tap(submitButton);
-  await tester.pumpAndSettle();
-
-  expect(find.text(ReportStrings.success), findsOneWidget);
-  expect(reportsRepository.list(), hasLength(1));
-  expect(
-    reportsRepository.list().single.reason,
-    contains('The photos do not match the property.'),
-  );
-});
+    expect(reports, hasLength(1));
+    expect(
+      reports.single.reason,
+      contains('The photos do not match the property.'),
+    );
+  });
 }
