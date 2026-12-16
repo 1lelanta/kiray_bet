@@ -27,6 +27,21 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
   final Set<String> _amenities = {};
 
   @override
+  void initState() {
+    super.initState();
+
+    final filter = ref.read(listingFilterProvider);
+
+    _subCity = filter.subCity;
+    _neighbourhoodController.text = filter.neighbourhood ?? '';
+    _minController.text = filter.minRent?.toString() ?? '';
+    _maxController.text = filter.maxRent?.toString() ?? '';
+    _bedrooms = filter.bedrooms;
+    _sort = filter.sortOrder;
+    _amenities.addAll(filter.amenities);
+  }
+
+  @override
   void dispose() {
     _minController.dispose();
     _maxController.dispose();
@@ -43,14 +58,9 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
         children: [
           DropdownButtonFormField<String>(
             initialValue: _subCity,
-            decoration: InputDecoration(
-              labelText: ListingStrings.subCity,
-            ),
+            decoration: InputDecoration(labelText: ListingStrings.subCity),
             items: [
-              DropdownMenuItem(
-                value: null,
-                child: Text(ListingStrings.any),
-              ),
+              DropdownMenuItem(value: null, child: Text(ListingStrings.any)),
               ...subCities.map(
                 (value) => DropdownMenuItem(
                   value: value,
@@ -70,28 +80,19 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
             controller: _minController,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              labelText: ListingStrings.minRent,
-            ),
+            decoration: InputDecoration(labelText: ListingStrings.minRent),
           ),
           TextField(
             controller: _maxController,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              labelText: ListingStrings.maxRent,
-            ),
+            decoration: InputDecoration(labelText: ListingStrings.maxRent),
           ),
           DropdownButtonFormField<int>(
             initialValue: _bedrooms,
-            decoration: InputDecoration(
-              labelText: ListingStrings.bedrooms,
-            ),
+            decoration: InputDecoration(labelText: ListingStrings.bedrooms),
             items: [
-              DropdownMenuItem(
-                value: null,
-                child: Text(ListingStrings.any),
-              ),
+              DropdownMenuItem(value: null, child: Text(ListingStrings.any)),
               for (var i = 1; i <= 4; i++)
                 DropdownMenuItem(value: i, child: Text('$i+')),
             ],
@@ -144,10 +145,7 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
                 .toList(),
           ),
           SizedBox(height: 16),
-          FilledButton(
-            onPressed: _apply,
-            child: Text(ListingStrings.apply),
-          ),
+          FilledButton(onPressed: _apply, child: Text(ListingStrings.apply)),
           TextButton(
             onPressed: () {
               ref.read(listingFilterProvider.notifier).reset();
@@ -164,9 +162,8 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
     final min = int.tryParse(_minController.text);
     final max = int.tryParse(_maxController.text);
     if (min != null && max != null && min > max) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ListingStrings.rentRangeError)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ListingStrings.rentRangeError)));
       return;
     }
     ref

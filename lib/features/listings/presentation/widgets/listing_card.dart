@@ -6,6 +6,7 @@ import '../../../../../core/formatters/birr_formatter.dart';
 import '../../../../../core/localization/l10n.dart';
 import '../../domain/listing.dart';
 import '../listing_strings.dart';
+import '../widgets/listing_photo.dart';
 
 class ListingCard extends StatelessWidget {
   const ListingCard({super.key, required this.listing, this.trailing});
@@ -25,12 +26,14 @@ class ListingCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(
-                width: 88,
-                height: 88,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(color: Color(0xFFE1E8E5)),
-                  child: Icon(Icons.home_work_outlined, size: 34),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: ListingPhoto(
+                  photoUrl: listing.photoUrls.isNotEmpty
+                      ? listing.photoUrls.first
+                      : null,
+                  width: 88,
+                  height: 88,
                 ),
               ),
               const SizedBox(width: 12),
@@ -41,6 +44,8 @@ class ListingCard extends StatelessWidget {
                     Text(
                       L10n.localizedListingTitle(listing),
                       style: Theme.of(context).textTheme.titleMedium,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     Text(

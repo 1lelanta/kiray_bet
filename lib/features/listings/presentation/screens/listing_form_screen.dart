@@ -7,6 +7,7 @@ import '../../domain/listing.dart';
 import '../listing_strings.dart';
 import '../providers/listing_data_providers.dart';
 import '../providers/listing_providers.dart';
+import '../widgets/listing_photo.dart';
 
 class ListingFormScreen extends ConsumerStatefulWidget {
   const ListingFormScreen({super.key, this.listingId});
@@ -218,12 +219,47 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
               },
             ),
           Text('${ListingStrings.photos}: ${_photos.length}'),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (var index = 0; index < _photos.length; index++)
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: ListingPhoto(
+                        photoUrl: _photos[index],
+                        width: 100,
+                        height: 100,
+                      ),
+                    ),
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: IconButton(
+                        tooltip: ListingStrings.cancel,
+                        onPressed: () {
+                          setState(() => _photos.removeAt(index));
+                        },
+                        icon: const Icon(Icons.close),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+
           TextButton.icon(
             key: Key(ListingStrings.addPhoto),
             onPressed: () => setState(
               () => _photos.add('placeholder://photo-${_photos.length + 1}'),
             ),
-            icon: Icon(Icons.add_photo_alternate_outlined),
+            icon: const Icon(Icons.add_photo_alternate_outlined),
             label: Text(ListingStrings.addPhoto),
           ),
           SizedBox(height: 16),

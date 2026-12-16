@@ -16,12 +16,12 @@ void main() {
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
         ],
-        child:  MaterialApp(home: ListingFormScreen()),
+        child: MaterialApp(home: ListingFormScreen()),
       ),
     );
 
-    await _scrollTo(tester, find.byKey( Key(ListingStrings.saveListing)));
-    await tester.tap(find.byKey( Key(ListingStrings.saveListing)));
+    await _scrollTo(tester, find.byKey(Key(ListingStrings.saveListing)));
+    await tester.tap(find.byKey(Key(ListingStrings.saveListing)));
     await tester.pumpAndSettle();
 
     expect(find.text(ListingStrings.required), findsWidgets);
@@ -35,22 +35,22 @@ void main() {
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
         ],
-        child:  MaterialApp(home: ListingFormScreen()),
+        child: MaterialApp(home: ListingFormScreen()),
       ),
     );
     await _fillRequiredFields(tester);
 
     await _enterField(tester, ListingStrings.latitude, '10');
-    await _scrollTo(tester, find.byKey( Key(ListingStrings.saveListing)));
-    await tester.tap(find.byKey( Key(ListingStrings.saveListing)));
+    await _scrollTo(tester, find.byKey(Key(ListingStrings.saveListing)));
+    await tester.tap(find.byKey(Key(ListingStrings.saveListing)));
     await tester.pumpAndSettle();
-    await _scrollTo(tester, find.byKey( Key(ListingStrings.latitude)));
+    await _scrollTo(tester, find.byKey(Key(ListingStrings.latitude)));
     await tester.pumpAndSettle();
     expect(find.text(ListingStrings.coordinateError), findsOneWidget);
 
     await _enterField(tester, ListingStrings.latitude, '8.995');
-    await _scrollTo(tester, find.byKey( Key(ListingStrings.saveListing)));
-    await tester.tap(find.byKey( Key(ListingStrings.saveListing)));
+    await _scrollTo(tester, find.byKey(Key(ListingStrings.saveListing)));
+    await tester.tap(find.byKey(Key(ListingStrings.saveListing)));
     await tester.pumpAndSettle();
     expect(find.text(ListingStrings.photoRequired), findsOneWidget);
   });
@@ -61,16 +61,45 @@ void main() {
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
         ],
-        child:  MaterialApp(home: ListingFormScreen()),
+        child: MaterialApp(home: ListingFormScreen()),
       ),
     );
     await _fillRequiredFields(tester);
-    final addPhotoButton = find.byKey( Key(ListingStrings.addPhoto));
+    final addPhotoButton = find.byKey(Key(ListingStrings.addPhoto));
     await _scrollTo(tester, addPhotoButton);
     await tester.tap(addPhotoButton);
     await tester.pumpAndSettle();
 
     expect(find.text('${ListingStrings.photos}: 1'), findsOneWidget);
+  });
+
+  testWidgets('add form removes a photo when the remove button is tapped', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+        ],
+        child: MaterialApp(home: ListingFormScreen()),
+      ),
+    );
+
+    final addPhotoButton = find.byKey(Key(ListingStrings.addPhoto));
+
+    await _scrollTo(tester, addPhotoButton);
+    await tester.tap(addPhotoButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('${ListingStrings.photos}: 1'), findsOneWidget);
+
+    final removeButton = find.byTooltip(ListingStrings.cancel);
+    expect(removeButton, findsOneWidget);
+
+    await tester.tap(removeButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('${ListingStrings.photos}: 0'), findsOneWidget);
   });
 
   testWidgets('edit form shows not-found for an unknown listing ID', (
@@ -81,7 +110,7 @@ void main() {
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
         ],
-        child:  MaterialApp(
+        child: MaterialApp(
           home: ListingFormScreen(listingId: 'unknown-listing'),
         ),
       ),
@@ -97,18 +126,18 @@ void main() {
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
         ],
-        child:  MaterialApp(home: ListingFormScreen(listingId: 'bole-02')),
+        child: MaterialApp(home: ListingFormScreen(listingId: 'bole-02')),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text(ListingStrings.editListing), findsOneWidget);
-    await _scrollTo(tester, find.byKey( Key(ListingStrings.title)));
+    await _scrollTo(tester, find.byKey(Key(ListingStrings.title)));
     final titleField = tester.widget<TextFormField>(
-      find.byKey( Key(ListingStrings.title)),
+      find.byKey(Key(ListingStrings.title)),
     );
     expect(titleField.controller?.text, '3 bedroom home in Old Airport');
-    await _scrollTo(tester, find.byKey( Key(ListingStrings.status)));
+    await _scrollTo(tester, find.byKey(Key(ListingStrings.status)));
     expect(find.text(ListingStrings.status), findsOneWidget);
   });
 
@@ -146,15 +175,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await _scrollTo(tester, find.byKey( Key(ListingStrings.title)));
+    await _scrollTo(tester, find.byKey(Key(ListingStrings.title)));
     await tester.enterText(
-      find.byKey( Key(ListingStrings.title)),
+      find.byKey(Key(ListingStrings.title)),
       'Updated listing title',
     );
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    await _scrollTo(tester, find.byKey( Key(ListingStrings.saveListing)));
-    await tester.tap(find.byKey( Key(ListingStrings.saveListing)));
+    await _scrollTo(tester, find.byKey(Key(ListingStrings.saveListing)));
+    await tester.tap(find.byKey(Key(ListingStrings.saveListing)));
     await tester.pumpAndSettle();
 
     expect(find.text('Updated listing title'), findsOneWidget);
@@ -173,7 +202,7 @@ void main() {
             (ref) => InMemoryListingRepository(),
           ),
         ],
-        child:  MaterialApp(home: ListingFormScreen(listingId: 'bole-02')),
+        child: MaterialApp(home: ListingFormScreen(listingId: 'bole-02')),
       ),
     );
     await tester.pumpAndSettle();
