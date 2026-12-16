@@ -16,12 +16,10 @@ class ModerationScreen extends ConsumerStatefulWidget {
   const ModerationScreen({super.key});
 
   @override
-  ConsumerState<ModerationScreen> createState() =>
-      _ModerationScreenState();
+  ConsumerState<ModerationScreen> createState() => _ModerationScreenState();
 }
 
-class _ModerationScreenState
-    extends ConsumerState<ModerationScreen> {
+class _ModerationScreenState extends ConsumerState<ModerationScreen> {
   bool _showResolved = false;
 
   @override
@@ -38,146 +36,124 @@ class _ModerationScreenState
       );
     }
 
-    final reports = ref.watch(reportsProvider);
-
-    final filteredReports = reports
-        .where((report) => report.resolved == _showResolved)
-        .toList();
+    final reportsAsync = ref.watch(reportsProvider);
 
     return AppScaffold(
       title: ModerationStrings.title,
-      body: Column(
-        children: [
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment<bool>(
-                value: false,
-                label: Text(ModerationStrings.open),
+      body: reportsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(child: Text(ModerationStrings.actionError)),
+        data: (reports) {
+          final filteredReports = reports
+              .where((report) => report.resolved == _showResolved)
+              .toList();
+
+          return Column(
+            children: [
+              SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment<bool>(
+                    value: false,
+                    label: Text(ModerationStrings.open),
+                  ),
+                  ButtonSegment<bool>(
+                    value: true,
+                    label: Text(ModerationStrings.resolved),
+                  ),
+                ],
+                selected: {_showResolved},
+                onSelectionChanged: (selection) {
+                  setState(() {
+                    _showResolved = selection.first;
+                  });
+                },
               ),
-              ButtonSegment<bool>(
-                value: true,
-                label: Text(ModerationStrings.resolved),
+              SizedBox(height: 16),
+              Expanded(
+                child: filteredReports.isEmpty
+                    ? EmptyState(
+                        icon: Icons.inbox_outlined,
+                        title: _showResolved
+                            ? ModerationStrings.noResolvedReports
+                            : ModerationStrings.noOpenReports,
+                      )
+                    : ListView.separated(
+                        itemCount: filteredReports.length,
+                        separatorBuilder: (_, _) => SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          return ReportCard(report: filteredReports[index]);
+                        },
+                      ),
               ),
             ],
-            selected: {_showResolved},
-            onSelectionChanged: (selection) {
-              setState(() {
-                _showResolved = selection.first;
-              });
-            },
-          ),
-          SizedBox(height: 16),
-          Expanded(
-            child: filteredReports.isEmpty
-                ? EmptyState(
-                    icon: Icons.inbox_outlined,
-                    title: _showResolved
-                        ? ModerationStrings.noResolvedReports
-                        : ModerationStrings.noOpenReports,
-                  )
-                : ListView.separated(
-                    itemCount: filteredReports.length,
-                    separatorBuilder: (_, _) =>
-                        SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      return ReportCard(
-                        report: filteredReports[index],
-                      );
-                    },
-                  ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
 }
 
 class ReportCard extends ConsumerWidget {
-  const ReportCard({
-    super.key,
-    required this.report,
-  });
+  const ReportCard({super.key, required this.report});
 
   final Report report;
 
-  Future<void> _hideListing(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  Future<void> _hideListing(BuildContext context, WidgetRef ref) async {
     try {
       await ref
           .read(listingRepositoryProvider)
-          .updateListingStatus(
-            report.listingId,
-            ListingStatus.hidden,
-          );
+          .updateListingStatus(report.listingId, ListingStatus.hidden);
 
-      ref.read(reportsProvider.notifier).resolve(report.id);
+      await ref.read(reportsProvider.notifier).resolve(report.id);
 
-      // Refresh listing data so hidden listings disappear from Browse.
       ref.invalidate(allListingsProvider);
       ref.invalidate(listingByIdProvider(report.listingId));
 
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(ModerationStrings.hideSuccess),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ModerationStrings.hideSuccess)));
     } catch (_) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(ModerationStrings.actionError),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ModerationStrings.actionError)));
     }
   }
 
-  void _resolveWithoutHiding(
+  Future<void> _resolveWithoutHiding(
     BuildContext context,
     WidgetRef ref,
-  ) {
+  ) async {
     try {
-      ref.read(reportsProvider.notifier).resolve(report.id);
+      await ref.read(reportsProvider.notifier).resolve(report.id);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(ModerationStrings.resolveSuccess),
-        ),
-      );
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(ModerationStrings.resolveSuccess)));
     } catch (_) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(ModerationStrings.actionError),
-        ),
-      );
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ModerationStrings.actionError)));
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final listing = ref.watch(
-      listingByIdProvider(report.listingId),
-    );
+    final listing = ref.watch(listingByIdProvider(report.listingId));
 
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: listing.when(
-          loading: () => Center(
-            child: CircularProgressIndicator(),
-          ),
-          error: (_, _) => Text(
-            ModerationStrings.listingNotFound,
-          ),
+          loading: () => Center(child: CircularProgressIndicator()),
+          error: (_, _) => Text(ModerationStrings.listingNotFound),
           data: (item) {
             if (item == null) {
-              return Text(
-                ModerationStrings.listingNotFound,
-              );
+              return Text(ModerationStrings.listingNotFound);
             }
 
             return Column(
@@ -188,8 +164,12 @@ class ReportCard extends ConsumerWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 SizedBox(height: 8),
-                Text('${ModerationStrings.listingIdLabel}: ${report.listingId}'),
-                Text('${ModerationStrings.reporterIdLabel}: ${report.reporterId}'),
+                Text(
+                  '${ModerationStrings.listingIdLabel}: ${report.listingId}',
+                ),
+                Text(
+                  '${ModerationStrings.reporterIdLabel}: ${report.reporterId}',
+                ),
                 Text('${ModerationStrings.reasonLabel}: ${report.reason}'),
                 Text(
                   '${ModerationStrings.submittedLabel}: ${report.createdAt.toLocal()}',
@@ -206,23 +186,13 @@ class ReportCard extends ConsumerWidget {
                     runSpacing: 8,
                     children: [
                       OutlinedButton.icon(
-                        onPressed: () => _hideListing(
-                          context,
-                          ref,
-                        ),
+                        onPressed: () => _hideListing(context, ref),
                         icon: Icon(Icons.visibility_off),
-                        label: Text(
-                          ModerationStrings.hideListing,
-                        ),
+                        label: Text(ModerationStrings.hideListing),
                       ),
                       TextButton(
-                        onPressed: () => _resolveWithoutHiding(
-                          context,
-                          ref,
-                        ),
-                        child: Text(
-                          ModerationStrings.resolveWithoutHiding,
-                        ),
+                        onPressed: () => _resolveWithoutHiding(context, ref),
+                        child: Text(ModerationStrings.resolveWithoutHiding),
                       ),
                     ],
                   ),

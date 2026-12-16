@@ -61,7 +61,7 @@ class _ReportScamScreenState extends ConsumerState<ReportScamScreen> {
         reason = '$reason: ${_detailsController.text.trim()}';
       }
 
-      ref
+      await ref
           .read(reportsProvider.notifier)
           .submit(listingId: widget.listingId, reason: reason);
 
