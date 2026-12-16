@@ -12,6 +12,7 @@ import '../../domain/listing.dart';
 import '../listing_strings.dart';
 import '../providers/listing_data_providers.dart';
 import '../providers/listing_providers.dart';
+import '../widgets/listing_photo.dart';
 
 import 'package:kiray_bet/features/favorites/presentation/widgets/favorite_button.dart';
 
@@ -67,14 +68,21 @@ class _Details extends ConsumerWidget {
     final isOwner = ownerId == listing.ownerId;
     final isOwnListing = isOwner || tenantId == listing.ownerId;
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         FavoriteButton(listingId: listing.id),
-        SizedBox(
-          height: 180,
-          child: ColoredBox(
-            color: Color(0xFFE1E8E5),
-            child: Icon(Icons.home_work_outlined, size: 64),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            height: 220,
+            width: double.infinity,
+            child: ListingPhoto(
+              photoUrl: listing.photoUrls.isNotEmpty
+                  ? listing.photoUrls.first
+                  : null,
+              width: double.infinity,
+              height: 220,
+            ),
           ),
         ),
         SizedBox(height: 16),
