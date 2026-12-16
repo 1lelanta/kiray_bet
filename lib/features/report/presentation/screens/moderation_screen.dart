@@ -11,17 +11,16 @@ import 'package:kiray_bet/features/listings/presentation/providers/listing_provi
 import 'package:kiray_bet/features/report/domain/report.dart';
 import 'package:kiray_bet/features/report/presentation/moderation_strings.dart';
 import 'package:kiray_bet/features/report/presentation/providers/reports_providers.dart';
+import 'package:kiray_bet/core/widgets/async_value_view.dart';
 
 class ModerationScreen extends ConsumerStatefulWidget {
   const ModerationScreen({super.key});
 
   @override
-  ConsumerState<ModerationScreen> createState() =>
-      _ModerationScreenState();
+  ConsumerState<ModerationScreen> createState() => _ModerationScreenState();
 }
 
-class _ModerationScreenState
-    extends ConsumerState<ModerationScreen> {
+class _ModerationScreenState extends ConsumerState<ModerationScreen> {
   bool _showResolved = false;
 
   @override
@@ -77,12 +76,9 @@ class _ModerationScreenState
                   )
                 : ListView.separated(
                     itemCount: filteredReports.length,
-                    separatorBuilder: (_, _) =>
-                        SizedBox(height: 12),
+                    separatorBuilder: (_, _) => SizedBox(height: 12),
                     itemBuilder: (context, index) {
-                      return ReportCard(
-                        report: filteredReports[index],
-                      );
+                      return ReportCard(report: filteredReports[index]);
                     },
                   ),
           ),
@@ -93,91 +89,64 @@ class _ModerationScreenState
 }
 
 class ReportCard extends ConsumerWidget {
-  const ReportCard({
-    super.key,
-    required this.report,
-  });
+  const ReportCard({super.key, required this.report});
 
   final Report report;
 
-  Future<void> _hideListing(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  Future<void> _hideListing(BuildContext context, WidgetRef ref) async {
     try {
       await ref
           .read(listingRepositoryProvider)
-          .updateListingStatus(
-            report.listingId,
-            ListingStatus.hidden,
-          );
+          .updateListingStatus(report.listingId, ListingStatus.hidden);
 
       ref.read(reportsProvider.notifier).resolve(report.id);
 
-      // Refresh listing data so hidden listings disappear from Browse.
       ref.invalidate(allListingsProvider);
       ref.invalidate(listingByIdProvider(report.listingId));
 
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(ModerationStrings.hideSuccess),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ModerationStrings.hideSuccess)));
     } catch (_) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(ModerationStrings.actionError),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ModerationStrings.actionError)));
     }
   }
 
-  void _resolveWithoutHiding(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
+  void _resolveWithoutHiding(BuildContext context, WidgetRef ref) {
     try {
       ref.read(reportsProvider.notifier).resolve(report.id);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(ModerationStrings.resolveSuccess),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(ModerationStrings.resolveSuccess)));
     } catch (_) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(ModerationStrings.actionError),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ModerationStrings.actionError)));
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final listing = ref.watch(
-      listingByIdProvider(report.listingId),
-    );
+    final listing = ref.watch(listingByIdProvider(report.listingId));
 
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: listing.when(
-          loading: () => Center(
-            child: CircularProgressIndicator(),
-          ),
-          error: (_, _) => Text(
-            ModerationStrings.listingNotFound,
-          ),
-          data: (item) {
+        child: AsyncValueView<Listing?>(
+          value: listing,
+          onRetry: () {
+            ref.invalidate(listingByIdProvider(report.listingId));
+          },
+          isEmpty: (item) => item == null,
+          emptyBuilder: () => Text(ModerationStrings.listingNotFound),
+          errorMessage: ModerationStrings.listingNotFound,
+          dataBuilder: (item) {
             if (item == null) {
-              return Text(
-                ModerationStrings.listingNotFound,
-              );
+              return Text(ModerationStrings.listingNotFound);
             }
 
             return Column(
@@ -188,8 +157,12 @@ class ReportCard extends ConsumerWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 SizedBox(height: 8),
-                Text('${ModerationStrings.listingIdLabel}: ${report.listingId}'),
-                Text('${ModerationStrings.reporterIdLabel}: ${report.reporterId}'),
+                Text(
+                  '${ModerationStrings.listingIdLabel}: ${report.listingId}',
+                ),
+                Text(
+                  '${ModerationStrings.reporterIdLabel}: ${report.reporterId}',
+                ),
                 Text('${ModerationStrings.reasonLabel}: ${report.reason}'),
                 Text(
                   '${ModerationStrings.submittedLabel}: ${report.createdAt.toLocal()}',
@@ -206,23 +179,13 @@ class ReportCard extends ConsumerWidget {
                     runSpacing: 8,
                     children: [
                       OutlinedButton.icon(
-                        onPressed: () => _hideListing(
-                          context,
-                          ref,
-                        ),
+                        onPressed: () => _hideListing(context, ref),
                         icon: Icon(Icons.visibility_off),
-                        label: Text(
-                          ModerationStrings.hideListing,
-                        ),
+                        label: Text(ModerationStrings.hideListing),
                       ),
                       TextButton(
-                        onPressed: () => _resolveWithoutHiding(
-                          context,
-                          ref,
-                        ),
-                        child: Text(
-                          ModerationStrings.resolveWithoutHiding,
-                        ),
+                        onPressed: () => _resolveWithoutHiding(context, ref),
+                        child: Text(ModerationStrings.resolveWithoutHiding),
                       ),
                     ],
                   ),

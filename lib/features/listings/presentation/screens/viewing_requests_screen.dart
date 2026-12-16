@@ -8,6 +8,7 @@ import '../listing_strings.dart';
 import '../providers/listing_data_providers.dart';
 import '../providers/listing_providers.dart';
 import '../providers/viewing_request_providers.dart';
+import '../../../../core/widgets/async_value_view.dart';
 
 class ViewingRequestsScreen extends ConsumerWidget {
   const ViewingRequestsScreen({super.key, this.listingId});
@@ -26,63 +27,60 @@ class ViewingRequestsScreen extends ConsumerWidget {
               icon: Icon(Icons.event_available),
               label: Text(ListingStrings.requestViewing),
             ),
+
       body: ListView(
         children: [
-          tenant.when(
-            data: (items) => items.isEmpty
-                ? const SizedBox.shrink()
-                : _section(
-                    ListingStrings.myRequests,
-                    items,
-                    (item) => item.status == ViewingRequestStatus.pending
-                        ? TextButton(
-                            onPressed: () => _update(
-                              ref,
-                              item,
-                              ViewingRequestStatus.cancelled,
-                            ),
-                            child: Text(ListingStrings.cancel),
-                          )
-                        : Text(
-                            ListingStrings.viewingRequestStatusLabel(item.status),
-                          ),
-                  ),
-            loading: () => LinearProgressIndicator(),
-            error: (e, s) => Text(ListingStrings.error),
+          // Tenant's viewing requests
+          AsyncValueView<List<ViewingRequest>>(
+            value: tenant,
+            onRetry: () {
+              ref.invalidate(tenantViewingRequestsProvider);
+            },
+            isEmpty: (items) => items.isEmpty,
+            emptyBuilder: () => const SizedBox.shrink(),
+            errorMessage: ListingStrings.error,
+            dataBuilder: (items) => _section(
+              ListingStrings.myRequests,
+              items,
+              (item) => item.status == ViewingRequestStatus.pending
+                  ? TextButton(
+                      onPressed: () =>
+                          _update(ref, item, ViewingRequestStatus.cancelled),
+                      child: Text(ListingStrings.cancel),
+                    )
+                  : Text(ListingStrings.viewingRequestStatusLabel(item.status)),
+            ),
           ),
-          owner.when(
-            data: (items) => items.isEmpty
-                ? const SizedBox.shrink()
-                : _section(
-                    ListingStrings.requestsForMyListings,
-                    items,
-                    (item) => item.status == ViewingRequestStatus.pending
-                        ? Wrap(
-                            children: [
-                              TextButton(
-                                onPressed: () => _update(
-                                  ref,
-                                  item,
-                                  ViewingRequestStatus.accepted,
-                                ),
-                                child: Text(ListingStrings.accept),
-                              ),
-                              TextButton(
-                                onPressed: () => _update(
-                                  ref,
-                                  item,
-                                  ViewingRequestStatus.declined,
-                                ),
-                                child: Text(ListingStrings.decline),
-                              ),
-                            ],
-                          )
-                        : Text(
-                            ListingStrings.viewingRequestStatusLabel(item.status),
-                          ),
-                  ),
-            loading: () => LinearProgressIndicator(),
-            error: (e, s) => Text(ListingStrings.error),
+
+          // Owner's viewing requests
+          AsyncValueView<List<ViewingRequest>>(
+            value: owner,
+            onRetry: () {
+              ref.invalidate(ownerViewingRequestsProvider);
+            },
+            isEmpty: (items) => items.isEmpty,
+            emptyBuilder: () => const SizedBox.shrink(),
+            errorMessage: ListingStrings.error,
+            dataBuilder: (items) => _section(
+              ListingStrings.requestsForMyListings,
+              items,
+              (item) => item.status == ViewingRequestStatus.pending
+                  ? Wrap(
+                      children: [
+                        TextButton(
+                          onPressed: () =>
+                              _update(ref, item, ViewingRequestStatus.accepted),
+                          child: Text(ListingStrings.accept),
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              _update(ref, item, ViewingRequestStatus.declined),
+                          child: Text(ListingStrings.decline),
+                        ),
+                      ],
+                    )
+                  : Text(ListingStrings.viewingRequestStatusLabel(item.status)),
+            ),
           ),
         ],
       ),
@@ -120,9 +118,8 @@ class ViewingRequestsScreen extends ConsumerWidget {
     final listing = await ref.read(listingByIdProvider(listingId!).future);
     if (!context.mounted) return;
     if (tenantId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ListingStrings.signInRequired)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ListingStrings.signInRequired)));
       return;
     }
     if (listing == null) {
@@ -171,9 +168,7 @@ class ViewingRequestsScreen extends ConsumerWidget {
         content: TextField(
           controller: messageController,
           maxLines: 3,
-          decoration: InputDecoration(
-            hintText: ListingStrings.messageHint,
-          ),
+          decoration: InputDecoration(hintText: ListingStrings.messageHint),
         ),
         actions: [
           TextButton(

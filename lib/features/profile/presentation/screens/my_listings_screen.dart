@@ -11,12 +11,15 @@ import '../../../listings/domain/listing.dart';
 import '../../../listings/presentation/listing_strings.dart';
 import '../../../listings/presentation/providers/listing_data_providers.dart';
 import '../../../listings/presentation/providers/listing_providers.dart';
+import '../../../../core/widgets/async_value_view.dart';
 
 class MyListingsScreen extends ConsumerWidget {
   const MyListingsScreen({super.key});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final listings = ref.watch(currentOwnerListingsProvider);
+
     return AppScaffold(
       title: ListingStrings.myListings,
       floatingActionButton: FloatingActionButton.extended(
@@ -24,19 +27,22 @@ class MyListingsScreen extends ConsumerWidget {
         icon: Icon(Icons.add),
         label: Text(ListingStrings.add),
       ),
-      body: listings.when(
-        loading: () => Center(child: CircularProgressIndicator()),
-        error: (e, s) => Center(child: Text(ListingStrings.error)),
-        data: (items) => items.isEmpty
-            ? EmptyState(
-                icon: Icons.list_alt_outlined,
-                title: ListingStrings.noOwnerListings,
-              )
-            : ListView.builder(
-                itemCount: items.length,
-                itemBuilder: (context, index) =>
-                    _OwnerListingTile(listing: items[index]),
-              ),
+      body: AsyncValueView<List<Listing>>(
+        value: listings,
+        onRetry: () {
+          ref.invalidate(currentOwnerListingsProvider);
+        },
+        isEmpty: (items) => items.isEmpty,
+        emptyBuilder: () => EmptyState(
+          icon: Icons.list_alt_outlined,
+          title: ListingStrings.noOwnerListings,
+        ),
+        errorMessage: ListingStrings.error,
+        dataBuilder: (items) => ListView.builder(
+          itemCount: items.length,
+          itemBuilder: (context, index) =>
+              _OwnerListingTile(listing: items[index]),
+        ),
       ),
     );
   }
@@ -62,7 +68,7 @@ class _OwnerListingTile extends ConsumerWidget {
           ref.invalidate(allListingsProvider);
           ref.invalidate(listingByIdProvider(listing.id));
         },
-        itemBuilder: (context) =>  [
+        itemBuilder: (context) => [
           PopupMenuItem(
             value: ListingStatus.available,
             child: Text(ListingStrings.markAvailable),

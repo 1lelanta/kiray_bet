@@ -291,6 +291,10 @@ class L10n {
     "navigation.browse": "የቤት ኪራይ ይፈልጉ",
     "navigation.favourites": "ተወዳጆች",
     "navigation.profileAndSettings": "መገለጫ እና ቅንብሮች",
+    'common.somethingWentWrong':
+    'ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።',
+    'common.noDataAvailable': 'ምንም ውሂብ የለም።',
+    'common.offlineMessage': 'ከኢንተርኔት ጋር አልተገናኙም። የተቀመጠው ውሂብ እየታየ ነው።',
   };
   static String text(String key, String english) =>
       textFor(key, english, languageCode);
