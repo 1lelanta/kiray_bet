@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:kiray_bet/core/widgets/app_scaffold.dart';
 import 'package:kiray_bet/core/widgets/empty_state.dart';
+import 'package:kiray_bet/core/widgets/async_value_view.dart';
 import 'package:kiray_bet/features/authentication/domain/user_profile.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
 import 'package:kiray_bet/features/listings/domain/listing.dart';
@@ -11,7 +12,6 @@ import 'package:kiray_bet/features/listings/presentation/providers/listing_provi
 import 'package:kiray_bet/features/report/domain/report.dart';
 import 'package:kiray_bet/features/report/presentation/moderation_strings.dart';
 import 'package:kiray_bet/features/report/presentation/providers/reports_providers.dart';
-import 'package:kiray_bet/core/widgets/async_value_view.dart';
 
 class ModerationScreen extends ConsumerStatefulWidget {
   const ModerationScreen({super.key});
@@ -87,31 +87,8 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
                       ),
               ),
             ],
-            selected: {_showResolved},
-            onSelectionChanged: (selection) {
-              setState(() {
-                _showResolved = selection.first;
-              });
-            },
-          ),
-          SizedBox(height: 16),
-          Expanded(
-            child: filteredReports.isEmpty
-                ? EmptyState(
-                    icon: Icons.inbox_outlined,
-                    title: _showResolved
-                        ? ModerationStrings.noResolvedReports
-                        : ModerationStrings.noOpenReports,
-                  )
-                : ListView.separated(
-                    itemCount: filteredReports.length,
-                    separatorBuilder: (_, _) => SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      return ReportCard(report: filteredReports[index]);
-                    },
-                  ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -145,14 +122,21 @@ class ReportCard extends ConsumerWidget {
     }
   }
 
-  void _resolveWithoutHiding(BuildContext context, WidgetRef ref) {
+  Future<void> _resolveWithoutHiding(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     try {
       await ref.read(reportsProvider.notifier).resolve(report.id);
+
+      if (!context.mounted) return;
 
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(ModerationStrings.resolveSuccess)));
     } catch (_) {
+      if (!context.mounted) return;
+
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(ModerationStrings.actionError)));
     }
