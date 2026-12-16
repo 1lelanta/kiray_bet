@@ -1,9 +1,9 @@
 import 'report.dart';
 
 abstract interface class ReportsRepository {
-  void submit(Report report);
+  Future<void> submit(Report report);
 
-  List<Report> list();
+  Future<List<Report>> list();
 
-  void resolve(String reportId);
+  Future<void> resolve(String reportId);
 }
