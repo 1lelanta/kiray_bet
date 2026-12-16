@@ -8,16 +8,13 @@ class InMemoryReportsRepository implements ReportsRepository {
   final List<Report> _reports;
 
   @override
-  void submit(Report report) {
-    // Prevent duplicate report IDs.
+  Future<void> submit(Report report) async {
     if (_reports.any((item) => item.id == report.id)) {
       throw StateError(
         'A report with ID ${report.id} already exists.',
       );
     }
 
-    // A user cannot submit another unresolved report
-    // for the same listing.
     final alreadyReported = _reports.any(
       (item) =>
           item.listingId == report.listingId &&
@@ -35,12 +32,12 @@ class InMemoryReportsRepository implements ReportsRepository {
   }
 
   @override
-  List<Report> list() {
+  Future<List<Report>> list() async {
     return List.unmodifiable(_reports);
   }
 
   @override
-  void resolve(String reportId) {
+  Future<void> resolve(String reportId) async {
     final index = _reports.indexWhere(
       (report) => report.id == reportId,
     );
