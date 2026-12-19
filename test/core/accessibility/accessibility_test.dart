@@ -6,6 +6,7 @@ import 'package:kiray_bet/core/theme/app_theme.dart';
 import 'package:kiray_bet/features/authentication/data/in_memory_authentication_repository.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
 import 'package:kiray_bet/features/authentication/presentation/screens/login_screen.dart';
+import 'package:kiray_bet/features/favorites/presentation/favorites_strings.dart';
 import 'package:kiray_bet/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_listing_repository.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_viewing_request_repository.dart';
@@ -17,6 +18,7 @@ import 'package:kiray_bet/features/listings/presentation/screens/viewing_request
 import 'package:kiray_bet/features/listings/presentation/widgets/listing_photo.dart';
 import 'package:kiray_bet/features/onboarding/presentation/onboarding_strings.dart';
 import 'package:kiray_bet/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:kiray_bet/features/profile/presentation/profile_strings.dart';
 import 'package:kiray_bet/features/profile/presentation/screens/account_settings_screen.dart';
 import 'package:kiray_bet/features/profile/presentation/screens/profile_details_screen.dart';
 
@@ -170,7 +172,91 @@ void main() {
       expect(size.width, greaterThanOrEqualTo(48));
       expect(size.height, greaterThanOrEqualTo(48));
     }
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pumpWithTheme(
+      tester,
+      const AccountSettingsScreen(),
+      authRepo: authRepo,
+    );
+    for (final key in const [
+      Key('settings-theme'),
+      Key('settings-language'),
+      Key('settings-notifications'),
+      Key('settings-favorites'),
+      Key('settings-viewing-requests'),
+      Key('settings-sign-out'),
+    ]) {
+      final finder = find.byKey(key);
+      await tester.scrollUntilVisible(finder, 200);
+      final size = tester.getSize(finder);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+    }
   });
+
+  testWidgets(
+    'FavoriteButton and app bar actions expose semantic tooltips and labels',
+    (tester) async {
+      final authRepo = InMemoryAuthenticationRepository();
+      await authRepo.signIn(
+        email: 'tenant@kiray.demo',
+        password: InMemoryAuthenticationRepository.demoPassword,
+      );
+
+      final handle = tester.ensureSemantics();
+      try {
+        await _pumpWithTheme(
+          tester,
+          const Scaffold(body: FavoriteButton(listingId: 'acc-listing-1')),
+          authRepo: authRepo,
+        );
+
+        expect(find.byTooltip(FavoritesStrings.addTooltip), findsOneWidget);
+        expect(
+          tester.getSemantics(find.byType(FavoriteButton)).tooltip,
+          FavoritesStrings.addTooltip,
+        );
+
+        await tester.tap(find.byType(FavoriteButton));
+        await tester.pumpAndSettle();
+
+        expect(find.byTooltip(FavoritesStrings.removeTooltip), findsOneWidget);
+        expect(
+          tester.getSemantics(find.byType(FavoriteButton)).tooltip,
+          FavoritesStrings.removeTooltip,
+        );
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await _pumpWithTheme(tester, const ListingsScreen(), authRepo: authRepo);
+        for (final tooltip in [
+          ListingStrings.map,
+          ListingStrings.myListings,
+          ListingStrings.viewingRequests,
+          ListingStrings.filter,
+        ]) {
+          final action = find.byTooltip(tooltip);
+          expect(action, findsOneWidget);
+          expect(tester.getSemantics(action).tooltip, tooltip);
+        }
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await _pumpWithTheme(
+          tester,
+          const ProfileDetailsScreen(),
+          authRepo: authRepo,
+        );
+        final settingsAction = find.byTooltip(ProfileStrings.openSettings);
+        expect(settingsAction, findsOneWidget);
+        expect(
+          tester.getSemantics(settingsAction).tooltip,
+          ProfileStrings.openSettings,
+        );
+      } finally {
+        handle.dispose();
+      }
+    },
+  );
 
   testWidgets('main screens tolerate 1.8x text scaling without overflow', (
     tester,
