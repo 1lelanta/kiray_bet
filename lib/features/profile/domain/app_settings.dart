@@ -7,8 +7,9 @@ enum AppThemePreference { system, light, dark }
 
 /// Device-level preferences shown on the Settings screen.
 ///
-/// Held in memory only. The language preference is not stored here: it is
-/// owned by the shared `selectedLanguageProvider`.
+/// Persisted via `SettingsRepository`. The language preference is stored
+/// through `SettingsRepository` as well and exposed by
+/// `selectedLanguageProvider`.
 @freezed
 abstract class AppSettings with _$AppSettings {
   const factory AppSettings({

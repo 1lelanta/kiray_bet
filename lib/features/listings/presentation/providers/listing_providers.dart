@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../profile/presentation/providers/app_settings_provider.dart';
 import '../../domain/listing.dart';
 import '../../domain/listing_filter.dart';
 import 'listing_data_providers.dart';
@@ -13,11 +14,28 @@ final listingByIdProvider = FutureProvider.family<Listing?, String>(
 );
 
 class ListingFilterController extends Notifier<ListingFilter> {
-  @override
-  ListingFilter build() => const ListingFilter();
+  Future<void> _pendingWrite = Future<void>.value();
 
-  void update(ListingFilter filter) => state = filter;
-  void reset() => state = const ListingFilter();
+  @override
+  ListingFilter build() => ref.watch(settingsRepositoryProvider).loadLastFilter();
+
+  Future<void> _enqueueSave(ListingFilter filter) {
+    final repo = ref.read(settingsRepositoryProvider);
+    final write = _pendingWrite.then((_) => repo.saveLastFilter(filter));
+    _pendingWrite = write.catchError((_) {});
+    return write;
+  }
+
+  Future<void> update(ListingFilter filter) {
+    state = filter;
+    return _enqueueSave(filter);
+  }
+
+  Future<void> reset() {
+    const empty = ListingFilter();
+    state = empty;
+    return _enqueueSave(empty);
+  }
 }
 
 final listingFilterProvider =
