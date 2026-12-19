@@ -16,6 +16,13 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
   static const lastFilterKey = 'settings.last_filter';
 
   final SharedPreferences _prefs;
+  Future<void> _writeQueue = Future<void>.value();
+
+  Future<void> _enqueueWrite(Future<void> Function() write) {
+    final next = _writeQueue.then((_) => write());
+    _writeQueue = next.catchError((_) {});
+    return next;
+  }
 
   @override
   AppSettings load() {
@@ -33,13 +40,13 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<void> save(AppSettings settings) async {
+  Future<void> save(AppSettings settings) => _enqueueWrite(() async {
     await _prefs.setString(themePreferenceKey, settings.themePreference.name);
     await _prefs.setBool(
       notificationsEnabledKey,
       settings.notificationsEnabled,
     );
-  }
+  });
 
   @override
   String loadLanguage() {
@@ -48,9 +55,9 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<void> saveLanguage(String languageCode) async {
-    await _prefs.setString(languageCodeKey, languageCode == 'am' ? 'am' : 'en');
-  }
+  Future<void> saveLanguage(String languageCode) => _enqueueWrite(
+    () => _prefs.setString(languageCodeKey, languageCode == 'am' ? 'am' : 'en'),
+  );
 
   @override
   ListingFilter loadLastFilter() {
@@ -87,7 +94,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<void> saveLastFilter(ListingFilter filter) async {
+  Future<void> saveLastFilter(ListingFilter filter) {
     final payload = jsonEncode(<String, Object?>{
       'subCity': filter.subCity,
       'neighbourhood': filter.neighbourhood,
@@ -97,6 +104,6 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       'amenities': filter.amenities,
       'sortOrder': filter.sortOrder.name,
     });
-    await _prefs.setString(lastFilterKey, payload);
+    return _enqueueWrite(() => _prefs.setString(lastFilterKey, payload));
   }
 }

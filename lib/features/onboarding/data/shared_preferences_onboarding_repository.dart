@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/onboarding_repository.dart';
@@ -12,6 +10,7 @@ class SharedPreferencesOnboardingRepository implements OnboardingRepository {
   static const hasSeenOnboardingKey = 'onboarding.has_seen';
 
   final SharedPreferences _prefs;
+  Future<void> _pendingWrite = Future<void>.value();
 
   @override
   OnboardingState getState() => OnboardingState(
@@ -19,7 +18,11 @@ class SharedPreferencesOnboardingRepository implements OnboardingRepository {
   );
 
   @override
-  void markSeen() {
-    unawaited(_prefs.setBool(hasSeenOnboardingKey, true));
+  Future<void> markSeen() {
+    final write = _pendingWrite.then<void>(
+      (_) => _prefs.setBool(hasSeenOnboardingKey, true),
+    );
+    _pendingWrite = write.catchError((_) {});
+    return write;
   }
 }

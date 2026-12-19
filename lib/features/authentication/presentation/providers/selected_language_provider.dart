@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../profile/presentation/providers/app_settings_provider.dart';
@@ -11,17 +9,21 @@ final selectedLanguageProvider =
     );
 
 class SelectedLanguageNotifier extends Notifier<String> {
+  Future<void> _pendingWrite = Future<void>.value();
+
   @override
   String build() {
     final saved = ref.watch(settingsRepositoryProvider).loadLanguage();
     return ref.watch(currentUserProvider)?.preferredLanguage ?? saved;
   }
 
-  void setLanguage(String languageCode) {
+  Future<void> setLanguage(String languageCode) {
     if (languageCode != 'en' && languageCode != 'am') {
       throw ArgumentError.value(languageCode, 'languageCode');
     }
-    unawaited(ref.read(settingsRepositoryProvider).saveLanguage(languageCode));
+    final repo = ref.read(settingsRepositoryProvider);
+    final write = _pendingWrite.then((_) => repo.saveLanguage(languageCode));
+    _pendingWrite = write.catchError((_) {});
     final current = ref.read(currentUserProvider);
     if (current != null) {
       ref
@@ -33,5 +35,6 @@ class SelectedLanguageNotifier extends Notifier<String> {
           );
     }
     state = languageCode;
+    return write;
   }
 }

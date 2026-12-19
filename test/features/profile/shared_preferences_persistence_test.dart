@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:kiray_bet/features/listings/presentation/providers/listing_provi
 import 'package:kiray_bet/features/onboarding/data/shared_preferences_onboarding_repository.dart';
 import 'package:kiray_bet/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:kiray_bet/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:kiray_bet/features/profile/data/in_memory_settings_repository.dart';
 import 'package:kiray_bet/features/profile/data/shared_preferences_settings_repository.dart';
 import 'package:kiray_bet/features/profile/domain/app_settings.dart';
 import 'package:kiray_bet/features/profile/presentation/providers/app_settings_provider.dart';
@@ -145,7 +148,9 @@ void main() {
       firstContainer
           .read(currentUserProvider.notifier)
           .signIn(email: 'tenant@kiray.demo', password: 'Demo1234');
-      firstContainer.read(selectedLanguageProvider.notifier).setLanguage('am');
+      await firstContainer
+          .read(selectedLanguageProvider.notifier)
+          .setLanguage('am');
       expect(firstContainer.read(selectedLanguageProvider), 'am');
 
       firstContainer.read(currentUserProvider.notifier).signOut();
@@ -207,6 +212,35 @@ void main() {
 
       expect(restartedContainer.read(listingFilterProvider), latestFilter);
     });
+
+    test('serializes rapid filter writes so the latest filter always wins', () async {
+      final repo = _DelayedSettingsRepository();
+      final container = ProviderContainer(
+        overrides: [settingsRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      const first = ListingFilter(subCity: 'Bole');
+      const second = ListingFilter(subCity: 'Yeka');
+      final notifier = container.read(listingFilterProvider.notifier);
+
+      final firstWrite = notifier.update(first);
+      final secondWrite = notifier.update(second);
+      await pumpEventQueue();
+
+      // Second write must wait for the first write to complete.
+      expect(repo.savedFilters, isEmpty);
+      expect(repo.completers, hasLength(1));
+
+      repo.completers.first.complete();
+      await firstWrite;
+      expect(repo.savedFilters, [first]);
+
+      repo.completers[1].complete();
+      await secondWrite;
+      expect(repo.savedFilters, [first, second]);
+      expect(repo.loadLastFilter(), second);
+    });
   });
 
   group('SharedPreferencesOnboardingRepository', () {
@@ -258,4 +292,18 @@ void main() {
       expect(container.read(selectedLanguageProvider), 'am');
     });
   });
+}
+
+class _DelayedSettingsRepository extends InMemorySettingsRepository {
+  final List<Completer<void>> completers = [];
+  final List<ListingFilter> savedFilters = [];
+
+  @override
+  Future<void> saveLastFilter(ListingFilter filter) async {
+    final completer = Completer<void>();
+    completers.add(completer);
+    await completer.future;
+    savedFilters.add(filter);
+    await super.saveLastFilter(filter);
+  }
 }

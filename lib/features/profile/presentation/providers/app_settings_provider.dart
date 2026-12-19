@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/in_memory_settings_repository.dart';
@@ -21,18 +19,27 @@ final appSettingsProvider = NotifierProvider<AppSettingsNotifier, AppSettings>(
 );
 
 class AppSettingsNotifier extends Notifier<AppSettings> {
+  Future<void> _pendingWrite = Future<void>.value();
+
   @override
   AppSettings build() => ref.watch(settingsRepositoryProvider).load();
 
-  void setThemePreference(AppThemePreference preference) {
-    final next = state.copyWith(themePreference: preference);
-    state = next;
-    unawaited(ref.read(settingsRepositoryProvider).save(next));
+  Future<void> _enqueueSave(AppSettings next) {
+    final repo = ref.read(settingsRepositoryProvider);
+    final write = _pendingWrite.then((_) => repo.save(next));
+    _pendingWrite = write.catchError((_) {});
+    return write;
   }
 
-  void setNotificationsEnabled(bool enabled) {
+  Future<void> setThemePreference(AppThemePreference preference) {
+    final next = state.copyWith(themePreference: preference);
+    state = next;
+    return _enqueueSave(next);
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) {
     final next = state.copyWith(notificationsEnabled: enabled);
     state = next;
-    unawaited(ref.read(settingsRepositoryProvider).save(next));
+    return _enqueueSave(next);
   }
 }
