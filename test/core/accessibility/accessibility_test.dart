@@ -125,7 +125,7 @@ void main() {
     tester,
   ) async {
     final authRepo = InMemoryAuthenticationRepository();
-    await authRepo.signIn(
+    authRepo.signIn(
       email: 'tenant@kiray.demo',
       password: InMemoryAuthenticationRepository.demoPassword,
     );
@@ -199,7 +199,7 @@ void main() {
     'FavoriteButton and app bar actions expose semantic tooltips and labels',
     (tester) async {
       final authRepo = InMemoryAuthenticationRepository();
-      await authRepo.signIn(
+      authRepo.signIn(
         email: 'tenant@kiray.demo',
         password: InMemoryAuthenticationRepository.demoPassword,
       );
@@ -262,7 +262,7 @@ void main() {
     tester,
   ) async {
     final authRepo = InMemoryAuthenticationRepository();
-    await authRepo.signIn(
+    authRepo.signIn(
       email: 'tenant@kiray.demo',
       password: InMemoryAuthenticationRepository.demoPassword,
     );
