@@ -2,9 +2,49 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiray_bet/core/constants/demo_ids.dart';
 import 'package:kiray_bet/features/authentication/data/in_memory_authentication_repository.dart';
+import 'package:kiray_bet/features/authentication/domain/authentication_repository.dart';
+import 'package:kiray_bet/features/authentication/domain/user_profile.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/selected_language_provider.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/listing_data_providers.dart';
+
+class _FailingAuthRepository extends InMemoryAuthenticationRepository {
+  bool failRestore = false;
+  bool failUpdateProfile = false;
+  bool failSignOut = false;
+
+  @override
+  Future<UserProfile?> restoreSession() async {
+    if (failRestore) {
+      throw const AuthenticationException(AuthenticationFailure.networkError);
+    }
+    return super.restoreSession();
+  }
+
+  @override
+  Future<UserProfile> updateProfile({
+    required String name,
+    required String phone,
+    String? preferredLanguage,
+  }) async {
+    if (failUpdateProfile) {
+      throw const AuthenticationException(AuthenticationFailure.networkError);
+    }
+    return super.updateProfile(
+      name: name,
+      phone: phone,
+      preferredLanguage: preferredLanguage,
+    );
+  }
+
+  @override
+  Future<void> signOut() async {
+    if (failSignOut) {
+      throw const AuthenticationException(AuthenticationFailure.networkError);
+    }
+    return super.signOut();
+  }
+}
 
 void main() {
   late InMemoryAuthenticationRepository repository;
@@ -87,4 +127,67 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('restoreSession exception resolves currentUserProvider to null', () async {
+    final failingRepo = _FailingAuthRepository()..failRestore = true;
+    final failingContainer = ProviderContainer(
+      overrides: [
+        authenticationRepositoryProvider.overrideWithValue(failingRepo),
+      ],
+    );
+    addTearDown(failingContainer.dispose);
+
+    expect(await failingContainer.read(currentUserProvider.future), isNull);
+    expect(failingContainer.read(currentUserProvider).hasError, isFalse);
+  });
+
+  test(
+    'failed async updateProfile rethrows and preserves existing user state',
+    () async {
+      final failingRepo = _FailingAuthRepository()..failUpdateProfile = true;
+      final failingContainer = ProviderContainer(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(failingRepo),
+        ],
+      );
+      addTearDown(failingContainer.dispose);
+
+      final user = await failingContainer
+          .read(currentUserProvider.notifier)
+          .signIn(email: 'owner@kiray.demo', password: 'Demo1234');
+
+      await expectLater(
+        failingContainer
+            .read(currentUserProvider.notifier)
+            .updateProfile(name: 'New Name', phone: '0912345678'),
+        throwsA(isA<AuthenticationException>()),
+      );
+
+      expect(failingContainer.read(currentUserProvider).value, user);
+    },
+  );
+
+  test(
+    'failed async signOut rethrows and preserves existing user state',
+    () async {
+      final failingRepo = _FailingAuthRepository()..failSignOut = true;
+      final failingContainer = ProviderContainer(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(failingRepo),
+        ],
+      );
+      addTearDown(failingContainer.dispose);
+
+      final user = await failingContainer
+          .read(currentUserProvider.notifier)
+          .signIn(email: 'owner@kiray.demo', password: 'Demo1234');
+
+      await expectLater(
+        failingContainer.read(currentUserProvider.notifier).signOut(),
+        throwsA(isA<AuthenticationException>()),
+      );
+
+      expect(failingContainer.read(currentUserProvider).value, user);
+    },
+  );
 }

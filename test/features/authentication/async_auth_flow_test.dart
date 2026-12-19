@@ -14,6 +14,8 @@ import 'package:kiray_bet/features/authentication/presentation/screens/splash_la
 import 'package:kiray_bet/features/listings/presentation/screens/listings_screen.dart';
 import 'package:kiray_bet/features/onboarding/data/in_memory_onboarding_repository.dart';
 import 'package:kiray_bet/features/onboarding/presentation/providers/onboarding_providers.dart';
+import 'package:kiray_bet/features/profile/presentation/screens/my_listings_screen.dart';
+import 'package:kiray_bet/features/report/presentation/screens/moderation_screen.dart';
 
 class _ControlledAuthRepository implements AuthenticationRepository {
   Completer<UserProfile?>? restoreCompleter;
@@ -64,6 +66,24 @@ void main() {
     email: 'tenant@kiray.demo',
     phone: '+251900000001',
     role: UserRole.tenant,
+    preferredLanguage: 'en',
+    createdAt: DateTime.utc(2026, 1, 1),
+  );
+  final demoOwner = UserProfile(
+    id: 'owner-demo',
+    name: 'Demo Owner',
+    email: 'owner@kiray.demo',
+    phone: '+251900000002',
+    role: UserRole.owner,
+    preferredLanguage: 'en',
+    createdAt: DateTime.utc(2026, 1, 1),
+  );
+  final demoAdmin = UserProfile(
+    id: 'admin-demo',
+    name: 'Demo Admin',
+    email: 'admin@kiray.demo',
+    phone: '+251900000003',
+    role: UserRole.admin,
     preferredLanguage: 'en',
     createdAt: DateTime.utc(2026, 1, 1),
   );
@@ -241,6 +261,200 @@ void main() {
       expect(find.byType(RegistrationScreen), findsOneWidget);
       expect(find.byKey(const Key('registration-error')), findsOneWidget);
       expect(find.text(AuthenticationStrings.networkError), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'router exits loading screen to splash when restoreSession throws',
+    (tester) async {
+      final repo = _ControlledAuthRepository()
+        ..restoreCompleter = Completer<UserProfile?>();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            onboardingRepositoryProvider.overrideWithValue(
+              InMemoryOnboardingRepository(hasSeenOnboarding: true),
+            ),
+            authenticationRepositoryProvider.overrideWithValue(repo),
+          ],
+          child: const KirayBetApp(),
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const Key('session-loading-screen')), findsOneWidget);
+
+      repo.restoreCompleter!.completeError(
+        const AuthenticationException(AuthenticationFailure.networkError),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('session-loading-screen')), findsNothing);
+      expect(find.byType(SplashLanguageScreen), findsOneWidget);
+    },
+  );
+
+  testWidgets('router restores owner session to MyListingsScreen', (
+    tester,
+  ) async {
+    final repo = _ControlledAuthRepository()
+      ..restoreCompleter = Completer<UserProfile?>();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          onboardingRepositoryProvider.overrideWithValue(
+            InMemoryOnboardingRepository(hasSeenOnboarding: true),
+          ),
+          authenticationRepositoryProvider.overrideWithValue(repo),
+        ],
+        child: const KirayBetApp(),
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('session-loading-screen')), findsOneWidget);
+
+    repo.restoreCompleter!.complete(demoOwner);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('session-loading-screen')), findsNothing);
+    expect(find.byType(MyListingsScreen), findsOneWidget);
+  });
+
+  testWidgets('router restores admin session to ModerationScreen', (
+    tester,
+  ) async {
+    final repo = _ControlledAuthRepository()
+      ..restoreCompleter = Completer<UserProfile?>();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          onboardingRepositoryProvider.overrideWithValue(
+            InMemoryOnboardingRepository(hasSeenOnboarding: true),
+          ),
+          authenticationRepositoryProvider.overrideWithValue(repo),
+        ],
+        child: const KirayBetApp(),
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('session-loading-screen')), findsOneWidget);
+
+    repo.restoreCompleter!.complete(demoAdmin);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('session-loading-screen')), findsNothing);
+    expect(find.byType(ModerationScreen), findsOneWidget);
+  });
+
+  testWidgets('login displays invalidCredentials error and re-enables submit', (
+    tester,
+  ) async {
+    final repo = _ControlledAuthRepository();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          onboardingRepositoryProvider.overrideWithValue(
+            InMemoryOnboardingRepository(hasSeenOnboarding: true),
+          ),
+          authenticationRepositoryProvider.overrideWithValue(repo),
+        ],
+        child: const KirayBetApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('entry-continue')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(Key(AuthenticationStrings.email)),
+      'tenant@kiray.demo',
+    );
+    await tester.enterText(
+      find.byKey(Key(AuthenticationStrings.password)),
+      'wrongpass',
+    );
+    await tester.tap(find.byKey(const Key('login-submit')));
+    await tester.pump();
+
+    repo.signInCompleter!.completeError(
+      const AuthenticationException(AuthenticationFailure.invalidCredentials),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byKey(const Key('login-error')), findsOneWidget);
+    expect(find.text(AuthenticationStrings.invalidCredentials), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('login-submit')))
+          .onPressed,
+      isNotNull,
+    );
+  });
+
+  testWidgets(
+    'registration displays duplicateEmail error and re-enables submit',
+    (tester) async {
+      final repo = _ControlledAuthRepository();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            onboardingRepositoryProvider.overrideWithValue(
+              InMemoryOnboardingRepository(hasSeenOnboarding: true),
+            ),
+            authenticationRepositoryProvider.overrideWithValue(repo),
+          ],
+          child: const KirayBetApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('entry-continue')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(AuthenticationStrings.noAccount));
+      await tester.pumpAndSettle();
+      expect(find.byType(RegistrationScreen), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(Key(AuthenticationStrings.name)),
+        'Existing User',
+      );
+      await tester.enterText(
+        find.byKey(Key(AuthenticationStrings.email)),
+        'tenant@kiray.demo',
+      );
+      await tester.enterText(
+        find.byKey(Key(AuthenticationStrings.phone)),
+        '0912345678',
+      );
+      await tester.enterText(
+        find.byKey(Key(AuthenticationStrings.password)),
+        'secret1',
+      );
+      await tester.ensureVisible(find.byKey(const Key('registration-submit')));
+      await tester.tap(find.byKey(const Key('registration-submit')));
+      await tester.pump();
+
+      repo.registerCompleter!.completeError(
+        const AuthenticationException(AuthenticationFailure.duplicateEmail),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RegistrationScreen), findsOneWidget);
+      expect(find.byKey(const Key('registration-error')), findsOneWidget);
+      expect(find.text(AuthenticationStrings.duplicateEmail), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('registration-submit')))
+            .onPressed,
+        isNotNull,
+      );
     },
   );
 }
