@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../profile/presentation/providers/app_settings_provider.dart';
 import '../../domain/listing.dart';
 import '../../domain/listing_filter.dart';
 import 'listing_data_providers.dart';
@@ -14,10 +17,18 @@ final listingByIdProvider = FutureProvider.family<Listing?, String>(
 
 class ListingFilterController extends Notifier<ListingFilter> {
   @override
-  ListingFilter build() => const ListingFilter();
+  ListingFilter build() => ref.watch(settingsRepositoryProvider).loadLastFilter();
 
-  void update(ListingFilter filter) => state = filter;
-  void reset() => state = const ListingFilter();
+  void update(ListingFilter filter) {
+    state = filter;
+    unawaited(ref.read(settingsRepositoryProvider).saveLastFilter(filter));
+  }
+
+  void reset() {
+    const empty = ListingFilter();
+    state = empty;
+    unawaited(ref.read(settingsRepositoryProvider).saveLastFilter(empty));
+  }
 }
 
 final listingFilterProvider =
