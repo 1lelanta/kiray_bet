@@ -13,22 +13,22 @@ void main() {
     );
   });
 
-  test('seeds tenant, owner, and admin demo accounts with shared IDs', () {
-    final tenant = repository.signIn(
+  test('seeds tenant, owner, and admin demo accounts with shared IDs', () async {
+    final tenant = await repository.signIn(
       email: 'tenant@kiray.demo',
       password: InMemoryAuthenticationRepository.demoPassword,
     );
     expect(tenant.id, DemoIds.tenant);
     expect(tenant.role, UserRole.tenant);
 
-    final owner = repository.signIn(
+    final owner = await repository.signIn(
       email: 'owner@kiray.demo',
       password: InMemoryAuthenticationRepository.demoPassword,
     );
     expect(owner.id, DemoIds.owner);
     expect(owner.role, UserRole.owner);
 
-    final admin = repository.signIn(
+    final admin = await repository.signIn(
       email: 'admin@kiray.demo',
       password: InMemoryAuthenticationRepository.demoPassword,
     );
@@ -36,8 +36,10 @@ void main() {
     expect(admin.role, UserRole.admin);
   });
 
-  test('registers a tenant and signs them in', () {
-    final user = repository.register(
+  test('registers a tenant, signs them in, and restores session', () async {
+    expect(await repository.restoreSession(), isNull);
+
+    final user = await repository.register(
       name: '  Hana Tesfaye ',
       email: 'HANA@example.com',
       phone: '0912345678',
@@ -48,12 +50,12 @@ void main() {
     expect(user.name, 'Hana Tesfaye');
     expect(user.email, 'hana@example.com');
     expect(user.phone, '0912345678');
-    expect(repository.getCurrentUser(), user);
+    expect(await repository.restoreSession(), user);
   });
 
-  test('rejects duplicate emails and public admin registration', () {
-    expect(
-      () => repository.register(
+  test('rejects duplicate emails and public admin registration', () async {
+    await expectLater(
+      repository.register(
         name: 'Duplicate',
         email: ' TENANT@kiray.demo ',
         phone: '0912345678',
@@ -68,8 +70,8 @@ void main() {
         ),
       ),
     );
-    expect(
-      () => repository.register(
+    await expectLater(
+      repository.register(
         name: 'Admin',
         email: 'new-admin@example.com',
         phone: '0912345678',
@@ -80,26 +82,25 @@ void main() {
     );
   });
 
-  test('rejects wrong credentials and signs out', () {
-    expect(
-      () =>
-          repository.signIn(email: 'tenant@kiray.demo', password: 'incorrect'),
+  test('rejects wrong credentials and signs out', () async {
+    await expectLater(
+      repository.signIn(email: 'tenant@kiray.demo', password: 'incorrect'),
       throwsA(isA<AuthenticationException>()),
     );
-    repository.signIn(
+    await repository.signIn(
       email: 'tenant@kiray.demo',
       password: InMemoryAuthenticationRepository.demoPassword,
     );
-    repository.signOut();
-    expect(repository.getCurrentUser(), isNull);
+    await repository.signOut();
+    expect(await repository.restoreSession(), isNull);
   });
 
-  test('updates shared profile fields and preferred language', () {
-    repository.signIn(
+  test('updates shared profile fields and preferred language', () async {
+    await repository.signIn(
       email: 'owner@kiray.demo',
       password: InMemoryAuthenticationRepository.demoPassword,
     );
-    final updated = repository.updateProfile(
+    final updated = await repository.updateProfile(
       name: 'Owner Updated',
       phone: '+251911111111',
       preferredLanguage: 'am',
@@ -108,6 +109,6 @@ void main() {
     expect(updated.name, 'Owner Updated');
     expect(updated.phone, '+251911111111');
     expect(updated.preferredLanguage, 'am');
-    expect(repository.getCurrentUser(), updated);
+    expect(await repository.restoreSession(), updated);
   });
 }

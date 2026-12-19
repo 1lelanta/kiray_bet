@@ -22,7 +22,7 @@ class AccountSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(appSettingsProvider);
     final language = ref.watch(selectedLanguageProvider);
-    final user = ref.watch(currentUserProvider);
+    final user = ref.watch(currentUserProvider).value;
     return AppScaffold(
       title: SettingsStrings.settingsTitle,
       padding: EdgeInsets.zero,
@@ -185,7 +185,8 @@ Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
     ),
   );
   if (confirmed != true || !context.mounted) return;
-  ref.read(currentUserProvider.notifier).signOut();
+  await ref.read(currentUserProvider.notifier).signOut();
+  if (!context.mounted) return;
   context.go(RoutePaths.login);
 }
 

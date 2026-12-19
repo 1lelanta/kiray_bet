@@ -15,6 +15,7 @@ import '../../features/onboarding/presentation/providers/onboarding_providers.da
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/authentication/presentation/authentication_destination.dart';
 import '../../features/authentication/domain/user_profile.dart';
+import '../../features/authentication/presentation/authentication_strings.dart';
 import '../../features/authentication/presentation/providers/authentication_providers.dart';
 import '../../features/authentication/presentation/screens/login_screen.dart';
 import '../../features/authentication/presentation/screens/registration_screen.dart';
@@ -27,6 +28,7 @@ import '../../features/report/presentation/screens/report_scam_screen.dart';
 import '../constants/route_names.dart';
 import '../constants/route_paths.dart';
 import '../widgets/error_view.dart';
+import '../widgets/loading_view.dart';
 import 'app_shell.dart';
 import '../../features/report/presentation/screens/moderation_screen.dart';
 
@@ -67,16 +69,37 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final seen = ref.read(onboardingNotifierProvider).hasSeenOnboarding;
-      final user = ref.read(currentUserProvider);
+      final authState = ref.read(currentUserProvider);
+      final user = authState.value;
       final matchedPath = state.fullPath ?? state.matchedLocation;
       final onboarding = matchedPath == RoutePaths.onboarding;
+      final isLoadingRoute = matchedPath == RoutePaths.sessionLoading;
 
       if (!seen && !onboarding) {
         return RoutePaths.onboarding;
       }
 
+      if (onboarding && !seen) {
+        return null;
+      }
+
+      if (authState.isLoading) {
+        if (isLoadingRoute) return null;
+        return onboarding
+            ? '${RoutePaths.sessionLoading}?next=entry'
+            : RoutePaths.sessionLoading;
+      }
+
+      if (isLoadingRoute) {
+        if (user != null) {
+          return AuthenticationDestination.forRole(user.role);
+        }
+        return state.uri.queryParameters['next'] == 'entry'
+            ? RoutePaths.splash
+            : RoutePaths.login;
+      }
+
       if (onboarding) {
-        if (!seen) return null;
         return user == null
             ? RoutePaths.splash
             : AuthenticationDestination.forRole(user.role);
@@ -113,6 +136,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: RouteNames.onboarding,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.sessionLoading,
+        name: RouteNames.sessionLoading,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => Scaffold(
+          key: const Key('session-loading-screen'),
+          body: LoadingView(message: AuthenticationStrings.restoringSession),
+        ),
       ),
       GoRoute(
         path: RoutePaths.splash,

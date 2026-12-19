@@ -87,7 +87,7 @@ class _ReportScamScreenState extends ConsumerState<ReportScamScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(currentUserProvider);
+    final user = ref.watch(currentUserProvider).value;
     final listing = ref.watch(listingByIdProvider(widget.listingId));
 
     if (user == null) {

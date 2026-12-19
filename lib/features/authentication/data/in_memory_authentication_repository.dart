@@ -57,14 +57,14 @@ class InMemoryAuthenticationRepository implements AuthenticationRepository {
   }
 
   @override
-  UserProfile register({
+  Future<UserProfile> register({
     required String name,
     required String email,
     required String phone,
     required String password,
     required UserRole role,
     String preferredLanguage = 'en',
-  }) {
+  }) async {
     if (role == UserRole.admin) {
       throw const AuthenticationException(
         AuthenticationFailure.unsupportedRole,
@@ -90,7 +90,10 @@ class InMemoryAuthenticationRepository implements AuthenticationRepository {
   }
 
   @override
-  UserProfile signIn({required String email, required String password}) {
+  Future<UserProfile> signIn({
+    required String email,
+    required String password,
+  }) async {
     final normalizedEmail = _normalizeEmail(email);
     final user = _usersByEmail[normalizedEmail];
     if (user == null || _passwordByEmail[normalizedEmail] != password) {
@@ -103,17 +106,19 @@ class InMemoryAuthenticationRepository implements AuthenticationRepository {
   }
 
   @override
-  void signOut() => _currentUser = null;
+  Future<void> signOut() async {
+    _currentUser = null;
+  }
 
   @override
-  UserProfile? getCurrentUser() => _currentUser;
+  Future<UserProfile?> restoreSession() async => _currentUser;
 
   @override
-  UserProfile updateProfile({
+  Future<UserProfile> updateProfile({
     required String name,
     required String phone,
     String? preferredLanguage,
-  }) {
+  }) async {
     final current = _currentUser;
     if (current == null) {
       throw const AuthenticationException(AuthenticationFailure.signInRequired);

@@ -23,59 +23,62 @@ void main() {
 
   test(
     'current-user state changes on sign-in, profile update, and sign-out',
-    () {
-      expect(container.read(currentUserProvider), isNull);
-      final user = container
+    () async {
+      expect(await container.read(currentUserProvider.future), isNull);
+      final user = await container
           .read(currentUserProvider.notifier)
           .signIn(email: 'owner@kiray.demo', password: 'Demo1234');
 
       expect(user.id, DemoIds.owner);
-      expect(container.read(currentUserProvider), user);
+      expect(container.read(currentUserProvider).value, user);
 
-      final updated = container
+      final updated = await container
           .read(currentUserProvider.notifier)
           .updateProfile(name: 'Updated Owner', phone: '0912345678');
-      expect(container.read(currentUserProvider)?.name, 'Updated Owner');
+      expect(container.read(currentUserProvider).value?.name, 'Updated Owner');
 
-      container.read(currentUserProvider.notifier).signOut();
-      expect(container.read(currentUserProvider), isNull);
+      await container.read(currentUserProvider.notifier).signOut();
+      expect(container.read(currentUserProvider).value, isNull);
       expect(updated.phone, '0912345678');
     },
   );
 
-  test('listing ID adapters follow the active tenant or owner role', () {
+  test('listing ID adapters follow the active tenant or owner role', () async {
+    await container.read(currentUserProvider.future);
     expect(container.read(currentOwnerIdProvider), isNull);
     expect(container.read(currentTenantIdProvider), isNull);
 
-    container
+    await container
         .read(currentUserProvider.notifier)
         .signIn(email: 'owner@kiray.demo', password: 'Demo1234');
     expect(container.read(currentOwnerIdProvider), DemoIds.owner);
     expect(container.read(currentTenantIdProvider), isNull);
 
-    container
+    await container
         .read(currentUserProvider.notifier)
         .signIn(email: 'tenant@kiray.demo', password: 'Demo1234');
     expect(container.read(currentOwnerIdProvider), isNull);
     expect(container.read(currentTenantIdProvider), DemoIds.tenant);
 
-    container.read(currentUserProvider.notifier).signOut();
+    await container.read(currentUserProvider.notifier).signOut();
     expect(container.read(currentOwnerIdProvider), isNull);
     expect(container.read(currentTenantIdProvider), isNull);
   });
 
-  test('language selection persists on the signed-in profile', () {
-    container
+  test('language selection persists on the signed-in profile', () async {
+    await container
         .read(currentUserProvider.notifier)
         .signIn(email: 'tenant@kiray.demo', password: 'Demo1234');
 
     container.read(selectedLanguageProvider.notifier).setLanguage('am');
+    await pumpEventQueue();
     expect(container.read(selectedLanguageProvider), 'am');
-    expect(container.read(currentUserProvider)?.preferredLanguage, 'am');
+    expect(container.read(currentUserProvider).value?.preferredLanguage, 'am');
 
     container.read(selectedLanguageProvider.notifier).setLanguage('en');
+    await pumpEventQueue();
     expect(container.read(selectedLanguageProvider), 'en');
-    expect(container.read(currentUserProvider)?.preferredLanguage, 'en');
+    expect(container.read(currentUserProvider).value?.preferredLanguage, 'en');
   });
 
   test('rejects languages outside English and Amharic', () {

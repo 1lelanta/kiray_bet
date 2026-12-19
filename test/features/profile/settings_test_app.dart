@@ -31,7 +31,7 @@ Future<ProviderContainer> pumpSettingsTestApp(
 
   final authentication = InMemoryAuthenticationRepository();
   if (signedInEmail != null) {
-    authentication.signIn(
+    await authentication.signIn(
       email: signedInEmail,
       password: InMemoryAuthenticationRepository.demoPassword,
     );

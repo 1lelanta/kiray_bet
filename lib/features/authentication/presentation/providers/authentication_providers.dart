@@ -8,32 +8,36 @@ final authenticationRepositoryProvider = Provider<AuthenticationRepository>(
   (ref) => InMemoryAuthenticationRepository(),
 );
 
-final currentUserProvider = NotifierProvider<CurrentUserNotifier, UserProfile?>(
-  CurrentUserNotifier.new,
-);
+final currentUserProvider =
+    AsyncNotifierProvider<CurrentUserNotifier, UserProfile?>(
+      CurrentUserNotifier.new,
+    );
 
-class CurrentUserNotifier extends Notifier<UserProfile?> {
+class CurrentUserNotifier extends AsyncNotifier<UserProfile?> {
   @override
-  UserProfile? build() =>
-      ref.read(authenticationRepositoryProvider).getCurrentUser();
+  Future<UserProfile?> build() =>
+      ref.read(authenticationRepositoryProvider).restoreSession();
 
-  UserProfile signIn({required String email, required String password}) {
-    final user = ref
+  Future<UserProfile> signIn({
+    required String email,
+    required String password,
+  }) async {
+    final user = await ref
         .read(authenticationRepositoryProvider)
         .signIn(email: email, password: password);
-    state = user;
+    if (ref.mounted) state = AsyncData(user);
     return user;
   }
 
-  UserProfile register({
+  Future<UserProfile> register({
     required String name,
     required String email,
     required String phone,
     required String password,
     required UserRole role,
     String preferredLanguage = 'en',
-  }) {
-    final user = ref
+  }) async {
+    final user = await ref
         .read(authenticationRepositoryProvider)
         .register(
           name: name,
@@ -43,28 +47,28 @@ class CurrentUserNotifier extends Notifier<UserProfile?> {
           role: role,
           preferredLanguage: preferredLanguage,
         );
-    state = user;
+    if (ref.mounted) state = AsyncData(user);
     return user;
   }
 
-  void signOut() {
-    ref.read(authenticationRepositoryProvider).signOut();
-    state = null;
+  Future<void> signOut() async {
+    await ref.read(authenticationRepositoryProvider).signOut();
+    if (ref.mounted) state = const AsyncData(null);
   }
 
-  UserProfile updateProfile({
+  Future<UserProfile> updateProfile({
     required String name,
     required String phone,
     String? preferredLanguage,
-  }) {
-    final user = ref
+  }) async {
+    final user = await ref
         .read(authenticationRepositoryProvider)
         .updateProfile(
           name: name,
           phone: phone,
           preferredLanguage: preferredLanguage,
         );
-    state = user;
+    if (ref.mounted) state = AsyncData(user);
     return user;
   }
 }

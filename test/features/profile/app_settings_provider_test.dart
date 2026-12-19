@@ -56,18 +56,18 @@ void main() {
   testWidgets('the real KirayBetApp applies the chosen theme preference', (
     tester,
   ) async {
+    final authRepository = InMemoryAuthenticationRepository();
+    await authRepository.signIn(
+      email: 'tenant@kiray.demo',
+      password: InMemoryAuthenticationRepository.demoPassword,
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           onboardingRepositoryProvider.overrideWithValue(
             InMemoryOnboardingRepository(hasSeenOnboarding: true),
           ),
-          authenticationRepositoryProvider.overrideWithValue(
-            InMemoryAuthenticationRepository()..signIn(
-              email: 'tenant@kiray.demo',
-              password: InMemoryAuthenticationRepository.demoPassword,
-            ),
-          ),
+          authenticationRepositoryProvider.overrideWithValue(authRepository),
         ],
         child: const KirayBetApp(),
       ),
