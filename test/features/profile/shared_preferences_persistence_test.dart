@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiray_bet/app.dart';
+import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/selected_language_provider.dart';
 import 'package:kiray_bet/features/authentication/presentation/screens/splash_language_screen.dart';
 import 'package:kiray_bet/features/listings/domain/listing_filter.dart';
@@ -128,6 +129,83 @@ void main() {
         SharedPreferencesSettingsRepository(afterResetPrefs).loadLastFilter(),
         const ListingFilter(),
       );
+    });
+
+    test('persists selected language after signing out and restarting', () async {
+      SharedPreferences.setMockInitialValues({});
+      final firstPrefs = await SharedPreferences.getInstance();
+      final firstContainer = ProviderContainer(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            SharedPreferencesSettingsRepository(firstPrefs),
+          ),
+        ],
+      );
+
+      firstContainer
+          .read(currentUserProvider.notifier)
+          .signIn(email: 'tenant@kiray.demo', password: 'Demo1234');
+      firstContainer.read(selectedLanguageProvider.notifier).setLanguage('am');
+      expect(firstContainer.read(selectedLanguageProvider), 'am');
+
+      firstContainer.read(currentUserProvider.notifier).signOut();
+      expect(firstContainer.read(selectedLanguageProvider), 'am');
+      await pumpEventQueue();
+      firstContainer.dispose();
+
+      final restartedPrefs = await SharedPreferences.getInstance();
+      final restartedContainer = ProviderContainer(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            SharedPreferencesSettingsRepository(restartedPrefs),
+          ),
+        ],
+      );
+      addTearDown(restartedContainer.dispose);
+
+      expect(restartedContainer.read(selectedLanguageProvider), 'am');
+    });
+
+    test('persists latest filter when changed rapidly across restart', () async {
+      SharedPreferences.setMockInitialValues({});
+      final firstPrefs = await SharedPreferences.getInstance();
+      final firstContainer = ProviderContainer(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            SharedPreferencesSettingsRepository(firstPrefs),
+          ),
+        ],
+      );
+
+      const firstFilter = ListingFilter(subCity: 'Bole', bedrooms: 1);
+      const secondFilter = ListingFilter(subCity: 'Yeka', bedrooms: 2);
+      const latestFilter = ListingFilter(
+        subCity: 'Kirkos',
+        neighbourhood: 'Kazanchis',
+        minRent: 15000,
+        maxRent: 40000,
+        bedrooms: 3,
+        sortOrder: ListingSortOrder.rentHighToLow,
+      );
+
+      final notifier = firstContainer.read(listingFilterProvider.notifier);
+      notifier.update(firstFilter);
+      notifier.update(secondFilter);
+      notifier.update(latestFilter);
+      await pumpEventQueue();
+      firstContainer.dispose();
+
+      final restartedPrefs = await SharedPreferences.getInstance();
+      final restartedContainer = ProviderContainer(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            SharedPreferencesSettingsRepository(restartedPrefs),
+          ),
+        ],
+      );
+      addTearDown(restartedContainer.dispose);
+
+      expect(restartedContainer.read(listingFilterProvider), latestFilter);
     });
   });
 
