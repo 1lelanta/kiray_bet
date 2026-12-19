@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiray_bet/app.dart';
+import 'package:kiray_bet/core/localization/common_strings.dart';
 import 'package:kiray_bet/features/authentication/domain/authentication_repository.dart';
 import 'package:kiray_bet/features/authentication/domain/user_profile.dart';
 import 'package:kiray_bet/features/authentication/presentation/authentication_strings.dart';
@@ -265,7 +266,7 @@ void main() {
   );
 
   testWidgets(
-    'router exits loading screen to splash when restoreSession throws',
+    'router exits loading screen and shows error view when restoreSession throws networkError',
     (tester) async {
       final repo = _ControlledAuthRepository()
         ..restoreCompleter = Completer<UserProfile?>();
@@ -290,7 +291,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('session-loading-screen')), findsNothing);
-      expect(find.byType(SplashLanguageScreen), findsOneWidget);
+      expect(find.byKey(const Key('session-error-screen')), findsOneWidget);
+      expect(find.text(AuthenticationStrings.networkError), findsOneWidget);
+
+      repo.restoreCompleter = Completer<UserProfile?>();
+      await tester.tap(find.text(CommonStrings.tryAgain));
+      await tester.pump();
+      expect(find.byKey(const Key('session-loading-screen')), findsOneWidget);
+
+      repo.restoreCompleter!.complete(demoTenant);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('session-error-screen')), findsNothing);
+      expect(find.byType(ListingsScreen), findsOneWidget);
     },
   );
 

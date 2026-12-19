@@ -13,6 +13,7 @@ import '../../features/listings/presentation/screens/viewing_requests_screen.dar
 import '../../features/onboarding/domain/onboarding_state.dart';
 import '../../features/onboarding/presentation/providers/onboarding_providers.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../../features/authentication/domain/authentication_repository.dart';
 import '../../features/authentication/presentation/authentication_destination.dart';
 import '../../features/authentication/domain/user_profile.dart';
 import '../../features/authentication/presentation/authentication_strings.dart';
@@ -90,6 +91,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             : RoutePaths.sessionLoading;
       }
 
+      final isPublicRoute =
+          matchedPath == RoutePaths.splash ||
+          matchedPath == RoutePaths.login ||
+          matchedPath == RoutePaths.register;
+
+      if (authState.hasError) {
+        if (isLoadingRoute || isPublicRoute) return null;
+        return RoutePaths.sessionLoading;
+      }
+
       if (isLoadingRoute) {
         if (user != null) {
           return AuthenticationDestination.forRole(user.role);
@@ -105,10 +116,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             : AuthenticationDestination.forRole(user.role);
       }
 
-      final isPublicRoute =
-          matchedPath == RoutePaths.splash ||
-          matchedPath == RoutePaths.login ||
-          matchedPath == RoutePaths.register;
       if (user == null) {
         return isPublicRoute ? null : RoutePaths.login;
       }
@@ -141,9 +148,31 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.sessionLoading,
         name: RouteNames.sessionLoading,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => Scaffold(
-          key: const Key('session-loading-screen'),
-          body: LoadingView(message: AuthenticationStrings.restoringSession),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) {
+            final authState = ref.watch(currentUserProvider);
+            if (authState.hasError && !authState.isLoading) {
+              final error = authState.error;
+              final message =
+                  error is AuthenticationException &&
+                      error.failure != AuthenticationFailure.networkError
+                  ? AuthenticationStrings.signInRequired
+                  : AuthenticationStrings.networkError;
+              return Scaffold(
+                key: const Key('session-error-screen'),
+                body: ErrorView(
+                  message: message,
+                  onRetry: () => ref.invalidate(currentUserProvider),
+                ),
+              );
+            }
+            return Scaffold(
+              key: const Key('session-loading-screen'),
+              body: LoadingView(
+                message: AuthenticationStrings.restoringSession,
+              ),
+            );
+          },
         ),
       ),
       GoRoute(

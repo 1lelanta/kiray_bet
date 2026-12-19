@@ -15,13 +15,8 @@ final currentUserProvider =
 
 class CurrentUserNotifier extends AsyncNotifier<UserProfile?> {
   @override
-  Future<UserProfile?> build() async {
-    try {
-      return await ref.read(authenticationRepositoryProvider).restoreSession();
-    } catch (_) {
-      return null;
-    }
-  }
+  Future<UserProfile?> build() =>
+      ref.read(authenticationRepositoryProvider).restoreSession();
 
   Future<UserProfile> signIn({
     required String email,

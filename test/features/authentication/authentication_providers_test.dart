@@ -128,18 +128,26 @@ void main() {
     );
   });
 
-  test('restoreSession exception resolves currentUserProvider to null', () async {
-    final failingRepo = _FailingAuthRepository()..failRestore = true;
-    final failingContainer = ProviderContainer(
-      overrides: [
-        authenticationRepositoryProvider.overrideWithValue(failingRepo),
-      ],
-    );
-    addTearDown(failingContainer.dispose);
+  test(
+    'restoreSession networkError surfaces as AsyncError on currentUserProvider',
+    () async {
+      final failingRepo = _FailingAuthRepository()..failRestore = true;
+      final failingContainer = ProviderContainer(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(failingRepo),
+        ],
+      );
+      addTearDown(failingContainer.dispose);
 
-    expect(await failingContainer.read(currentUserProvider.future), isNull);
-    expect(failingContainer.read(currentUserProvider).hasError, isFalse);
-  });
+      final sub = failingContainer.listen(currentUserProvider, (_, _) {});
+      addTearDown(sub.close);
+      await pumpEventQueue();
+
+      final authState = failingContainer.read(currentUserProvider);
+      expect(authState.hasError, isTrue);
+      expect(authState.error, isA<AuthenticationException>());
+    },
+  );
 
   test(
     'failed async updateProfile rethrows and preserves existing user state',
