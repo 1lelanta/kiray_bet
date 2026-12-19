@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 /// Provides the application's consistent light and dark themes.
 abstract final class AppTheme {
   static const seedColor = Color(0xFF2E7D68);
+  static const minTouchTarget = Size(48, 48);
 
   static ThemeData get light => _build(Brightness.light);
 
@@ -19,6 +20,9 @@ abstract final class AppTheme {
     );
     final inputShape = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
+    );
+    const minTargetStyle = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(minTouchTarget),
     );
 
     return ThemeData(
@@ -37,6 +41,10 @@ abstract final class AppTheme {
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
       ),
+      iconButtonTheme: const IconButtonThemeData(style: minTargetStyle),
+      textButtonTheme: const TextButtonThemeData(style: minTargetStyle),
+      outlinedButtonTheme: const OutlinedButtonThemeData(style: minTargetStyle),
+      filledButtonTheme: const FilledButtonThemeData(style: minTargetStyle),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),

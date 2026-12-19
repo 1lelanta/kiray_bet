@@ -82,6 +82,7 @@ class _Details extends ConsumerWidget {
                   : null,
               width: double.infinity,
               height: 220,
+              semanticLabel: L10n.localizedListingTitle(listing),
             ),
           ),
         ),

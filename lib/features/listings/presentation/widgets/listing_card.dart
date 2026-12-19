@@ -34,6 +34,7 @@ class ListingCard extends StatelessWidget {
                       : null,
                   width: 88,
                   height: 88,
+                  semanticLabel: L10n.localizedListingTitle(listing),
                 ),
               ),
               const SizedBox(width: 12),

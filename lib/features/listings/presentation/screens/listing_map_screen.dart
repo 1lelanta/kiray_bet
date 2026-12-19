@@ -61,21 +61,28 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
               ),
               SizedBox(
                 height: 210,
-                child: LayoutBuilder(
-                  builder: (context, constraints) => GestureDetector(
-                    onTapUp: (event) {
-                      final hit = _nearest(
-                        listings,
-                        event.localPosition,
-                        constraints.biggest,
-                      );
-                      if (hit != null) {
-                        context.push(RoutePaths.listingDetailPath(hit.id));
-                      }
-                    },
-                    child: CustomPaint(
-                      size: constraints.biggest,
-                      painter: _AddisMapPainter(listings),
+                child: Semantics(
+                  label: ListingStrings.mapPreviewLabel,
+                  hint: ListingStrings.mapPreviewHint,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => GestureDetector(
+                      onTapUp: (event) {
+                        final hit = _nearest(
+                          listings,
+                          event.localPosition,
+                          constraints.biggest,
+                        );
+                        if (hit != null) {
+                          context.push(RoutePaths.listingDetailPath(hit.id));
+                        }
+                      },
+                      child: CustomPaint(
+                        size: constraints.biggest,
+                        painter: _AddisMapPainter(
+                          listings,
+                          colorScheme: Theme.of(context).colorScheme,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -126,13 +133,17 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
 }
 
 class _AddisMapPainter extends CustomPainter {
-  _AddisMapPainter(this.listings);
+  _AddisMapPainter(this.listings, {required this.colorScheme});
   final List<Listing> listings;
+  final ColorScheme colorScheme;
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = Color(0xFFEAF0ED));
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = colorScheme.surfaceContainerHighest,
+    );
     final road = Paint()
-      ..color = Colors.white
+      ..color = colorScheme.surface
       ..strokeWidth = 5;
     for (var i = 1; i < 5; i++) {
       final y = size.height * i / 5;
@@ -143,12 +154,13 @@ class _AddisMapPainter extends CustomPainter {
         ((listing.longitude - 38.67) / .21) * size.width,
         size.height - ((listing.latitude - 8.90) / .20) * size.height,
       );
-      canvas.drawCircle(point, 8, Paint()..color = Color(0xFF2E7D68));
-      canvas.drawCircle(point, 3, Paint()..color = Colors.white);
+      canvas.drawCircle(point, 8, Paint()..color = colorScheme.primary);
+      canvas.drawCircle(point, 3, Paint()..color = colorScheme.onPrimary);
     }
   }
 
   @override
   bool shouldRepaint(covariant _AddisMapPainter oldDelegate) =>
-      oldDelegate.listings != listings;
+      oldDelegate.listings != listings ||
+      oldDelegate.colorScheme != colorScheme;
 }

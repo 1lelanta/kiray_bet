@@ -95,4 +95,7 @@ abstract final class ListingStrings {
   static String get futureDateRequired => L10n.text('listing.futureDateRequired', "Choose a date and time in the future.");
   static String get requestUnavailable => L10n.text('listing.requestUnavailable', "Viewing requests are only available for listings you do not own that are available.");
   static String get navListings => L10n.text('listing.navListings', "Listings");
+  static String get photoLabel => L10n.text('listing.photoLabel', "Listing photo");
+  static String get mapPreviewLabel => L10n.text('listing.mapPreviewLabel', "Schematic map of Addis Ababa rental listings");
+  static String get mapPreviewHint => L10n.text('listing.mapPreviewHint', "Use the listing cards below to browse listings with a screen reader.");
 }

@@ -100,11 +100,13 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       children: [
         Row(
           children: [
-            CircleAvatar(
-              radius: 28,
-              child: Text(
-                user.name.isEmpty ? '?' : user.name.characters.first,
-                style: theme.textTheme.titleLarge,
+            ExcludeSemantics(
+              child: CircleAvatar(
+                radius: 28,
+                child: Text(
+                  user.name.isEmpty ? '?' : user.name.characters.first,
+                  style: theme.textTheme.titleLarge,
+                ),
               ),
             ),
             const SizedBox(width: 16),
