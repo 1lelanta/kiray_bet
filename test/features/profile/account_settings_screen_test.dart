@@ -75,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.read(selectedLanguageProvider), 'am');
-    expect(container.read(currentUserProvider)?.preferredLanguage, 'am');
+    expect(container.read(currentUserProvider).value?.preferredLanguage, 'am');
     expect(
       find.descendant(
         of: current,
@@ -116,7 +116,7 @@ void main() {
     expect(find.text(SettingsStrings.signOutConfirmTitle), findsOneWidget);
     await tester.tap(find.text(SettingsStrings.cancel));
     await tester.pumpAndSettle();
-    expect(container.read(currentUserProvider), isNotNull);
+    expect(container.read(currentUserProvider).value, isNotNull);
     expect(find.byType(AccountSettingsScreen), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('settings-sign-out')));
@@ -124,9 +124,9 @@ void main() {
     await tester.tap(find.byKey(const Key('settings-sign-out-confirm')));
     await tester.pumpAndSettle();
 
-    expect(container.read(currentUserProvider), isNull);
+    expect(container.read(currentUserProvider).value, isNull);
     expect(
-      container.read(authenticationRepositoryProvider).getCurrentUser(),
+      await container.read(authenticationRepositoryProvider).restoreSession(),
       isNull,
     );
     expect(find.byType(LoginScreen), findsOneWidget);

@@ -69,7 +69,7 @@ class SplashLanguageScreen extends ConsumerWidget {
                   FilledButton(
                     key: Key('entry-continue'),
                     onPressed: () {
-                      final user = ref.read(currentUserProvider);
+                      final user = ref.read(currentUserProvider).value;
                       context.go(
                         user == null
                             ? RoutePaths.login

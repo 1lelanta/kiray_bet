@@ -29,7 +29,7 @@ Future<ProviderContainer> pumpProfileTestApp(
 
   final authentication = InMemoryAuthenticationRepository();
   if (signedInEmail != null) {
-    authentication.signIn(email: signedInEmail, password: demoPassword);
+    await authentication.signIn(email: signedInEmail, password: demoPassword);
   }
   final container = ProviderContainer(
     overrides: [

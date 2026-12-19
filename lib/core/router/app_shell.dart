@@ -40,7 +40,7 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final role = ref.watch(currentUserProvider)?.role;
+    final role = ref.watch(currentUserProvider).value?.role;
     final destinations = _destinationsFor(role);
     final selectedIndex = destinations.indexWhere(
       (destination) => destination.branchIndex == navigationShell.currentIndex,

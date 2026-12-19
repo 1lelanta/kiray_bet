@@ -32,6 +32,10 @@ abstract final class AuthenticationStrings {
   static String get invalidCredentials => L10n.text('authentication.invalidCredentials', "Email or password is incorrect.");
   static String get signInRequired => L10n.text('authentication.signInRequired', "Sign in to update your profile.");
   static String get unsupportedRole => L10n.text('authentication.unsupportedRole', "Choose a tenant or owner account.");
+  static String get networkError => L10n.text('authentication.networkError', "Network error. Check your connection and try again.");
+  static String get signingIn => L10n.text('authentication.signingIn', "Signing in...");
+  static String get creatingAccount => L10n.text('authentication.creatingAccount', "Creating account...");
+  static String get restoringSession => L10n.text('authentication.restoringSession', "Restoring session...");
   static String get moderationTitle => L10n.text('authentication.moderationTitle', "Moderation");
   static String get moderationUnavailable => L10n.text('authentication.moderationUnavailable', "Moderation tools will be available soon.");
   static String get loginUnavailable => L10n.text('authentication.loginUnavailable', "Sign in will be available soon.");

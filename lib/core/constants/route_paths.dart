@@ -1,6 +1,7 @@
 /// Route path templates and helpers used by the application.
 abstract final class RoutePaths {
   static const onboarding = '/onboarding';
+  static const sessionLoading = '/loading';
   static const splash = '/welcome';
   static const login = '/login';
   static const register = '/register';

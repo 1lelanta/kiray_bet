@@ -1,7 +1,7 @@
 import 'user_profile.dart';
 
 abstract interface class AuthenticationRepository {
-  UserProfile register({
+  Future<UserProfile> register({
     required String name,
     required String email,
     required String phone,
@@ -10,13 +10,16 @@ abstract interface class AuthenticationRepository {
     String preferredLanguage = 'en',
   });
 
-  UserProfile signIn({required String email, required String password});
+  Future<UserProfile> signIn({
+    required String email,
+    required String password,
+  });
 
-  void signOut();
+  Future<void> signOut();
 
-  UserProfile? getCurrentUser();
+  Future<UserProfile?> restoreSession();
 
-  UserProfile updateProfile({
+  Future<UserProfile> updateProfile({
     required String name,
     required String phone,
     String? preferredLanguage,
@@ -37,4 +40,5 @@ enum AuthenticationFailure {
   invalidCredentials,
   signInRequired,
   unsupportedRole,
+  networkError,
 }

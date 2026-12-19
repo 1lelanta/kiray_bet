@@ -6,7 +6,7 @@ import '../../authentication/domain/user_profile.dart';
 /// phone number are editable; email and role are owned by authentication.
 abstract interface class ProfileRepository {
   /// The signed-in user's profile, or `null` when nobody is signed in.
-  UserProfile? getCurrentProfile();
+  Future<UserProfile?> getCurrentProfile();
 
   /// Saves a new name and phone number for the signed-in user.
   ///

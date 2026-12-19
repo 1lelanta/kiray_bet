@@ -14,23 +14,23 @@ void main() {
     repository = InMemoryProfileRepository(authentication);
   });
 
-  test('current profile is null until a user signs in', () {
-    expect(repository.getCurrentProfile(), isNull);
+  test('current profile is null until a user signs in', () async {
+    expect(await repository.getCurrentProfile(), isNull);
 
-    authentication.signIn(
+    await authentication.signIn(
       email: 'owner@kiray.demo',
       password: InMemoryAuthenticationRepository.demoPassword,
     );
 
-    expect(repository.getCurrentProfile()?.id, DemoIds.owner);
+    expect((await repository.getCurrentProfile())?.id, DemoIds.owner);
   });
 
   test('update delegates to authentication and keeps email and role', () async {
-    final before = authentication.signIn(
+    final before = await authentication.signIn(
       email: 'tenant@kiray.demo',
       password: InMemoryAuthenticationRepository.demoPassword,
     );
-    authentication.updateProfile(
+    await authentication.updateProfile(
       name: before.name,
       phone: before.phone,
       preferredLanguage: 'am',
@@ -47,12 +47,12 @@ void main() {
     expect(updated.email, before.email);
     expect(updated.role, UserRole.tenant);
     expect(updated.preferredLanguage, 'am');
-    expect(authentication.getCurrentUser(), updated);
-    expect(repository.getCurrentProfile(), updated);
+    expect(await authentication.restoreSession(), updated);
+    expect(await repository.getCurrentProfile(), updated);
   });
 
-  test('update without a signed-in user fails with signInRequired', () {
-    expect(
+  test('update without a signed-in user fails with signInRequired', () async {
+    await expectLater(
       repository.updateProfile(name: 'Nobody', phone: '0912345678'),
       throwsA(
         isA<AuthenticationException>().having(

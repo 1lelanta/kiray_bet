@@ -58,7 +58,7 @@ void main() {
 
     addTearDown(container.dispose);
 
-    container.read(currentUserProvider.notifier).signIn(
+    await container.read(currentUserProvider.notifier).signIn(
           email: 'tenant@kiray.demo',
           password: 'Demo1234',
         );
@@ -100,7 +100,7 @@ void main() {
 
     addTearDown(container.dispose);
 
-    container.read(currentUserProvider.notifier).signIn(
+    await container.read(currentUserProvider.notifier).signIn(
           email: 'admin@kiray.demo',
           password: 'Demo1234',
         );
@@ -154,7 +154,7 @@ void main() {
 
     addTearDown(container.dispose);
 
-    container.read(currentUserProvider.notifier).signIn(
+    await container.read(currentUserProvider.notifier).signIn(
           email: 'tenant@kiray.demo',
           password: 'Demo1234',
         );

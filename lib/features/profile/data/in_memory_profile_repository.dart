@@ -10,11 +10,11 @@ class InMemoryProfileRepository implements ProfileRepository {
   final AuthenticationRepository _authentication;
 
   @override
-  UserProfile? getCurrentProfile() => _authentication.getCurrentUser();
+  Future<UserProfile?> getCurrentProfile() => _authentication.restoreSession();
 
   @override
   Future<UserProfile> updateProfile({
     required String name,
     required String phone,
-  }) async => _authentication.updateProfile(name: name, phone: phone);
+  }) => _authentication.updateProfile(name: name, phone: phone);
 }

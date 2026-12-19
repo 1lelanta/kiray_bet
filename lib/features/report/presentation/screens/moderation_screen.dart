@@ -25,7 +25,7 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(currentUserProvider);
+    final user = ref.watch(currentUserProvider).value;
 
     if (user == null || user.role != UserRole.admin) {
       return AppScaffold(

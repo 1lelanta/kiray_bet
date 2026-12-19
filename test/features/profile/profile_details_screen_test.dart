@@ -71,8 +71,8 @@ void main() {
 
     expect(find.text(AuthenticationStrings.requiredName), findsOneWidget);
     expect(find.text(AuthenticationStrings.invalidPhone), findsOneWidget);
-    expect(container.read(currentUserProvider)?.name, 'Demo Tenant');
-    expect(container.read(currentUserProvider)?.phone, '+251900000001');
+    expect(container.read(currentUserProvider).value?.name, 'Demo Tenant');
+    expect(container.read(currentUserProvider).value?.phone, '+251900000001');
 
     await tester.enterText(find.byKey(const Key('profile-phone')), '');
     await tester.tap(find.byKey(const Key('profile-save')));
@@ -102,7 +102,7 @@ void main() {
 
     expect(find.text(ProfileStrings.updateSuccess), findsOneWidget);
     expect(find.byKey(const Key('profile-error')), findsNothing);
-    final user = container.read(currentUserProvider)!;
+    final user = container.read(currentUserProvider).value!;
     expect(user.name, 'Hana Tesfaye');
     expect(user.phone, '0911223344');
     expect(user.email, 'tenant@kiray.demo');
@@ -162,7 +162,7 @@ class _ControlledProfileRepository implements ProfileRepository {
   Completer<UserProfile>? pending;
 
   @override
-  UserProfile? getCurrentProfile() => null;
+  Future<UserProfile?> getCurrentProfile() async => null;
 
   @override
   Future<UserProfile> updateProfile({
