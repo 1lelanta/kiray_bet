@@ -102,9 +102,9 @@ void main() {
 
     expect(_tabLabels(tester), hasLength(5));
 
-    authentication.signOut();
+    await authentication.signOut();
     await tester.pumpAndSettle();
-    authentication.signIn(
+    await authentication.signIn(
       email: 'owner@kiray.demo',
       password: InMemoryAuthenticationRepository.demoPassword,
     );
@@ -125,12 +125,12 @@ Future<_Harness> _pumpAsRole(
   String language = 'en',
 }) async {
   final authenticationRepository = InMemoryAuthenticationRepository();
-  final user = authenticationRepository.signIn(
+  final user = await authenticationRepository.signIn(
     email: email,
     password: InMemoryAuthenticationRepository.demoPassword,
   );
   if (language != user.preferredLanguage) {
-    authenticationRepository.updateProfile(
+    await authenticationRepository.updateProfile(
       name: user.name,
       phone: user.phone,
       preferredLanguage: language,

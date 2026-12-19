@@ -26,6 +26,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
   final _password = TextEditingController();
   UserRole _role = UserRole.tenant;
   String? _error;
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -36,11 +37,16 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     super.dispose();
   }
 
-  void _register() {
+  Future<void> _register() async {
+    if (_isSubmitting) return;
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _isSubmitting = true;
+      _error = null;
+    });
     try {
-      final user = ref
+      final user = await ref
           .read(currentUserProvider.notifier)
           .register(
             name: _name.text,
@@ -50,12 +56,21 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
             role: _role,
             preferredLanguage: ref.read(selectedLanguageProvider),
           );
+      if (!mounted) return;
       ref
           .read(selectedLanguageProvider.notifier)
           .setLanguage(user.preferredLanguage);
       context.go(AuthenticationDestination.forRole(user.role));
     } on AuthenticationException catch (exception) {
+      if (!mounted) return;
       setState(() => _error = _messageFor(exception.failure));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _error = AuthenticationStrings.networkError);
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
     }
   }
 
@@ -67,7 +82,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 440),
+            constraints: const BoxConstraints(maxWidth: 440),
             child: Form(
               key: _formKey,
               child: Column(
@@ -76,6 +91,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                   TextFormField(
                     key: Key(AuthenticationStrings.name),
                     controller: _name,
+                    enabled: !_isSubmitting,
                     decoration: InputDecoration(
                       labelText: AuthenticationStrings.name,
                     ),
@@ -85,10 +101,11 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                       requiredMessage: AuthenticationStrings.requiredName,
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   TextFormField(
                     key: Key(AuthenticationStrings.email),
                     controller: _email,
+                    enabled: !_isSubmitting,
                     decoration: InputDecoration(
                       labelText: AuthenticationStrings.email,
                     ),
@@ -99,10 +116,11 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                       invalidMessage: AuthenticationStrings.invalidEmail,
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   TextFormField(
                     key: Key(AuthenticationStrings.phone),
                     controller: _phone,
+                    enabled: !_isSubmitting,
                     decoration: InputDecoration(
                       labelText: AuthenticationStrings.phone,
                     ),
@@ -113,10 +131,11 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                       invalidMessage: AuthenticationStrings.invalidPhone,
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   TextFormField(
                     key: Key(AuthenticationStrings.password),
                     controller: _password,
+                    enabled: !_isSubmitting,
                     decoration: InputDecoration(
                       labelText: AuthenticationStrings.password,
                     ),
@@ -127,7 +146,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                       shortMessage: AuthenticationStrings.shortPassword,
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   DropdownButtonFormField<UserRole>(
                     key: Key(AuthenticationStrings.role),
                     initialValue: _role,
@@ -144,28 +163,46 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                         child: Text(AuthenticationStrings.owner),
                       ),
                     ],
-                    onChanged: (value) => setState(() {
-                      _role = value ?? UserRole.tenant;
-                    }),
+                    onChanged: _isSubmitting
+                        ? null
+                        : (value) => setState(() {
+                            _role = value ?? UserRole.tenant;
+                          }),
                   ),
                   if (_error != null) ...[
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     Text(
                       _error!,
-                      key: Key('registration-error'),
+                      key: const Key('registration-error'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
                     ),
                   ],
-                  SizedBox(height: 24),
+                  const SizedBox(height: 24),
                   FilledButton(
-                    key: Key('registration-submit'),
-                    onPressed: _register,
-                    child: Text(AuthenticationStrings.createAccount),
+                    key: const Key('registration-submit'),
+                    onPressed: _isSubmitting ? null : _register,
+                    child: _isSubmitting
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const SizedBox.square(
+                                dimension: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(AuthenticationStrings.creatingAccount),
+                            ],
+                          )
+                        : Text(AuthenticationStrings.createAccount),
                   ),
                   TextButton(
-                    onPressed: () => context.go(RoutePaths.login),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => context.go(RoutePaths.login),
                     child: Text(AuthenticationStrings.haveAccount),
                   ),
                 ],
@@ -185,4 +222,5 @@ String _messageFor(AuthenticationFailure failure) => switch (failure) {
   AuthenticationFailure.signInRequired => AuthenticationStrings.signInRequired,
   AuthenticationFailure.unsupportedRole =>
     AuthenticationStrings.unsupportedRole,
+  AuthenticationFailure.networkError => AuthenticationStrings.networkError,
 };

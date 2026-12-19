@@ -12,7 +12,7 @@ class FavoriteButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider);
+    final user = ref.watch(currentUserProvider).value;
     final favoritesAsync = ref.watch(favoritesProvider);
 
     if (user == null) {

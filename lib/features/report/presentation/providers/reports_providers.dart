@@ -24,7 +24,7 @@ class ReportsNotifier extends AsyncNotifier<List<Report>> {
     required String listingId,
     required String reason,
   }) async {
-    final user = ref.read(currentUserProvider);
+    final user = ref.read(currentUserProvider).value;
 
     if (user == null) {
       throw StateError('You must sign in before submitting a report.');

@@ -16,14 +16,12 @@ final viewingRequestRepositoryProvider = Provider<ViewingRequestRepository>(
 );
 
 /// Listing workflows use the ID from the shared signed-in user state.
-final currentOwnerIdProvider = Provider<String?>(
-  (ref) => ref.watch(currentUserProvider)?.role == UserRole.owner
-      ? ref.watch(currentUserProvider)?.id
-      : null,
-);
+final currentOwnerIdProvider = Provider<String?>((ref) {
+  final user = ref.watch(currentUserProvider).value;
+  return user?.role == UserRole.owner ? user?.id : null;
+});
 
-final currentTenantIdProvider = Provider<String?>(
-  (ref) => ref.watch(currentUserProvider)?.role == UserRole.tenant
-      ? ref.watch(currentUserProvider)?.id
-      : null,
-);
+final currentTenantIdProvider = Provider<String?>((ref) {
+  final user = ref.watch(currentUserProvider).value;
+  return user?.role == UserRole.tenant ? user?.id : null;
+});

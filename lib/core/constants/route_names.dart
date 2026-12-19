@@ -1,6 +1,7 @@
 /// Stable route names used to identify application destinations.
 abstract final class RouteNames {
   static const onboarding = 'onboarding';
+  static const sessionLoading = 'session-loading';
   static const splash = 'splash-language';
   static const login = 'login';
   static const registration = 'registration';

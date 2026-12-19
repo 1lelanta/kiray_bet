@@ -19,7 +19,7 @@ final favoritesProvider =
 class FavoritesNotifier extends AsyncNotifier<List<Favorite>> {
   @override
   Future<List<Favorite>> build() async {
-    final user = ref.watch(currentUserProvider);
+    final user = ref.watch(currentUserProvider).value;
 
     if (user == null) return [];
 
@@ -27,7 +27,7 @@ class FavoritesNotifier extends AsyncNotifier<List<Favorite>> {
   }
 
   Future<void> toggle(String listingId) async {
-    final user = ref.read(currentUserProvider);
+    final user = ref.read(currentUserProvider).value;
 
     if (user == null) return;
 
@@ -62,7 +62,7 @@ class FavoritesNotifier extends AsyncNotifier<List<Favorite>> {
   }
 
   Future<void> remove(String listingId) async {
-    final user = ref.read(currentUserProvider);
+    final user = ref.read(currentUserProvider).value;
 
     if (user == null) return;
 

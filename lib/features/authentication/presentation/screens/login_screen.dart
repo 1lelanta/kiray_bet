@@ -22,6 +22,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   String? _error;
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -30,19 +31,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  void _signIn() {
+  Future<void> _signIn() async {
+    if (_isSubmitting) return;
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _isSubmitting = true;
+      _error = null;
+    });
     try {
-      final user = ref
+      final user = await ref
           .read(currentUserProvider.notifier)
           .signIn(email: _email.text, password: _password.text);
+      if (!mounted) return;
       ref
           .read(selectedLanguageProvider.notifier)
           .setLanguage(user.preferredLanguage);
       context.go(AuthenticationDestination.forRole(user.role));
     } on AuthenticationException catch (exception) {
+      if (!mounted) return;
       setState(() => _error = _messageFor(exception.failure));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _error = AuthenticationStrings.networkError);
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
     }
   }
 
@@ -54,7 +69,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 440),
+            constraints: const BoxConstraints(maxWidth: 440),
             child: Form(
               key: _formKey,
               child: Column(
@@ -63,6 +78,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   TextFormField(
                     key: Key(AuthenticationStrings.email),
                     controller: _email,
+                    enabled: !_isSubmitting,
                     decoration: InputDecoration(
                       labelText: AuthenticationStrings.email,
                     ),
@@ -73,10 +89,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       invalidMessage: AuthenticationStrings.invalidEmail,
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   TextFormField(
                     key: Key(AuthenticationStrings.password),
                     controller: _password,
+                    enabled: !_isSubmitting,
                     decoration: InputDecoration(
                       labelText: AuthenticationStrings.password,
                     ),
@@ -88,23 +105,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                   if (_error != null) ...[
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     Text(
                       _error!,
-                      key: Key('login-error'),
+                      key: const Key('login-error'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
                     ),
                   ],
-                  SizedBox(height: 24),
+                  const SizedBox(height: 24),
                   FilledButton(
-                    key: Key('login-submit'),
-                    onPressed: _signIn,
-                    child: Text(AuthenticationStrings.signIn),
+                    key: const Key('login-submit'),
+                    onPressed: _isSubmitting ? null : _signIn,
+                    child: _isSubmitting
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const SizedBox.square(
+                                dimension: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(AuthenticationStrings.signingIn),
+                            ],
+                          )
+                        : Text(AuthenticationStrings.signIn),
                   ),
                   TextButton(
-                    onPressed: () => context.go(RoutePaths.register),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => context.go(RoutePaths.register),
                     child: Text(AuthenticationStrings.noAccount),
                   ),
                 ],
@@ -124,4 +157,5 @@ String _messageFor(AuthenticationFailure failure) => switch (failure) {
   AuthenticationFailure.signInRequired => AuthenticationStrings.signInRequired,
   AuthenticationFailure.unsupportedRole =>
     AuthenticationStrings.unsupportedRole,
+  AuthenticationFailure.networkError => AuthenticationStrings.networkError,
 };

@@ -19,18 +19,19 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
+    final authRepository = InMemoryAuthenticationRepository();
+    await authRepository.signIn(
+      email: 'owner@kiray.demo',
+      password: InMemoryAuthenticationRepository.demoPassword,
+    );
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           onboardingRepositoryProvider.overrideWithValue(
             InMemoryOnboardingRepository(hasSeenOnboarding: true),
           ),
-          authenticationRepositoryProvider.overrideWithValue(
-            InMemoryAuthenticationRepository()..signIn(
-              email: 'owner@kiray.demo',
-              password: InMemoryAuthenticationRepository.demoPassword,
-            ),
-          ),
+          authenticationRepositoryProvider.overrideWithValue(authRepository),
         ],
         child: const KirayBetApp(),
       ),

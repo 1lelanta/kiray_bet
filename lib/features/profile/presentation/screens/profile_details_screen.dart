@@ -22,7 +22,7 @@ class ProfileDetailsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider);
+    final user = ref.watch(currentUserProvider).value;
     if (user == null) {
       return AppScaffold(
         title: ProfileStrings.profileTitle,
@@ -225,8 +225,14 @@ String _roleLabel(UserRole role) => switch (role) {
   UserRole.admin => ProfileStrings.roleAdmin,
 };
 
-String _errorMessage(Object error) =>
-    error is AuthenticationException &&
-        error.failure == AuthenticationFailure.signInRequired
-    ? AuthenticationStrings.signInRequired
-    : ProfileStrings.updateFailed;
+String _errorMessage(Object error) {
+  if (error is AuthenticationException) {
+    return switch (error.failure) {
+      AuthenticationFailure.signInRequired =>
+        AuthenticationStrings.signInRequired,
+      AuthenticationFailure.networkError => AuthenticationStrings.networkError,
+      _ => ProfileStrings.updateFailed,
+    };
+  }
+  return ProfileStrings.updateFailed;
+}

@@ -198,7 +198,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_currentPath(harness.router), RoutePaths.listingFilter);
 
-    harness.container.read(currentUserProvider.notifier).signOut();
+    await harness.container.read(currentUserProvider.notifier).signOut();
     await tester.pumpAndSettle();
 
     expect(_currentPath(harness.router), RoutePaths.login);
@@ -210,11 +210,11 @@ void main() {
     final harness = await _pumpApp(tester, signedInEmail: 'tenant@kiray.demo');
     addTearDown(harness.container.dispose);
 
-    harness.container.read(currentUserProvider.notifier).signOut();
+    await harness.container.read(currentUserProvider.notifier).signOut();
     await tester.pumpAndSettle();
     expect(_currentPath(harness.router), RoutePaths.login);
 
-    harness.container
+    await harness.container
         .read(currentUserProvider.notifier)
         .signIn(
           email: 'admin@kiray.demo',
@@ -232,7 +232,7 @@ Future<_RouterHarness> _pumpApp(
 }) async {
   final authenticationRepository = InMemoryAuthenticationRepository();
   if (signedInEmail != null) {
-    authenticationRepository.signIn(
+    await authenticationRepository.signIn(
       email: signedInEmail,
       password: InMemoryAuthenticationRepository.demoPassword,
     );
