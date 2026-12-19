@@ -22,4 +22,8 @@ abstract final class OnboardingStrings {
   static String get next => L10n.text('onboarding.next', 'Next');
   static String get getStarted =>
       L10n.text('onboarding.getStarted', 'Get started');
+  static String pageIndicator(int current, int total) => L10n.text(
+    'onboarding.pageIndicator',
+    'Page $current of $total',
+  ).replaceAll('{current}', '$current').replaceAll('{total}', '$total');
 }

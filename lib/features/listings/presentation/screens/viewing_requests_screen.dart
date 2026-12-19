@@ -100,13 +100,27 @@ class ViewingRequestsScreen extends ConsumerWidget {
       ),
       ...items.map(
         (item) => Card(
-          child: ListTile(
-            title: Text('${item.listingId} · ${item.proposedDateTime}'),
-            subtitle: Text(
-              item.message ??
-                  ListingStrings.viewingRequestStatusLabel(item.status),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${item.listingId} · ${item.proposedDateTime}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  item.message ??
+                      ListingStrings.viewingRequestStatusLabel(item.status),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: action(item),
+                ),
+              ],
             ),
-            trailing: action(item),
           ),
         ),
       ),

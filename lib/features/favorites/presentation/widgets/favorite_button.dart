@@ -27,6 +27,7 @@ class FavoriteButton extends ConsumerWidget {
     );
 
     return IconButton(
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       tooltip: isFavorite
           ? FavoritesStrings.removeTooltip
           : FavoritesStrings.addTooltip,
@@ -37,7 +38,7 @@ class FavoriteButton extends ConsumerWidget {
             },
       icon: Icon(
         isFavorite ? Icons.favorite : Icons.favorite_border,
-        color: isFavorite ? Colors.red : null,
+        color: isFavorite ? Theme.of(context).colorScheme.error : null,
       ),
     );
   }
