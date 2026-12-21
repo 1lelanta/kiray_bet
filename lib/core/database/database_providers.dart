@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import '../../features/listings/data/drift_listing_draft_repository.dart';
+import '../../features/listings/presentation/providers/listing_draft_providers.dart';
 import 'app_database.dart';
 
 /// The app's single Drift database.
@@ -17,4 +19,9 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
 /// implementations. Used by `bootstrap.dart`.
 List<Override> databaseOverrides(AppDatabase database) => [
   appDatabaseProvider.overrideWithValue(database),
+  listingDraftRepositoryProvider.overrideWith(
+    (ref) => DriftListingDraftRepository(
+      ref.watch(appDatabaseProvider).listingDraftsDao,
+    ),
+  ),
 ];
