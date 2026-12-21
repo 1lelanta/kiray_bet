@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/authentication/domain/user_profile.dart';
 import '../../features/authentication/presentation/providers/authentication_providers.dart';
+import '../../features/authentication/presentation/providers/selected_language_provider.dart';
 import '../../features/listings/presentation/listing_strings.dart';
 import '../../features/report/presentation/moderation_strings.dart';
 import '../localization/common_strings.dart';
@@ -40,6 +41,7 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(selectedLanguageProvider);
     final role = ref.watch(currentUserProvider).value?.role;
     final destinations = _destinationsFor(role);
     final selectedIndex = destinations.indexWhere(
