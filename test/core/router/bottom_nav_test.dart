@@ -8,6 +8,7 @@ import 'package:kiray_bet/core/localization/l10n.dart';
 import 'package:kiray_bet/core/router/app_router.dart';
 import 'package:kiray_bet/features/authentication/data/in_memory_authentication_repository.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
+import 'package:kiray_bet/features/authentication/presentation/providers/selected_language_provider.dart';
 import 'package:kiray_bet/features/onboarding/data/in_memory_onboarding_repository.dart';
 import 'package:kiray_bet/features/onboarding/presentation/providers/onboarding_providers.dart';
 
@@ -83,6 +84,26 @@ void main() {
       language: 'am',
     );
     addTearDown(() => _disposeHarness(tester, harness));
+
+    expect(_tabLabels(tester), [
+      'የቤት ኪራይ ይፈልጉ',
+      'ካርታ',
+      'ተወዳጆች',
+      'የማየት ጥያቄዎች',
+      'መገለጫ እና ቅንብሮች',
+    ]);
+  });
+
+  testWidgets('navigation labels update when language changes live', (
+    tester,
+  ) async {
+    final harness = await _pumpAsRole(tester, 'tenant@kiray.demo');
+    addTearDown(() => _disposeHarness(tester, harness));
+
+    await harness.container
+        .read(selectedLanguageProvider.notifier)
+        .setLanguage('am');
+    await tester.pumpAndSettle();
 
     expect(_tabLabels(tester), [
       'የቤት ኪራይ ይፈልጉ',
