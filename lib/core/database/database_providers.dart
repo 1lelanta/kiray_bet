@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../../features/favorites/data/drift_favorites_repository.dart';
 import '../../features/favorites/presentation/providers/favorites_providers.dart';
+import '../../features/listings/data/drift_listing_draft_repository.dart';
+import '../../features/listings/presentation/providers/listing_draft_providers.dart';
 import 'app_database.dart';
 
 /// The app's single Drift database.
@@ -22,5 +24,10 @@ List<Override> databaseOverrides(AppDatabase database) => [
   favoritesRepositoryProvider.overrideWith(
     (ref) =>
         DriftFavoritesRepository(ref.watch(appDatabaseProvider).favoritesDao),
+  ),
+  listingDraftRepositoryProvider.overrideWith(
+    (ref) => DriftListingDraftRepository(
+      ref.watch(appDatabaseProvider).listingDraftsDao,
+    ),
   ),
 ];
