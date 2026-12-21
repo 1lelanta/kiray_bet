@@ -1,0 +1,20 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+
+import 'app_database.dart';
+
+/// The app's single Drift database.
+///
+/// It is created in `bootstrap.dart` and supplied through
+/// [databaseOverrides]; tests override it with an in-memory database.
+final appDatabaseProvider = Provider<AppDatabase>((ref) {
+  throw UnimplementedError(
+    'appDatabaseProvider must be overridden with databaseOverrides().',
+  );
+});
+
+/// Provider overrides that connect the Drift database and its production
+/// implementations. Used by `bootstrap.dart`.
+List<Override> databaseOverrides(AppDatabase database) => [
+  appDatabaseProvider.overrideWithValue(database),
+];
