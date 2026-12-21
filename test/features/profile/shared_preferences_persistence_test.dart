@@ -145,7 +145,7 @@ void main() {
         ],
       );
 
-      firstContainer
+      await firstContainer
           .read(currentUserProvider.notifier)
           .signIn(email: 'tenant@kiray.demo', password: 'Demo1234');
       await firstContainer
@@ -153,7 +153,7 @@ void main() {
           .setLanguage('am');
       expect(firstContainer.read(selectedLanguageProvider), 'am');
 
-      firstContainer.read(currentUserProvider.notifier).signOut();
+      await firstContainer.read(currentUserProvider.notifier).signOut();
       expect(firstContainer.read(selectedLanguageProvider), 'am');
       await pumpEventQueue();
       firstContainer.dispose();
