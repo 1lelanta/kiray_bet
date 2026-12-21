@@ -1,11 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../core/widgets/async_value_view.dart';
 import '../../domain/listing.dart';
+import '../../domain/listing_draft.dart';
+import '../../domain/listing_draft_repository.dart';
+import '../listing_draft_strings.dart';
 import '../listing_strings.dart';
 import '../providers/listing_data_providers.dart';
+import '../providers/listing_draft_providers.dart';
 import '../providers/listing_providers.dart';
 import '../widgets/listing_photo.dart';
 
@@ -41,8 +47,28 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
   Listing? _existing;
   bool _loaded = false;
 
+  // Draft autosave and restore (Add listing mode only).
+  static const _autosaveDelay = Duration(milliseconds: 500);
+  late final ListingDraftRepository _drafts;
+  String? _draftOwnerId;
+  Timer? _autosaveTimer;
+  bool _published = false;
+  int _draftRestoreCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _drafts = ref.read(listingDraftRepositoryProvider);
+  }
+
   @override
   void dispose() {
+    // Save pending edits before the controllers below are disposed.
+    if (_autosaveTimer?.isActive ?? false) {
+      _autosaveTimer!.cancel();
+      unawaited(_saveDraft());
+    }
+
     for (final controller in [
       _title,
       _description,
@@ -96,8 +122,14 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       );
     }
 
-    if (ref.watch(currentOwnerIdProvider) == null) {
+    final ownerId = ref.watch(currentOwnerIdProvider);
+    if (ownerId == null) {
       return Scaffold(body: Center(child: Text(ListingStrings.signInRequired)));
+    }
+
+    if (_draftOwnerId != ownerId) {
+      _draftOwnerId = ownerId;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offerDraft(ownerId));
     }
 
     return Scaffold(
@@ -110,6 +142,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     padding: const EdgeInsets.all(16),
     child: Form(
       key: _formKey,
+      onChanged: _scheduleAutosave,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -152,6 +185,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
           ),
           _text(_area, ListingStrings.area, number: true, required: true),
           DropdownButtonFormField<String>(
+            key: ValueKey('subCity-$_draftRestoreCount'),
             initialValue: _subCity,
             decoration: InputDecoration(labelText: ListingStrings.subCity),
             items: ListingStrings.subCities
@@ -190,13 +224,16 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
                   (amenity) => FilterChip(
                     label: Text(amenity),
                     selected: _amenities.contains(amenity),
-                    onSelected: (selected) => setState(() {
-                      if (selected) {
-                        _amenities.add(amenity);
-                      } else {
-                        _amenities.remove(amenity);
-                      }
-                    }),
+                    onSelected: (selected) {
+                      setState(() {
+                        if (selected) {
+                          _amenities.add(amenity);
+                        } else {
+                          _amenities.remove(amenity);
+                        }
+                      });
+                      _scheduleAutosave();
+                    },
                   ),
                 )
                 .toList(),
@@ -242,6 +279,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
                         tooltip: ListingStrings.cancel,
                         onPressed: () {
                           setState(() => _photos.removeAt(index));
+                          _scheduleAutosave();
                         },
                         icon: const Icon(Icons.close),
                         style: IconButton.styleFrom(
@@ -256,9 +294,12 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
 
           TextButton.icon(
             key: Key(ListingStrings.addPhoto),
-            onPressed: () => setState(
-              () => _photos.add('placeholder://photo-${_photos.length + 1}'),
-            ),
+            onPressed: () {
+              setState(
+                () => _photos.add('placeholder://photo-${_photos.length + 1}'),
+              );
+              _scheduleAutosave();
+            },
             icon: const Icon(Icons.add_photo_alternate_outlined),
             label: Text(ListingStrings.addPhoto),
           ),
@@ -389,7 +430,12 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     final repo = ref.read(listingRepositoryProvider);
 
     if (previous == null) {
+      // Keep the latest edits in the draft in case publishing fails.
+      _autosaveTimer?.cancel();
+      await _saveDraft();
       await repo.addListing(listing);
+      _published = true;
+      await _deleteDraft(ownerId);
     } else {
       await repo.updateListing(listing);
     }
@@ -404,6 +450,116 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     if (mounted) {
       context.pop();
     }
+  }
+
+  void _scheduleAutosave() {
+    if (widget.listingId != null || _published || _draftOwnerId == null) {
+      return;
+    }
+    _autosaveTimer?.cancel();
+    _autosaveTimer = Timer(_autosaveDelay, () => unawaited(_saveDraft()));
+  }
+
+  /// Reads the form synchronously, then saves it as the owner's draft.
+  Future<void> _saveDraft() async {
+    final ownerId = _draftOwnerId;
+    if (ownerId == null || _published) return;
+
+    final draft = ListingDraft(
+      ownerId: ownerId,
+      title: _title.text,
+      description: _description.text,
+      monthlyRent: _rent.text,
+      depositMonths: _deposit.text,
+      bedrooms: _bedrooms.text,
+      bathrooms: _bathrooms.text,
+      areaSqm: _area.text,
+      subCity: _subCity,
+      neighbourhood: _neighbourhood.text,
+      address: _address.text,
+      latitude: _latitude.text,
+      longitude: _longitude.text,
+      amenities: _amenities.toList(),
+      photoUrls: List.of(_photos),
+      updatedAt: DateTime.now(),
+    );
+
+    try {
+      await _drafts.save(draft);
+    } catch (error) {
+      debugPrint('Could not save listing draft: $error');
+    }
+  }
+
+  Future<void> _offerDraft(String ownerId) async {
+    final ListingDraft? draft;
+    try {
+      draft = await _drafts.load(ownerId);
+    } catch (error) {
+      debugPrint('Could not load listing draft: $error');
+      return;
+    }
+    if (draft == null || !mounted) return;
+
+    final resume = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: Text(ListingDraftStrings.resumeTitle),
+        content: Text(ListingDraftStrings.resumeMessage),
+        actions: [
+          TextButton(
+            key: const Key('discardDraft'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(ListingDraftStrings.discard),
+          ),
+          FilledButton(
+            key: const Key('resumeDraft'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(ListingDraftStrings.resume),
+          ),
+        ],
+      ),
+    );
+
+    if (resume == true) {
+      if (mounted) setState(() => _restoreDraft(draft!));
+    } else if (resume == false) {
+      await _deleteDraft(ownerId);
+    }
+  }
+
+  Future<void> _deleteDraft(String ownerId) async {
+    try {
+      await _drafts.delete(ownerId);
+    } catch (error) {
+      debugPrint('Could not delete listing draft: $error');
+    }
+  }
+
+  void _restoreDraft(ListingDraft draft) {
+    _title.text = draft.title;
+    _description.text = draft.description;
+    _rent.text = draft.monthlyRent;
+    _deposit.text = draft.depositMonths;
+    _bedrooms.text = draft.bedrooms;
+    _bathrooms.text = draft.bathrooms;
+    _area.text = draft.areaSqm;
+    if (ListingStrings.subCities.contains(draft.subCity)) {
+      _subCity = draft.subCity;
+    }
+    _neighbourhood.text = draft.neighbourhood;
+    _address.text = draft.address;
+    _latitude.text = draft.latitude;
+    _longitude.text = draft.longitude;
+    _amenities
+      ..clear()
+      ..addAll(draft.amenities);
+    _photos
+      ..clear()
+      ..addAll(draft.photoUrls);
+    // Rebuild the sub-city dropdown so it shows the restored value.
+    _draftRestoreCount++;
   }
 }
 
