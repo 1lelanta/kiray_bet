@@ -15,25 +15,25 @@
 
 | Files / area | Member | AI-use level | What the tool produced | What the team changed or retained responsibility for | How it was checked |
 |---|---|---|---|---|---|
-| `lib/features/listings/` (listing model/repository, browse, details, listing management, viewing requests) | Miruts |3 — Draft and verify | Explanations of the feature structure and possible fixes, and implementation steps for listing workflows. | I reviewed suggestions against the existing in-memory/provider design and were responsible for the final feature code, and my team members gave comments| Listing repository, form, browse/filter, map, and viewing-request tests in `test/features/listings/`were tested; the integrated app was also covered by Flutter analysis and tests, and through running in chrome. |
-| `lib/features/authentication/` (accounts, shared authentication/language state, login, registration) | Lammi |3 — Draft and verify | Explanations and possible fixes for authentication, account state, and language-selection behavior. | I reviewed suggestions and was responsible for the final implementation, my team members reviewed and approved.| by running the authentication repository, provider, and entry-screen tests in `test/features/authentication/`. |
-| `lib/features/profile/` (profile, settings) | Molalign |3 — Draft and verify | Explanations and possible fixes for profile editing and settings behavior. | I reviewed suggestions against the shared in-memory state and was responsible for the final implementation | by running the profile, settings, and app-settings tests in `test/features/profile/`. and flutter analyze|
-| `lib/features/favorites/`, `lib/features/report/`, `lib/core/localization/` | Natnael |3 — Draft and verify | Explanations and possible fixes for favourites, reporting/moderation, localization, and Material-library compatibility. | I reviewed suggestions and was responsible for the final implementation| Relevant repository, presentation, localization, and widget tests in `test/features/favorites/`, `test/features/report/`, and `test/` were tested.|
-| `lib/core/` and `lib/core/router/` (project structure, router, shell, guards) | Lelisa |3 — Draft and verify | Explanations and possible fixes for routing, role access, navigation, and core organization. | I reviewed suggestions against the existing GoRouter/Riverpod design and was responsible for the final implementation and my team members reviewed and approved my implementation. | by testing Router guard and bottom-navigation tests in `test/core/router/`; integrated behavior is also covered by Flutter tests. |
+| `lib/features/listings/` (listing model/repository, browse, details, listing management, viewing requests) | Miruts | 3 — Draft and verify | Explanations of feature structure, possible fixes and implementation steps for listing workflows. | The implementation was reviewed against the in-memory/provider design; team members provided review comments. | Listing repository, form, browse/filter, map and viewing-request tests; integrated Flutter analysis and tests; browser run. |
+| `lib/features/authentication/` (accounts, shared authentication/language state, login, registration) | Lammi | 3 — Draft and verify | Explanations and possible fixes for authentication, account state and language selection. | The implementation was reviewed by the feature owner and team members. | Authentication repository, provider and entry-screen tests. |
+| `lib/features/profile/` (profile, settings) | Molalign | 3 — Draft and verify | Explanations and possible fixes for profile editing and settings behavior. | Suggestions were reviewed against the shared in-memory state. | Profile, settings and app-settings tests; Flutter analysis. |
+| `lib/features/favorites/`, `lib/features/report/`, `lib/core/localization/` | Natnael | 3 — Draft and verify | Explanations and possible fixes for favourites, reporting/moderation, localization and Material-library compatibility. | The implementation was reviewed by the feature owner. | Repository, presentation, localization and widget tests in the relevant feature directories. |
+| `lib/core/` and `lib/core/router/` (project structure, router, shell, guards) | Lelisa | 3 — Draft and verify | Explanations and possible fixes for routing, role access, navigation and core organization. | Suggestions were reviewed against the existing GoRouter/Riverpod design; team members reviewed the implementation. | Router guard and bottom-navigation tests; integrated Flutter tests. |
 
 
-Every pull request was reviewed by a member other than its author before merging (see `MILESTONE.md`).
+Pull request authorship and review records are listed in `MILESTONE.md`.
 
 ## Work completed without AI assistance
 
-we designed folder structure, implementation guideline and scope specification independently because we wanted to understand the project requirements, establish a clear direction, and make our own architectural decisions as a team. This helped us agree on the project's organization, define what needed to be implemented, and set consistent guidelines before starting development.
+The team designed the folder structure, implementation guidelines and scope specification independently. This work established the project organization, implementation scope and shared architectural decisions before feature development.
 
 ## Problems found in AI output
 
-we faced poor modularization, duplicated logic, unused imports, and inconsistent structure. Some implementations also caused failed tests or missed requirements. We reviewed, corrected, and tested the output to ensure code quality and consistency with our project guidelines.
+Reported issues in AI-assisted output included limited modularization, duplicated logic, unused imports and inconsistent structure. Some suggestions also led to test failures or did not meet requirements. The team reviewed and corrected the affected output.
 ## Individual declaration
 
-Each member must personally confirm the first two fields and provide their own signature. Do not treat this draft as a completed personal attestation.
+The following table records the individual declarations submitted for Milestone 1.
 
 | Name | I wrote or reviewed and can explain these files | I entered no passwords, keys or personal data into an AI tool (yes / no) | Signature |
 |---|---|---|---|
@@ -43,3 +43,62 @@ Each member must personally confirm the first two fields and provide their own s
 | Molalign Michael | `lib/features/profile/presentation/screens/profile_details_screen.dart`; `lib/features/profile/data/in_memory_profile_repository.dart`; `lib/features/profile/presentation/screens/account_settings_screen.dart`; `lib/features/profile/presentation/providers/app_settings_provider.dart`; `lib/core/widgets/app_scaffold.dart`; `lib/core/router/app_shell.dart` | yes | Molalign Michael |
 | Lammi Abraham | `lib/features/authentication/domain/user_profile.dart`; `lib/features/authentication/data/in_memory_authentication_repository.dart`; `lib/features/authentication/presentation/providers/authentication_providers.dart`; `lib/features/authentication/presentation/screens/registration_screen.dart`; `lib/core/router/app_router.dart`; `lib/features/listings/presentation/screens/listing_form_screen.dart` | yes | Lammi Abraham |
 
+
+---
+
+# AI usage disclosure: Kiray Bet, Milestone 2
+
+## Tools used
+
+| Tool | Used for |
+|---|---|
+| Claude (Anthropic) | Initial drafts for Milestone 2 pull requests, including code, tests and documentation. |
+
+Milestone 2 used the same AI-use level as Milestone 1: **3 — Draft and
+verify**.
+
+## AI-assisted work by pull request
+
+| PR | Files / scope | Assigned contributor |
+|---|---|---|
+| PR-01 | `MILESTONE.md`, `pubspec.yaml`, bootstrap and core configuration | Natnael |
+| PR-02 | Asynchronous favourites and reports contracts, providers and tests | Natnael |
+| PR-03 | Shared async state widgets, strings and screen updates | Natnael |
+| PR-04 | Listing photo, listing card, details screen and theme | Natnael |
+| PR-05 | Key-value storage, settings repository and providers | Lammi |
+| PR-06 | Async authentication contract, login and registration | Lammi |
+| PR-07 | Accessibility changes, manifest and checklists | Lammi |
+| PR-08 | Drift database schema and connection | Molalign |
+| PR-09 | Drift favourites and listing cache | Molalign |
+| PR-10 | Listing drafts and form autosave | Molalign |
+| PR-11 | REST service and tests | Miruts |
+| PR-12 | Area-statistics REST client, DTO and card | Miruts |
+| PR-13 | Firebase startup, Firestore listings and cached repository | Miruts |
+| PR-14 | Firestore viewing requests | Miruts |
+| PR-15 | Firebase Authentication, profiles and `users` rules | Lelisa |
+| PR-16 | Favourites mirror, Firestore reports and security rules | Lelisa |
+| PR-17 | Flow tests, README, milestone report and checklists | Lelisa |
+
+The initial drafts were reviewed, executed, adapted and tested by the team.
+The project test suite passed 396 tests, and Flutter analysis completed
+without issues. Pull request scopes and assigned contributors are listed
+above; overall validation is summarized in `MILESTONE.md`.
+
+## Problems found in AI output
+
+Reported issues included limited modularization, duplicated logic, unused
+imports, inconsistent structure, test failures and missed requirements. The
+affected output was reviewed and corrected.
+
+## Contributor file areas
+
+The following file areas and contributor responsibilities are listed for
+Milestone 2.
+
+| Contributor | Documented files |
+|---|---|
+| Natnael Girmay | `lib/bootstrap.dart`; `lib/core/config/app_config.dart`; `lib/core/localization/state_strings.dart`; `lib/core/state/served_from_cache_provider.dart`; `lib/core/theme/app_theme.dart`; `lib/core/widgets/async_value_view.dart`; `lib/core/widgets/listing_photo.dart`; `lib/core/widgets/offline_banner.dart`; `lib/features/favorites/data/in_memory_favorites_repository.dart`; `lib/features/favorites/domain/favorites_repository.dart`; `lib/features/favorites/presentation/favorites_strings.dart`; `lib/features/favorites/presentation/providers/favorites_providers.dart`; `lib/features/favorites/presentation/screens/favorites_screen.dart`; `lib/features/favorites/presentation/widgets/favorite_button.dart`; `lib/features/listings/presentation/listing_strings.dart`; `lib/features/listings/presentation/screens/listing_detail_screen.dart`; `lib/features/listings/presentation/screens/listing_form_screen.dart`; `lib/features/listings/presentation/screens/listing_map_screen.dart`; `lib/features/listings/presentation/screens/listings_screen.dart`; `lib/features/listings/presentation/screens/viewing_requests_screen.dart`; `lib/features/listings/presentation/widgets/listing_card.dart`; `lib/features/profile/presentation/screens/my_listings_screen.dart`; `lib/features/report/data/in_memory_reports_repository.dart`; `lib/features/report/domain/reports_repository.dart`; `lib/features/report/presentation/moderation_strings.dart`; `lib/features/report/presentation/providers/reports_providers.dart`; `lib/features/report/presentation/screens/moderation_screen.dart`; `lib/features/report/presentation/screens/report_scam_screen.dart`; `lib/features/report/presentation/widgets/report_card.dart`; `lib/main.dart` |
+| Lammi Abraham | `lib/bootstrap.dart`; `lib/core/localization/a11y_strings.dart`; `lib/core/storage/in_memory_key_value_store.dart`; `lib/core/storage/key_value_store.dart`; `lib/core/storage/shared_preferences_key_value_store.dart`; `lib/core/storage/storage_providers.dart`; `lib/core/widgets/section_title.dart`; `lib/features/authentication/data/in_memory_authentication_repository.dart`; `lib/features/authentication/domain/authentication_repository.dart`; `lib/features/authentication/presentation/authentication_strings.dart`; `lib/features/authentication/presentation/providers/authentication_providers.dart`; `lib/features/authentication/presentation/providers/selected_language_provider.dart`; `lib/features/authentication/presentation/screens/login_screen.dart`; `lib/features/authentication/presentation/screens/registration_screen.dart`; `lib/features/listings/presentation/providers/listing_providers.dart`; `lib/features/listings/presentation/screens/listing_detail_screen.dart`; `lib/features/listings/presentation/screens/listing_map_screen.dart`; `lib/features/listings/presentation/screens/viewing_requests_screen.dart`; `lib/features/onboarding/data/key_value_onboarding_repository.dart`; `lib/features/onboarding/presentation/providers/onboarding_providers.dart`; `lib/features/profile/data/key_value_settings_repository.dart`; `lib/features/profile/domain/app_settings.dart`; `lib/features/profile/domain/settings_repository.dart`; `lib/features/profile/presentation/providers/app_settings_provider.dart`; `lib/features/profile/presentation/providers/settings_repository_provider.dart`; `lib/features/profile/presentation/screens/account_settings_screen.dart` |
+| Molalign Michael | `lib/bootstrap.dart`; `lib/core/database/app_database.dart`; `lib/core/database/database_providers.dart`; `lib/core/database/open_database.dart`; `lib/core/database/open_database_native.dart`; `lib/core/database/open_database_unsupported.dart`; `lib/features/favorites/data/drift_favorites_repository.dart`; `lib/features/favorites/presentation/providers/favorites_providers.dart`; `lib/features/listings/data/drift_listing_draft_repository.dart`; `lib/features/listings/data/drift_listing_local_cache.dart`; `lib/features/listings/data/in_memory_listing_draft_repository.dart`; `lib/features/listings/data/in_memory_listing_local_cache.dart`; `lib/features/listings/domain/listing_draft_repository.dart`; `lib/features/listings/domain/listing_form_draft.dart`; `lib/features/listings/domain/listing_local_cache.dart`; `lib/features/listings/presentation/draft_strings.dart`; `lib/features/listings/presentation/providers/listing_cache_providers.dart`; `lib/features/listings/presentation/providers/listing_draft_providers.dart`; `lib/features/listings/presentation/screens/listing_form_screen.dart` |
+| Miruts Gebremeskel | `backend/README.md`; `backend/render.yaml`; `backend/server.js`; `backend/src/app.js`; `backend/src/area-stats.js`; `backend/test/app.test.js`; `lib/bootstrap.dart`; `lib/core/config/app_config.dart`; `lib/core/firebase/firebase_providers.dart`; `lib/core/firebase/firebase_setup.dart`; `lib/core/localization/state_strings.dart`; `lib/features/area_stats/data/area_stat_dto.dart`; `lib/features/area_stats/data/http_area_stats_repository.dart`; `lib/features/area_stats/data/in_memory_area_stats_repository.dart`; `lib/features/area_stats/domain/area_stat.dart`; `lib/features/area_stats/domain/area_stats_exception.dart`; `lib/features/area_stats/domain/area_stats_repository.dart`; `lib/features/area_stats/presentation/area_stats_strings.dart`; `lib/features/area_stats/presentation/providers/area_stats_providers.dart`; `lib/features/area_stats/presentation/widgets/area_average_card.dart`; `lib/features/listings/data/cached_listing_repository.dart`; `lib/features/listings/data/firestore_listing_repository.dart`; `lib/features/listings/data/firestore_viewing_request_repository.dart`; `lib/features/listings/data/listing_firestore_mapper.dart`; `lib/features/listings/data/listing_seeder.dart`; `lib/features/listings/data/viewing_request_firestore_mapper.dart`; `lib/features/listings/presentation/providers/listing_data_providers.dart`; `lib/features/listings/presentation/screens/listing_detail_screen.dart`; `lib/features/listings/presentation/screens/listing_form_screen.dart`; `lib/features/listings/presentation/screens/viewing_requests_screen.dart`; `lib/firebase_options.dart` |
+| Lelisa Tesfaye | `lib/bootstrap.dart`; `lib/core/config/app_config.dart`; `lib/features/authentication/data/firebase_authentication_errors.dart`; `lib/features/authentication/data/firebase_authentication_repository.dart`; `lib/features/authentication/data/user_profile_firestore_mapper.dart`; `lib/features/favorites/data/firestore_favorites_remote_data_source.dart`; `lib/features/favorites/data/synced_favorites_repository.dart`; `lib/features/favorites/domain/favorites_remote_data_source.dart`; `lib/features/favorites/presentation/providers/favorites_providers.dart`; `lib/features/listings/data/listing_seeder.dart`; `lib/features/report/data/firestore_reports_repository.dart`; `lib/features/report/data/report_firestore_mapper.dart`; `lib/features/report/presentation/providers/reports_providers.dart`; `test/flows/`; `README.md`; `MILESTONE.md`; `docs/firestore-rules-checks.md` |

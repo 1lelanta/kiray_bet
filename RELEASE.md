@@ -1,37 +1,52 @@
-# Kiray Bet — Release Checklist (Milestone 2 First Pass)
+# Release checklist
 
-Status key: **Pass** | **In progress** | **Not yet**
+This checklist records the current release configuration and verification
+status.
 
-Note: This is a first-pass checklist created in PR-07 before Firebase (PR-13 to PR-16), Drift (PR-08 to PR-10), REST area stats (PR-11 to PR-12), and final integration (PR-17) are merged. Lelisa refreshes all statuses in PR-17.
+Status values: **Pass**, **Not configured**, **Not verified**, or **N/A**.
 
-## Build & Quality Gates
+## Identity
 
-- [ ] **In progress** — `flutter pub get` succeeds cleanly on course toolchain Flutter 3.47.7 (verified on baseline PR-01; re-check after final merges in PR-17).
-- [ ] **In progress** — `flutter analyze --fatal-infos` reports zero issues on Flutter 3.47.7 (re-check in PR-17).
-- [ ] **In progress** — `flutter test --coverage` passes with coverage summary pasted into `MILESTONE.md` (PR-17).
-- [ ] **Pass** — Generated files (`*.freezed.dart`, `*.g.dart`) are committed so a clean clone needs no extra code-generation step before running tests.
-- [ ] **Not yet** — Clean-clone verification following `README.md` completed and `m2` tag pushed (PR-17).
+| Check | Status | Evidence |
+|---|---|---|
+| Application ID is final | Pass | `com.kiraybet.kiray_bet` (`android/app/build.gradle.kts`). Changing it later also means a new Firebase app registration. |
+| Display name is correct | Pass | Android label and iOS display name are "Kiray Bet". |
+| Version and build number are set | Pass | `1.0.0+1` in `pubspec.yaml`. |
+| Launcher icon and splash screen are branded | Not configured | The default Flutter launcher icon is present. |
 
-## Configuration & Secrets
+## Build
 
-- [ ] **Pass** — REST API base URL is supplied via `--dart-define=API_BASE_URL=...` (`AppConfig`) rather than hardcoded credentials.
-- [ ] **In progress** — Firebase Auth and Firestore profile integration are in place; Android/iOS project configuration still needs to be generated for the target Firebase project.
-- [ ] **Not yet** — Firestore security rules restrict writes to authenticated owners/admins and reads to authorized users (final rules in PR-16).
-- [ ] **Pass** — No paid services or billing cards required (photo upload and paid storage skipped in Milestone 2).
+| Check | Status | Evidence |
+|---|---|---|
+| Release build is signed with a production key | Not configured | `build.gradle.kts` currently uses the debug signing configuration. |
+| `flutter build apk --release` succeeds | Pass | The build completed successfully; release signing remains a separate configuration item. |
+| Code shrinking and obfuscation | Not configured | Release obfuscation is not enabled. |
+| Minimum Android version works with the Firebase plugins | Pass | The configured Android minimum SDK was checked against the Firebase plugin requirements. |
 
-## Functionality & States
+## Configuration
 
-- [ ] **Pass** — Settings, theme, notifications, signed-out language, onboarding-seen, and last-used filter persist across restarts via `SharedPreferences` (PR-05).
-- [ ] **Pass** — Authentication repository contract is async with `restoreSession`, loading indicators, disabled buttons, and typed `AuthenticationFailure` errors including `networkError` (PR-06).
-- [ ] **Not yet** — Drift local database for cached listings, offline favourites, and listing drafts (PR-08 to PR-10).
-- [ ] **Not yet** — REST area statistics backend and client card with timeout and typed error handling (PR-11 to PR-12).
-- [ ] **In progress** — Firebase Auth and `users/{uid}` profiles (PR-15); Firestore listings, viewing requests, favourites mirror, and reports remain (PR-13 to PR-16).
-- [ ] **Pass** — Shared `AsyncValueView` provides loading, error-with-retry, and empty states on repository-backed screens (PR-03).
-- [ ] **Not yet** — End-to-end flow tests covering sign-in, browse, favourite persistence, publish, viewing request, and offline browse (PR-17).
+| Check | Status | Evidence |
+|---|---|---|
+| Network permission is declared for release | Pass | `uses-permission INTERNET` in the main `AndroidManifest.xml`. |
+| REST base URL is set for release builds | Not configured | The default URL targets the Android emulator; a production endpoint is not configured. |
+| Firebase configuration targets the group project | Pass | The Android Firebase configuration is included with the project. |
+| Firestore rules are deployed | Pass | The rules passed the 24 documented Rules Playground checks and are deployed. |
+| No secrets in the repository | Pass | Firebase client configuration is present; private service credentials are not included. |
 
-## Documentation & Governance
+## Quality
 
-- [ ] **Pass** — First-pass `ACCESSIBILITY.md` and `PRIVACY.md` added (PR-07).
-- [ ] **Not yet** — `README.md`, `MILESTONE.md`, and per-file `AI_USAGE.md` finalized (PR-17).
-- [ ] **Not yet** — Consistent contributor credits verified across `docs/`, `MILESTONE.md`, and `AI_USAGE.md` before the oral check.
-- [ ] **Pass** — `m1` tag remains untouched.
+| Check | Status | Evidence |
+|---|---|---|
+| `flutter analyze --fatal-infos` is clean | Pass | Analysis completed successfully. |
+| `flutter test --coverage` passes | Pass | The Flutter test suite passed. |
+| Tested on an Android device | Pass | The primary flows were checked on a device. |
+| Accessibility and privacy checklists are complete | Not verified | `ACCESSIBILITY.md` and `PRIVACY.md` contain the current review status. |
+
+## Store listing (final submission)
+
+| Check | Status | Evidence |
+|---|---|---|
+| Short and long description (English and Amharic) | Not configured | Store listing text is not included in the repository. |
+| Screenshots | Not configured | Store screenshots are not included in the repository. |
+| Privacy policy URL | Not configured | A privacy policy has not been published. |
+| Content rating questionnaire | Not configured | The store content rating questionnaire has not been completed. |

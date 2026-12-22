@@ -1,121 +1,159 @@
 # Kiray Bet
 
-Kiray Bet is a Flutter prototype for discovering and managing rental listings in Addis Ababa. It demonstrates tenant, owner, and administrator workflows. Authentication uses Firebase Auth and Firestore profiles when native Firebase configuration is present, with an in-memory demo fallback when it is not.
+Kiray Bet is a Flutter app for finding and managing rental homes in Addis
+Ababa. Tenants browse, filter, favourite and request viewings; owners publish
+and manage listings; administrators moderate reports.
 
-## Current capabilities
+Milestone 2 adds local persistence, a REST service for area statistics, and
+Firebase Authentication and Cloud Firestore.
 
-- **Authentication and roles:** Firebase email/password authentication and Firestore user profiles when configured; otherwise seeded demo accounts. Tenant/owner registration, shared profile state, role-aware route protection, and role-based navigation.
-- **Tenant workflows:** browse listings, filter and sort, view listing details, save favourites, submit viewing requests, and report a listing.
-- **Owner workflows:** create and edit listings, update listing availability, and accept or decline viewing requests.
-- **Administrator workflows:** review reports, resolve reports, and hide listings from browse results.
-- **Profile and settings:** edit profile details, change theme and language, and sign out. The notification preference is session-only and does not send notifications.
-- **Localization:** English and Amharic UI, including Amharic display translations for seeded listing titles, descriptions, sub-cities, and neighbourhoods. User-entered listing content remains as entered.
-- **Currency:** listing rent is displayed using the shared Ethiopian Birr formatter.
+## Features
 
-### Navigation
+- **Roles:** tenant, owner and administrator, with role-based navigation and route protection.
+- **Tenants:** browse, filter and sort, listing details with the **average rent in the area**, favourites that work offline, viewing requests, reporting a listing.
+- **Owners:** publish and edit listings (an unfinished form is saved as a draft), update availability, accept or decline viewing requests.
+- **Administrators:** review and resolve reports, hide listings.
+- **Offline:** listings you opened are kept on the device and shown with an "offline" banner when there is no connection. Settings, language, theme and the last filter survive a restart.
+- **Localization:** English and Amharic.
 
-| Role | Bottom navigation |
-|---|---|
-| Tenant | Browse, Map, Favourites, Viewing Requests, Profile and Settings |
-| Owner | My Listings, Browse, Viewing Requests, Profile and Settings |
-| Admin | Moderation, Browse, Profile and Settings |
+## How the data is stored
 
-Protected routes redirect signed-out users to Login. Users without the required role are redirected to their role's home and shown an access-denied message. The router uses a single indexed-stack shell to preserve tab state.
+| Data | Where | Behind |
+|---|---|---|
+| Accounts, sign-in | Firebase Authentication | `AuthenticationRepository` |
+| Profiles | Cloud Firestore `users/{uid}` | `AuthenticationRepository` |
+| Listings | Cloud Firestore `listings`, copy on the device (Drift) | `ListingRepository`, `ListingLocalDataSource` |
+| Viewing requests | Cloud Firestore `viewingRequests` | `ViewingRequestRepository` |
+| Reports | Cloud Firestore `reports` | `ReportsRepository` |
+| Favourites | Drift on the device, mirrored to Cloud Firestore | `FavoritesRepository` |
+| Listing drafts | Drift | `ListingDraftRepository` |
+| Area statistics | REST service in `backend/` | `AreaStatsRepository` |
+| Theme, language, notifications, onboarding, last filter | SharedPreferences | `SettingsRepository`, `OnboardingRepository` |
 
-### Routes
+Every repository has an in-memory implementation. The app uses it when the
+real data source is not available (tests, the web build, a project that is not
+configured), so the app always starts.
 
-| Route | Screen or flow |
-|---|---|
-| `/onboarding`, `/welcome` | Onboarding and language selection |
-| `/login`, `/register` | Authentication |
-| `/listings`, `/listings/filter`, `/listings/map` | Browse, filter/sort, and map preview |
-| `/listings/:id`, `/listings/:id/edit` | Listing details and editing |
-| `/favorites` | Saved listings |
-| `/post`, `/profile/my-listings` | Listing creation and owner listings |
-| `/viewing-requests`, `/viewing-requests/:listingId` | Request list and request flow |
-| `/report/:listingId`, `/moderation` | Reporting and administrator moderation |
-| `/profile`, `/profile/settings` | Profile and settings |
+`lib/bootstrap.dart` is the composition root: it opens the data sources and
+passes them to the app as provider overrides.
 
-Unknown listing IDs have not-found handling on detail, edit, and report flows. The map is a local schematic preview; it does not use GPS or online map tiles.
+## Requirements
 
-## Technology and architecture
+- **Flutter 3.47.7** is the course toolchain. The current local test run used Flutter 3.50.4 stable.
+- An emulator, simulator or phone. Use an Android emulator for the REST service (see below).
+- **Node 18 or newer** only if you want to run the REST service yourself.
+- Internet access: the app talks to the group's Firebase project.
 
-- Flutter and Dart, using Flutter Material widgets.
-- Riverpod for application state and dependency injection.
-- GoRouter for route configuration, role guards, and the indexed-stack navigation shell.
-- Freezed and JSON serialization for immutable domain models.
-- Flutter localization delegates plus the app's English/Amharic string layer.
-
-The application entry point is `lib/main.dart`, which delegates to `lib/bootstrap.dart` to initialize dependencies and launch `KirayBetApp` inside a Riverpod `ProviderScope`. `lib/app.dart` configures the router, themes, locale, and localization delegates.
-
-```text
-lib/
-├── app.dart
-├── main.dart
-├── core/
-│   ├── constants/       # Route paths, route names, and demo IDs
-│   ├── formatters/      # Shared Birr formatting
-│   ├── localization/    # Shared English/Amharic strings
-│   ├── router/          # GoRouter, guards, and role-based app shell
-│   ├── theme/           # Light and dark themes
-│   ├── validation/      # Shared form validation
-│   └── widgets/         # Shared app, loading, empty, and error widgets
-└── features/
-    ├── authentication/
-    ├── favorites/
-    ├── listings/
-    ├── onboarding/
-    ├── profile/
-    └── report/
-```
-
-Feature code is organized into `domain/`, `data/`, and `presentation/` layers. Domain repositories define feature contracts; data-layer implementations provide the data source; presentation providers and screens connect the UI to those contracts. Freezed model classes live in the domain layers. The `compare/` directory is currently scaffolding only and is not connected to the router or bottom navigation.
-
-See [Firebase setup](docs/firebase-setup.md) to configure Firebase Auth and
-Firestore. Until the Android/iOS Firebase configuration files are added,
-authentication remains in-memory and does not persist across app restarts.
-
-## Demo accounts
-
-All demo accounts use the password `Demo1234`.
-
-| Role | Email |
-|---|---|
-| Tenant | `tenant@kiray.demo` |
-| Owner | `owner@kiray.demo` |
-| Admin | `admin@kiray.demo` |
-
-These are seeded in-memory demonstration credentials. Firebase accounts are
-created separately as described in [Firebase setup](docs/firebase-setup.md).
-
-## Run locally
-
-### Requirements
-
-- Flutter SDK with a Dart SDK compatible with the project's `^3.13.5` constraint.
-- An available Flutter target such as an emulator, simulator, or connected device.
-
-### Commands
+## Run the app
 
 ```bash
+git clone https://github.com/1lelanta/kiray_bet.git
+cd kiray_bet
 flutter pub get
 flutter run
 ```
 
-Run static analysis and the test suite with:
+The Android Firebase configuration is included in the repository. Console
+access is not required for routine app startup, but sign-in uses the configured
+Firebase project. If Firebase is unavailable, the app uses in-memory
+implementations for supported repositories (see `docs/firebase-setup.md`).
+
+### Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Tenant | `tenant@kiray.demo` | `Demo1234` |
+| Owner | `owner@kiray.demo` | `Demo1234` |
+| Admin | `admin@kiray.demo` | `Demo1234` |
+
+With Firebase the accounts live in the group's Firebase project (created as
+described in `docs/firebase-setup.md`). With in-memory data the same three
+accounts exist automatically.
+
+### The area statistics service
 
 ```bash
-flutter analyze --fatal-infos
-flutter test
+cd backend
+npm start            # http://localhost:8080
 ```
 
-The latest recorded Milestone 1 validation reports no analyzer issues and 119 passing tests across 29 test files.
+On the **Android emulator** the app reaches it at `http://10.0.2.2:8080`,
+the default value of `AppConfig.apiBaseUrl`. A phone or hosted service requires
+`API_BASE_URL` to be set to the actual service endpoint using a Dart define.
 
-## Current limitations
+When the service is unavailable, the area card on Listing details displays an
+error and a retry action. Other features use their configured data sources.
+See `backend/README.md`.
 
-- Listings, viewing requests, and reports remain in-memory; these changes do not persist across app restarts.
-- Firebase Auth and Firestore user profiles require platform configuration. Listing and viewing-request Firestore rules remain prototype-only; do not use them for real users.
-- Map markers are illustrative; live maps, GPS, and location search are not implemented.
-- Listing images and owner contact details are placeholders; camera and gallery upload are not implemented.
+### Debug Firestore seeding
+
+Debug seeding is available for a new, empty Firebase project. It requires
+`SEED_FIRESTORE=true` and `SEED_OWNER_ID` set to the Firebase Auth UID of the
+owner account. The UID is specific to the configured project.
+
+## Validation commands
+
+```bash
+flutter pub get
+flutter analyze --fatal-infos
+flutter test --coverage
+cd backend && npm test
+```
+
+- Drift tests use the SQLite library on the host. Linux requires `libsqlite3-dev` (available through `sudo apt install libsqlite3-dev`); Windows requires `sqlite3.dll` on `PATH`; macOS includes the library.
+- Generated files (`*.g.dart`, `*.freezed.dart`) are committed. Model or database-table changes use `dart run build_runner build --delete-conflicting-outputs`.
+- Firestore rules are manually validated using the cases in `docs/firestore-rules-checks.md`.
+
+## Project structure
+
+```text
+lib/
+├── bootstrap.dart          # composition root: opens the data sources
+├── app.dart, main.dart
+├── core/
+│   ├── config/             # AppConfig (REST base URL, seeding switches)
+│   ├── database/           # Drift database and its connection
+│   ├── firebase/           # Firebase start-up and providers
+│   ├── state/              # shared flags (offline cache)
+│   ├── router/, theme/, localization/, formatters/, validation/
+│   └── widgets/            # AsyncValueView, OfflineBanner, ...
+└── features/
+    ├── authentication/  area_stats/  favorites/  listings/
+    ├── onboarding/      profile/     report/
+    └── feature directories contain domain/, data/ and presentation/ layers
+backend/                    # REST service (Node, no dependencies)
+firestore.rules             # security rules
+test/                       # unit, widget, accessibility and flow tests
+docs/                       # Firebase setup and Firestore rules checks
+```
+
+Each feature has `domain/` (models and repository contracts), `data/`
+(implementations) and `presentation/` (providers and screens).
+
+## Documents
+
+| File | Content |
+|---|---|
+| `MILESTONE.md` | Milestone 1 and Milestone 2 report |
+| `AI_USAGE.md` | How AI tools were used |
+| `RELEASE.md`, `PRIVACY.md`, `ACCESSIBILITY.md` | Release, privacy and accessibility status |
+| `docs/firebase-setup.md` | Creating and connecting the Firebase project |
+| `docs/firestore-rules-checks.md` | The 24 checks for the security rules |
+
+## Limitations
+
+- Live GPS, camera and gallery uploads, and an AI description generator are not implemented (final submission). Listing photos are placeholders.
+- A favourite removed while offline comes back at the next sync.
+- A user who opens the app offline with no cached profile appears signed out until the connection returns.
 - Notification settings do not deliver notifications.
-- Listing descriptions are entered manually; an AI description generator is not implemented.
+- Drift persistence runs on Android, iOS and desktop; the web build uses in-memory data.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `flutter pub get` says the Dart SDK is too old | Use Flutter 3.47.7; check `environment: sdk:` in `pubspec.yaml` |
+| The app logs `Firebase is not available` | Firebase native configuration may be absent or invalid; setup details are in `docs/firebase-setup.md`. |
+| The area card shows an error | The REST service may be unavailable or `API_BASE_URL` may not point to the service. |
+| Sign-in cannot reach the server | The device or emulator may not have network access. |
+| Listings are empty in a new Firebase project | Debug seeding requires `SEED_FIRESTORE=true` and the owner account UID in `SEED_OWNER_ID`. |

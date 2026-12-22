@@ -1,33 +1,36 @@
-# Kiray Bet — Privacy Notes (Milestone 2 First Pass)
+# Privacy notes
 
-Status key: **Pass** | **In progress** | **Not yet**
+Status values: **Pass**, **Partly**, **Not implemented**, or **N/A**.
 
-Note: This first-pass document describes both currently active storage and planned Milestone 2 backends. Lelisa refreshes the statuses in PR-17 after all data-source PRs are merged.
+## What the app handles
 
-## Data Collected and Where It Lives
+| Data | Where it is stored | Purpose |
+|---|---|---|
+| Name, email address, phone number | Firebase Authentication and `users/{uid}` in Cloud Firestore | Account, contacting owners and tenants |
+| Password | Firebase Authentication only (the app never stores it) | Sign in |
+| Role (tenant, owner, admin), preferred language | `users/{uid}` in Cloud Firestore | Role-based screens, language |
+| Listings: title, description, rent, address, coordinates, photo references | Cloud Firestore, cached on the device (Drift) | Browsing and offline reading |
+| Favourites | Device (Drift), mirrored to Cloud Firestore | Saved listings, offline access |
+| Viewing requests and reports | Cloud Firestore | Arranging visits, moderation |
+| Theme, language, notification preference, last filter, "onboarding seen" | Device (SharedPreferences) | Remember choices |
+| Area and bedroom filter values sent to the statistics service | Sent to the REST service; not stored by the app | Average rent in the area |
 
-| Data category | Purpose | Storage / Service | Status |
-|---|---|---|---|
-| Account credentials (email, password) | Sign in and register users | Firebase Auth when configured; otherwise in-memory demo | **In progress** |
-| User profile (`name`, `phone`, `role`, `preferredLanguage`) | Account display, editing, and role-based access | Cloud Firestore `users/{uid}` when configured; otherwise in-memory demo | **In progress** |
-| Rental listings & viewing requests | Browse, post, edit, and request property viewings | Cloud Firestore (planned PR-13, PR-14) with Drift read cache (planned PR-08, PR-09) | **Not yet** |
-| Favourites | Saved listings per signed-in user | Local Drift SQLite database (planned PR-09) mirrored best-effort to Firestore (planned PR-16) | **Not yet** |
-| Unfinished listing drafts | Resume incomplete listing forms after restart | Local Drift SQLite database on the device only (planned PR-10) | **Not yet** |
-| Reports & moderation records | Flag scam or inaccurate listings for admin review | Cloud Firestore (planned PR-16; currently in-memory fake) | **In progress** |
-| App preferences (theme, notifications, language, onboarding-seen, last filter) | Restore user experience across app restarts | Local `SharedPreferences` on the device (PR-05) | **Pass** |
-| Area average rent query (`subCity`, `neighbourhood`, `bedrooms`) | Display average rent estimates on listing details | Kiray Bet REST API (`GET /api/area-stats`) — no personal user identifiers sent (planned PR-11, PR-12) | **Not yet** |
+## Checklist
 
-## Data Minimization & User Controls
+| Check | Status | Evidence |
+|---|---|---|
+| The app collects only data it needs | Pass | The list above is complete for Milestone 2. No analytics, advertising or crash-reporting SDK is included. |
+| Passwords are never stored or logged by the app | Pass | Sign-in and registration go through Firebase Authentication. The profile document has no password field (`user_profile_firestore_mapper_test.dart`). |
+| Data is sent over HTTPS | Partly | Firebase uses HTTPS. The REST service is configured for local emulator access at `http://10.0.2.2:8080`; a production HTTPS endpoint is not configured. |
+| Access to data is restricted by rules | Pass | `firestore.rules` is role-based and passed the 24 documented Rules Playground checks. |
+| Only permissions that are needed are requested | Pass | The current app requests `INTERNET`. Location and camera features are not included in the current release scope. |
+| Users can see and edit their profile | Pass | Profile screen (name, phone). |
+| Users can delete their account and data | Not implemented | The app does not currently provide account deletion. |
+| Data kept on the device is removed on sign-out | Not implemented | The listing cache is not tied to a user, and favourites remain stored per user on the device after sign-out. |
+| A privacy policy is available inside the app and in the store listing | Not implemented | No in-app policy or published store policy URL is recorded. |
+| The app does not target children | Pass | Accounts are for tenants and house owners (adults). |
+| Third-party services are listed | Pass | Firebase (Authentication, Cloud Firestore) by Google; the group-hosted REST service. |
 
-- [ ] **Pass** — No GPS coordinates are read from the device in Milestone 2 ("Near me" is disabled).
-- [ ] **Pass** — No camera, gallery, or photo upload permissions are requested in Milestone 2.
-- [ ] **Pass** — Area statistics REST requests send only listing location parameters (`subCity`, `neighbourhood`, `bedrooms`), never user IDs, emails, or phone numbers.
-- [ ] **Pass** — Admin accounts cannot self-register from the public registration screen.
-- [ ] **In progress** — Users can update their own name and phone number from Profile (`ProfileDetailsScreen`) and sign out from Settings; Firebase persistence requires platform configuration.
-- [ ] **Not yet** — Final Firestore security rules enforce per-user access to favourites, viewing requests, owner-only listing edits, and admin-only report resolution (PR-16).
-- [ ] **Not yet** — Account deletion / data-export instructions documented for final submission.
+## Contact
 
-## Local Storage Notes
-
-- **`SharedPreferences` (active, PR-05):** Stores non-sensitive UI preferences only (`settings.theme_preference`, `settings.notifications_enabled`, `settings.language_code`, `settings.last_filter`, `onboarding.has_seen`). No passwords or tokens are stored here.
-- **Drift SQLite (planned, PR-08 to PR-10):** Will store cached public listings, per-user favourite IDs, and local listing drafts on the device. Drafts are cleared on publish or discard.
+No support email address is recorded in this document.
