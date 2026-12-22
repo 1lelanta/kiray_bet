@@ -1,0 +1,549 @@
+{
+  "note": "Illustrative sample data for the Kiray Bet course project. These are not real market figures.",
+  "areaStats": [
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Bole Atlas",
+      "bedrooms": 1,
+      "averageRentBirr": 21000,
+      "sampleCount": 7,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Bole Atlas",
+      "bedrooms": 2,
+      "averageRentBirr": 32500,
+      "sampleCount": 9,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Bole Atlas",
+      "bedrooms": 3,
+      "averageRentBirr": 44000,
+      "sampleCount": 11,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Bole Atlas",
+      "bedrooms": 4,
+      "averageRentBirr": 59000,
+      "sampleCount": 13,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Old Airport",
+      "bedrooms": 1,
+      "averageRentBirr": 23000,
+      "sampleCount": 10,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Old Airport",
+      "bedrooms": 2,
+      "averageRentBirr": 35500,
+      "sampleCount": 12,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Old Airport",
+      "bedrooms": 3,
+      "averageRentBirr": 48500,
+      "sampleCount": 14,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Old Airport",
+      "bedrooms": 4,
+      "averageRentBirr": 64500,
+      "sampleCount": 16,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Gerji",
+      "bedrooms": 1,
+      "averageRentBirr": 20000,
+      "sampleCount": 13,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Gerji",
+      "bedrooms": 2,
+      "averageRentBirr": 31000,
+      "sampleCount": 15,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Gerji",
+      "bedrooms": 3,
+      "averageRentBirr": 42000,
+      "sampleCount": 17,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Bole",
+      "neighbourhood": "Gerji",
+      "bedrooms": 4,
+      "averageRentBirr": 56000,
+      "sampleCount": 19,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Megenagna",
+      "bedrooms": 1,
+      "averageRentBirr": 17000,
+      "sampleCount": 16,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Megenagna",
+      "bedrooms": 2,
+      "averageRentBirr": 26500,
+      "sampleCount": 18,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Megenagna",
+      "bedrooms": 3,
+      "averageRentBirr": 35500,
+      "sampleCount": 20,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Megenagna",
+      "bedrooms": 4,
+      "averageRentBirr": 47500,
+      "sampleCount": 22,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Kotebe",
+      "bedrooms": 1,
+      "averageRentBirr": 14000,
+      "sampleCount": 19,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Kotebe",
+      "bedrooms": 2,
+      "averageRentBirr": 21500,
+      "sampleCount": 21,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Kotebe",
+      "bedrooms": 3,
+      "averageRentBirr": 29500,
+      "sampleCount": 23,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Kotebe",
+      "bedrooms": 4,
+      "averageRentBirr": 39000,
+      "sampleCount": 5,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Shola",
+      "bedrooms": 1,
+      "averageRentBirr": 17500,
+      "sampleCount": 22,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Shola",
+      "bedrooms": 2,
+      "averageRentBirr": 27000,
+      "sampleCount": 24,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Shola",
+      "bedrooms": 3,
+      "averageRentBirr": 37000,
+      "sampleCount": 6,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Yeka",
+      "neighbourhood": "Shola",
+      "bedrooms": 4,
+      "averageRentBirr": 49000,
+      "sampleCount": 8,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kirkos",
+      "neighbourhood": "Kazanchis",
+      "bedrooms": 1,
+      "averageRentBirr": 21000,
+      "sampleCount": 5,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kirkos",
+      "neighbourhood": "Kazanchis",
+      "bedrooms": 2,
+      "averageRentBirr": 32500,
+      "sampleCount": 7,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kirkos",
+      "neighbourhood": "Kazanchis",
+      "bedrooms": 3,
+      "averageRentBirr": 44000,
+      "sampleCount": 9,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kirkos",
+      "neighbourhood": "Kazanchis",
+      "bedrooms": 4,
+      "averageRentBirr": 59000,
+      "sampleCount": 11,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kirkos",
+      "neighbourhood": "Mexico",
+      "bedrooms": 1,
+      "averageRentBirr": 15000,
+      "sampleCount": 8,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kirkos",
+      "neighbourhood": "Mexico",
+      "bedrooms": 2,
+      "averageRentBirr": 23000,
+      "sampleCount": 10,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kirkos",
+      "neighbourhood": "Mexico",
+      "bedrooms": 3,
+      "averageRentBirr": 31500,
+      "sampleCount": 12,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kirkos",
+      "neighbourhood": "Mexico",
+      "bedrooms": 4,
+      "averageRentBirr": 42000,
+      "sampleCount": 14,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Lideta",
+      "neighbourhood": "Lideta",
+      "bedrooms": 1,
+      "averageRentBirr": 12000,
+      "sampleCount": 11,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Lideta",
+      "neighbourhood": "Lideta",
+      "bedrooms": 2,
+      "averageRentBirr": 18500,
+      "sampleCount": 13,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Lideta",
+      "neighbourhood": "Lideta",
+      "bedrooms": 3,
+      "averageRentBirr": 25000,
+      "sampleCount": 15,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Lideta",
+      "neighbourhood": "Lideta",
+      "bedrooms": 4,
+      "averageRentBirr": 33500,
+      "sampleCount": 17,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Lideta",
+      "neighbourhood": "Tegbare-id",
+      "bedrooms": 1,
+      "averageRentBirr": 10500,
+      "sampleCount": 14,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Lideta",
+      "neighbourhood": "Tegbare-id",
+      "bedrooms": 2,
+      "averageRentBirr": 16500,
+      "sampleCount": 16,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Lideta",
+      "neighbourhood": "Tegbare-id",
+      "bedrooms": 3,
+      "averageRentBirr": 22000,
+      "sampleCount": 18,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Lideta",
+      "neighbourhood": "Tegbare-id",
+      "bedrooms": 4,
+      "averageRentBirr": 29500,
+      "sampleCount": 20,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Arada",
+      "neighbourhood": "Piassa",
+      "bedrooms": 1,
+      "averageRentBirr": 14500,
+      "sampleCount": 17,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Arada",
+      "neighbourhood": "Piassa",
+      "bedrooms": 2,
+      "averageRentBirr": 22500,
+      "sampleCount": 19,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Arada",
+      "neighbourhood": "Piassa",
+      "bedrooms": 3,
+      "averageRentBirr": 30500,
+      "sampleCount": 21,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Arada",
+      "neighbourhood": "Piassa",
+      "bedrooms": 4,
+      "averageRentBirr": 40500,
+      "sampleCount": 23,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Arada",
+      "neighbourhood": "Arat Kilo",
+      "bedrooms": 1,
+      "averageRentBirr": 16000,
+      "sampleCount": 20,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Arada",
+      "neighbourhood": "Arat Kilo",
+      "bedrooms": 2,
+      "averageRentBirr": 25000,
+      "sampleCount": 22,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Arada",
+      "neighbourhood": "Arat Kilo",
+      "bedrooms": 3,
+      "averageRentBirr": 33500,
+      "sampleCount": 24,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Arada",
+      "neighbourhood": "Arat Kilo",
+      "bedrooms": 4,
+      "averageRentBirr": 45000,
+      "sampleCount": 6,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Nifas Silk-Lafto",
+      "neighbourhood": "Lafto",
+      "bedrooms": 1,
+      "averageRentBirr": 9500,
+      "sampleCount": 23,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Nifas Silk-Lafto",
+      "neighbourhood": "Lafto",
+      "bedrooms": 2,
+      "averageRentBirr": 14500,
+      "sampleCount": 5,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Nifas Silk-Lafto",
+      "neighbourhood": "Lafto",
+      "bedrooms": 3,
+      "averageRentBirr": 20000,
+      "sampleCount": 7,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Nifas Silk-Lafto",
+      "neighbourhood": "Lafto",
+      "bedrooms": 4,
+      "averageRentBirr": 26500,
+      "sampleCount": 9,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Nifas Silk-Lafto",
+      "neighbourhood": "Jemo",
+      "bedrooms": 1,
+      "averageRentBirr": 15500,
+      "sampleCount": 6,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Nifas Silk-Lafto",
+      "neighbourhood": "Jemo",
+      "bedrooms": 2,
+      "averageRentBirr": 24000,
+      "sampleCount": 8,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Nifas Silk-Lafto",
+      "neighbourhood": "Jemo",
+      "bedrooms": 3,
+      "averageRentBirr": 32500,
+      "sampleCount": 10,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Nifas Silk-Lafto",
+      "neighbourhood": "Jemo",
+      "bedrooms": 4,
+      "averageRentBirr": 43500,
+      "sampleCount": 12,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kolfe Keranio",
+      "neighbourhood": "Kolfe",
+      "bedrooms": 1,
+      "averageRentBirr": 9000,
+      "sampleCount": 9,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kolfe Keranio",
+      "neighbourhood": "Kolfe",
+      "bedrooms": 2,
+      "averageRentBirr": 14000,
+      "sampleCount": 11,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kolfe Keranio",
+      "neighbourhood": "Kolfe",
+      "bedrooms": 3,
+      "averageRentBirr": 19000,
+      "sampleCount": 13,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kolfe Keranio",
+      "neighbourhood": "Kolfe",
+      "bedrooms": 4,
+      "averageRentBirr": 25000,
+      "sampleCount": 15,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kolfe Keranio",
+      "neighbourhood": "Alem Bank",
+      "bedrooms": 1,
+      "averageRentBirr": 11000,
+      "sampleCount": 12,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kolfe Keranio",
+      "neighbourhood": "Alem Bank",
+      "bedrooms": 2,
+      "averageRentBirr": 17000,
+      "sampleCount": 14,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kolfe Keranio",
+      "neighbourhood": "Alem Bank",
+      "bedrooms": 3,
+      "averageRentBirr": 23000,
+      "sampleCount": 16,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Kolfe Keranio",
+      "neighbourhood": "Alem Bank",
+      "bedrooms": 4,
+      "averageRentBirr": 31000,
+      "sampleCount": 18,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Gullele",
+      "neighbourhood": "Entoto",
+      "bedrooms": 1,
+      "averageRentBirr": 11000,
+      "sampleCount": 15,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Gullele",
+      "neighbourhood": "Entoto",
+      "bedrooms": 2,
+      "averageRentBirr": 17000,
+      "sampleCount": 17,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Gullele",
+      "neighbourhood": "Entoto",
+      "bedrooms": 3,
+      "averageRentBirr": 23000,
+      "sampleCount": 19,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "subCity": "Gullele",
+      "neighbourhood": "Entoto",
+      "bedrooms": 4,
+      "averageRentBirr": 31000,
+      "sampleCount": 21,
+      "updatedAt": "2026-12-01T00:00:00Z"
+    }
+  ]
+}
