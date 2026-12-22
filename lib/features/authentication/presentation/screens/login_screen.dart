@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/common_strings.dart';
 import '../../../../core/validation/form_validators.dart';
 import '../../domain/authentication_repository.dart';
 import '../authentication_destination.dart';
@@ -158,4 +159,5 @@ String _messageFor(AuthenticationFailure failure) => switch (failure) {
   AuthenticationFailure.unsupportedRole =>
     AuthenticationStrings.unsupportedRole,
   AuthenticationFailure.networkError => AuthenticationStrings.networkError,
+  AuthenticationFailure.unknown => CommonStrings.somethingWentWrong,
 };

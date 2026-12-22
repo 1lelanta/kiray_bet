@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "81131497182",
+    "project_id": "kiray-bet",
+    "storage_bucket": "kiray-bet.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:81131497182:android:9902f585209ae00d01044f",
+        "android_client_info": {
+          "package_name": "com.kiraybet.kiray_bet"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPdVIsUnwdOQlwDuSUP_L-cVkyMqh_Nus"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

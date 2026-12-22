@@ -1,10 +1,10 @@
 # Kiray Bet
 
-Kiray Bet is a Flutter prototype for discovering and managing rental listings in Addis Ababa. Milestone 1 is a role-based, in-memory application: it demonstrates the main tenant, owner, and administrator workflows without a remote backend or persistent storage.
+Kiray Bet is a Flutter prototype for discovering and managing rental listings in Addis Ababa. It demonstrates tenant, owner, and administrator workflows. Authentication uses Firebase Auth and Firestore profiles when native Firebase configuration is present, with an in-memory demo fallback when it is not.
 
 ## Current capabilities
 
-- **Authentication and roles:** seeded demo accounts, tenant/owner registration, shared profile state, role-aware route protection, and role-based navigation.
+- **Authentication and roles:** Firebase email/password authentication and Firestore user profiles when configured; otherwise seeded demo accounts. Tenant/owner registration, shared profile state, role-aware route protection, and role-based navigation.
 - **Tenant workflows:** browse listings, filter and sort, view listing details, save favourites, submit viewing requests, and report a listing.
 - **Owner workflows:** create and edit listings, update listing availability, and accept or decline viewing requests.
 - **Administrator workflows:** review reports, resolve reports, and hide listings from browse results.
@@ -46,7 +46,7 @@ Unknown listing IDs have not-found handling on detail, edit, and report flows. T
 - Freezed and JSON serialization for immutable domain models.
 - Flutter localization delegates plus the app's English/Amharic string layer.
 
-The application entry point is `lib/main.dart`, which starts `KirayBetApp` inside a Riverpod `ProviderScope`. `lib/app.dart` configures the router, themes, locale, and localization delegates.
+The application entry point is `lib/main.dart`, which delegates to `lib/bootstrap.dart` to initialize dependencies and launch `KirayBetApp` inside a Riverpod `ProviderScope`. `lib/app.dart` configures the router, themes, locale, and localization delegates.
 
 ```text
 lib/
@@ -69,7 +69,11 @@ lib/
     └── report/
 ```
 
-Feature code is organized into `domain/`, `data/`, and `presentation/` layers. Domain repositories define feature contracts; data-layer in-memory implementations provide the current data source; presentation providers and screens connect the UI to those contracts. Freezed model classes live in the domain layers. The `compare/` directory is currently scaffolding only and is not connected to the router or bottom navigation.
+Feature code is organized into `domain/`, `data/`, and `presentation/` layers. Domain repositories define feature contracts; data-layer implementations provide the data source; presentation providers and screens connect the UI to those contracts. Freezed model classes live in the domain layers. The `compare/` directory is currently scaffolding only and is not connected to the router or bottom navigation.
+
+See [Firebase setup](docs/firebase-setup.md) to configure Firebase Auth and
+Firestore. Until the Android/iOS Firebase configuration files are added,
+authentication remains in-memory and does not persist across app restarts.
 
 ## Demo accounts
 
@@ -81,7 +85,8 @@ All demo accounts use the password `Demo1234`.
 | Owner | `owner@kiray.demo` |
 | Admin | `admin@kiray.demo` |
 
-These are local demonstration credentials, not production accounts.
+These are seeded in-memory demonstration credentials. Firebase accounts are
+created separately as described in [Firebase setup](docs/firebase-setup.md).
 
 ## Run locally
 
@@ -108,8 +113,8 @@ The latest recorded Milestone 1 validation reports no analyzer issues and 119 pa
 
 ## Current limitations
 
-- Authentication, listings, favourites, viewing requests, profile settings, and reports are held in memory; changes do not persist across app restarts.
-- There is no Firebase, REST service, database, or offline storage integration.
+- Listings, viewing requests, and reports remain in-memory; these changes do not persist across app restarts.
+- Firebase Auth and Firestore user profiles require platform configuration. Listing and viewing-request Firestore rules remain prototype-only; do not use them for real users.
 - Map markers are illustrative; live maps, GPS, and location search are not implemented.
 - Listing images and owner contact details are placeholders; camera and gallery upload are not implemented.
 - Notification settings do not deliver notifications.
