@@ -41,4 +41,5 @@ enum AuthenticationFailure {
   signInRequired,
   unsupportedRole,
   networkError,
+  unknown,
 }
