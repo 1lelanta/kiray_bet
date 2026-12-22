@@ -8,6 +8,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/async_value_view.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../area_stats/presentation/widgets/area_average_card.dart';
 import '../../domain/listing.dart';
 import '../listing_strings.dart';
 import '../providers/listing_data_providers.dart';
@@ -139,7 +140,8 @@ class _Details extends ConsumerWidget {
             ),
             child: Text(ListingStrings.report),
           ),
-        const SizedBox.shrink(),
+        const SizedBox(height: 16),
+        AreaAverageCard(listing: listing),
       ],
     );
   }

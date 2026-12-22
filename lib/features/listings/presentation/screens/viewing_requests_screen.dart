@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/state_strings.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../domain/listing.dart';
 import '../../domain/viewing_request.dart';
@@ -45,7 +46,7 @@ class ViewingRequestsScreen extends ConsumerWidget {
               (item) => item.status == ViewingRequestStatus.pending
                   ? TextButton(
                       onPressed: () =>
-                          _update(ref, item, ViewingRequestStatus.cancelled),
+                          _update(context, ref, item, ViewingRequestStatus.cancelled),
                       child: Text(ListingStrings.cancel),
                     )
                   : Text(ListingStrings.viewingRequestStatusLabel(item.status)),
@@ -69,12 +70,12 @@ class ViewingRequestsScreen extends ConsumerWidget {
                       children: [
                         TextButton(
                           onPressed: () =>
-                              _update(ref, item, ViewingRequestStatus.accepted),
+                              _update(context, ref, item, ViewingRequestStatus.accepted),
                           child: Text(ListingStrings.accept),
                         ),
                         TextButton(
                           onPressed: () =>
-                              _update(ref, item, ViewingRequestStatus.declined),
+                              _update(context, ref, item, ViewingRequestStatus.declined),
                           child: Text(ListingStrings.decline),
                         ),
                       ],
@@ -208,20 +209,37 @@ class ViewingRequestsScreen extends ConsumerWidget {
       message: message.isEmpty ? null : message,
       createdAt: DateTime.now(),
     );
-    await ref.read(viewingRequestRepositoryProvider).create(request);
+    try {
+      await ref.read(viewingRequestRepositoryProvider).create(request);
+    } catch (_) {
+      if (context.mounted) _showSaveError(context);
+      return;
+    }
     ref.invalidate(tenantViewingRequestsProvider);
     ref.invalidate(ownerViewingRequestsProvider);
   }
 
   Future<void> _update(
+    BuildContext context,
     WidgetRef ref,
     ViewingRequest request,
     ViewingRequestStatus status,
   ) async {
-    await ref
-        .read(viewingRequestRepositoryProvider)
-        .updateStatus(request.id, status);
+    try {
+      await ref
+          .read(viewingRequestRepositoryProvider)
+          .updateStatus(request.id, status);
+    } catch (_) {
+      if (context.mounted) _showSaveError(context);
+      return;
+    }
     ref.invalidate(tenantViewingRequestsProvider);
     ref.invalidate(ownerViewingRequestsProvider);
+  }
+
+  void _showSaveError(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(StateStrings.saveError)),
+    );
   }
 }

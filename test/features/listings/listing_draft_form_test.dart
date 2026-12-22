@@ -1,10 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kiray_bet/core/constants/demo_ids.dart';
+import 'package:kiray_bet/core/localization/state_strings.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_listing_draft_repository.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_listing_repository.dart';
 import 'package:kiray_bet/features/listings/domain/listing.dart';
@@ -246,21 +245,9 @@ void main() {
 
     await _fillValidListing(tester);
 
-    // The screen does not catch publish errors, so capture the error in a
-    // zone instead of letting it fail the test.
-    final save = find.byKey(Key(ListingStrings.saveListing));
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pump();
-    await tester.ensureVisible(save);
-    await tester.pumpAndSettle();
-    Object? publishError;
-    await runZonedGuarded(
-      () => tester.tap(save),
-      (error, _) => publishError = error,
-    );
-    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.byKey(Key(ListingStrings.saveListing)));
 
-    expect(publishError, isA<StateError>());
+    expect(find.text(StateStrings.saveError), findsOneWidget);
     expect(find.text('home'), findsNothing);
     final draft = await drafts.load(DemoIds.owner);
     expect(draft, isNotNull);
