@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../features/authentication/presentation/providers/authentication_providers.dart';
@@ -5,6 +7,7 @@ import '../../../listings/domain/listing.dart';
 import '../../../listings/presentation/providers/listing_data_providers.dart';
 import '../../data/in_memory_favorites_repository.dart';
 import '../../domain/favorite.dart';
+import '../../domain/favorites_remote_data_source.dart';
 import '../../domain/favorites_repository.dart';
 
 final favoritesRepositoryProvider = Provider<FavoritesRepository>(
@@ -23,7 +26,29 @@ class FavoritesNotifier extends AsyncNotifier<List<Favorite>> {
 
     if (user == null) return [];
 
-    return ref.read(favoritesRepositoryProvider).listByUser(user.id);
+    final repository = ref.read(favoritesRepositoryProvider);
+    final local = await repository.listByUser(user.id);
+
+    // Show the device copy at once and merge the server copy afterwards.
+    if (repository is SyncableFavoritesRepository) {
+      unawaited(_sync(repository, user.id, local.length));
+    }
+
+    return local;
+  }
+
+  Future<void> _sync(
+    SyncableFavoritesRepository repository,
+    String userId,
+    int knownCount,
+  ) async {
+    try {
+      await repository.sync(userId);
+      final merged = await repository.listByUser(userId);
+      if (ref.mounted && merged.length != knownCount) state = AsyncData(merged);
+    } catch (_) {
+      // Offline: keep the favourites on the device.
+    }
   }
 
   Future<void> toggle(String listingId) async {

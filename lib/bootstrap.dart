@@ -10,10 +10,10 @@ import 'core/database/app_database.dart';
 import 'core/database/database_providers.dart';
 import 'core/firebase/firebase_providers.dart';
 import 'core/firebase/firebase_setup.dart';
-import 'features/area_stats/data/http_area_stats_repository.dart';
-import 'features/area_stats/presentation/providers/area_stats_providers.dart';
 import 'features/authentication/data/firebase_authentication_repository.dart';
 import 'features/authentication/presentation/providers/authentication_providers.dart';
+import 'features/area_stats/data/http_area_stats_repository.dart';
+import 'features/area_stats/presentation/providers/area_stats_providers.dart';
 import 'features/listings/data/in_memory_listing_repository.dart';
 import 'features/listings/data/listing_seeder.dart';
 import 'features/onboarding/data/shared_preferences_onboarding_repository.dart';
@@ -25,12 +25,16 @@ Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final database = AppDatabase();
-  final firebase = await initializeFirebase();
 
   // Without a Firebase configuration this is null and the app runs in memory.
+  final firebase = await initializeFirebase();
   if (firebase != null && kDebugMode && AppConfig.seedFirestore) {
     try {
-      final count = await seedListingsIfEmpty(firebase.firestore, demoListings);
+      final count = await seedListingsIfEmpty(
+        firebase.firestore,
+        demoListings,
+        ownerId: AppConfig.seedOwnerId,
+      );
       debugPrint('Seeded $count sample listings into Firestore.');
     } catch (error) {
       debugPrint('Could not seed Firestore: $error');
