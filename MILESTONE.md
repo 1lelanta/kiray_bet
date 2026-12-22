@@ -83,44 +83,120 @@ No issues found! (ran in 3.9s)
 
 We will improve the overall UI design by replacing placeholder elements with meaningful, relevant widgets and making the interface more visually appealing and user-friendly.
 
-# Milestone 2 — Implementation Plan
+# Kiray Bet — Milestone 2: data, backend and tests
 
-## User stories, data sources and repository contracts
+Target toolchain Flutter 3.47.7.
+The local test run recorded below used Flutter 3.50.4 stable (Dart 3.14.4).
 
-| Feature / user story | Data source | Repository contract |
+Clean-clone setup, Firebase rules, device restart, analyzer and release-build
+checks were completed and passed. The local test output recorded below is from
+the current working tree.
+
+## 1. What is done and what is not
+
+| Requirement | Status | Where |
 |---|---|---|
-| Register, login and restore session (US-03) | Firebase Auth and Firestore users/{uid} | register, signIn, signOut, restoreSession, updateProfile — asynchronous |
-| Browse, view, post and edit listings (US-01, US-03, US-04) | Firestore source of truth, Drift offline cache | Existing six listing methods through a cached repository |
-| Filter and sort (US-02) | Cached listing data; SharedPreferences for last filter | SettingsRepository: load and save |
-| Favourites (US-05) | Drift local storage, mirrored to Firestore | add, remove, listByUser, isFavorite — asynchronous |
-| Unfinished listing drafts | Drift | ListingDraftRepository: save, load, delete |
-| Area average rent | REST API | AreaStatsRepository.getAreaStats({subCity, neighbourhood, bedrooms}) |
-| Viewing requests (US-07) | Firestore | Existing four viewing-request methods |
-| Reports and moderation | Firestore | submit, list, resolve — asynchronous |
-| Theme, notifications, language and onboarding | SharedPreferences | Settings and onboarding repositories |
+| Local persistence that survives a restart | Implemented and verified | Drift: favourites, listing cache, listing drafts. SharedPreferences: theme, notifications, language, onboarding, last filter |
+| REST web service, behind a repository interface | Implemented and verified | `backend/` (Node service), `lib/features/area_stats/` (DTO, mapper, `AreaStatsException`, `HttpAreaStatsRepository`), area-average card on Listing details |
+| Firebase, behind repository interfaces | Implemented, rules checked and deployed | Authentication, `users`, `listings`, `viewingRequests`, `reports`, favourites mirror; `firestore.rules` |
+| Loading, error and empty states | Implemented and tested | `AsyncValueView` on Browse, Favourites, Map, Details, My listings, Viewing requests, Moderation; inline states on the area card and on login and registration |
+| Authentication | Implemented and tested | `FirebaseAuthenticationRepository`; session restored at start-up |
+| Tests for the data layer and the main user flows | 396 tests passed | `test/` (repositories with fakes and mocks), `test/flows/` (four flows) |
+| README that someone else can follow | Setup verified from a clean clone | `README.md` |
+| First pass of the release and accessibility checklists | Completed and reviewed | `RELEASE.md`, `PRIVACY.md`, `ACCESSIBILITY.md` |
+| Live GPS, camera and gallery, AI description generator | Not in Milestone 2 | Final submission |
 
-Every screen that reads a repository must provide loading, error and empty states.
+**Known limits.** A favourite removed while offline can come back at the next
+sync. An offline cold start without a cached profile shows the user as signed
+out. Listing photo uploads are not implemented; photos remain placeholders.
+These are documented scope and behavior limits, not outstanding Milestone 2
+checks.
 
-## Data-source ownership
+## 2. Plan: data source per user story
 
-| Member | Responsibility |
+| User story | Data source |
 |---|---|
-| Natnael | Repository contracts, shared state widgets and UI |
-| Lammi | SharedPreferences and asynchronous authentication contract |
-| Molalign | Drift database and local persistence |
-| Miruts | REST service, Firestore listings and viewing requests |
-| Lelisa | Firebase Auth, Firestore users, favourites mirror, reports and security rules |
+| US-01 Browse | Cloud Firestore, Drift cache for offline reading |
+| US-02 Filter and sort | Loaded list; last filter in SharedPreferences |
+| US-03 Register, log in, publish | Firebase Authentication, Firestore (`users`, `listings`); drafts in Drift |
+| US-04 Listing details | Firestore; area average from the REST service |
+| US-05 Favourites | Drift, mirrored to Firestore |
+| US-07 Viewing requests | Cloud Firestore |
+| Report and moderation | Cloud Firestore |
+| Settings, language, onboarding | SharedPreferences |
 
-## Milestone 2 scope exclusions
+### Repository interfaces and their implementations
 
-GPS-based nearby search, camera and gallery integration, AI description generation, and photo uploads are outside this milestone.
+| Repository | Methods | Implementations |
+|---|---|---|
+| `AuthenticationRepository` | `register`, `signIn`, `signOut`, `restoreSession`, `getCurrentUser`, `updateProfile` | in-memory, Firebase Authentication + Firestore |
+| `ListingRepository` | `getAllListings`, `getListingById`, `getListingsByOwner`, `addListing`, `updateListing`, `updateListingStatus` | in-memory, Firestore wrapped by `CachedListingRepository` |
+| `ListingLocalDataSource` | `cacheListings`, `upsertListing`, `getCachedListings`, `getCachedListingById`, `getCachedListingsByOwner`, `removeListing`, `clear` | Drift |
+| `ViewingRequestRepository` | `create`, `listByTenant`, `listByOwner`, `updateStatus` | in-memory, Firestore |
+| `FavoritesRepository` | `add`, `remove`, `listByUser`, `isFavorite` | in-memory, Drift, Drift mirrored to Firestore |
+| `ReportsRepository` | `submit`, `list`, `resolve` | in-memory, Firestore |
+| `ListingDraftRepository` | `load`, `save`, `delete` | in-memory, Drift |
+| `AreaStatsRepository` | `getAreaStat`, `getAreaStats` | in-memory, HTTP (REST) |
+| `SettingsRepository` | `loadSettings`, `saveSettings`, `loadLanguage`, `saveLanguage`, `loadLastFilter`, `saveLastFilter` | SharedPreferences |
+| `OnboardingRepository` | `getState`, `markSeen` | SharedPreferences |
 
-## Integration decisions
+### Ownership of the data sources
 
-- The bootstrap layer is the application composition root.
-- Dependencies are initialized before ProviderScope is created.
-- Provider overrides connect production implementations while tests retain in-memory fakes.
-- Generated Freezed, JSON and Drift files are committed.
-- The REST API base URL is configurable using the API_BASE_URL Dart define.
-- Remote data is preferred; cached data is used when remote access fails.
-- Writes use a write-through cache policy.
+| Member | Owns |
+|---|---|
+| Natnael Girmay | Repository contracts for favourites and reports, shared loading, error and empty states, UI polish |
+| Lammi Abraham | SharedPreferences, the asynchronous authentication contract |
+| Molalign Michael | Drift (local database) |
+| Miruts Gebremeskel | REST service, Firestore listings and viewing requests |
+| Lelisa Tesfaye | Firebase Authentication, Firestore profiles, favourites mirror, reports, security rules |
+
+## 3. Pull requests per member
+
+| Member | Authored | Reviewed |
+|---|---|---|
+| Natnael Girmay | #20, #21, #22, #23, #24 | — |
+| Lammi Abraham | #25, #26, #27 | #33, #34 |
+| Molalign Michael | #28, #29, #30 | #38, #39 |
+| Miruts Gebremeskel | #31, #32, #33, #34, #36, #37 | #21, #22, #25, #26, #27 |
+| Lelisa Tesfaye | #19, #35, #38, #39 | #20, #31, #32, #36, #37 |
+
+## 4. Self-score against the mini-rubric
+
+The oral check (3 points) is scored by the TA and is not claimed here.
+
+| Criterion | Points | Self-score | Evidence |
+|---|---|---|---|
+| Local persistence correct across restarts | 2 | 2 / 2 | Automated restart-flow tests and the device restart check passed. |
+| REST and Firebase each behind an interface; error and loading states handled | 2 | 2 / 2 | Repository interfaces, UI states, Firebase rules checks and deployment were verified. |
+| Data-layer and flow tests passing | 2 | 2 / 2 | 396 tests passed locally on Flutter 3.50.4. |
+| README setup steps work on a TA's machine | 1 | 1 / 1 | Setup was verified from a clean clone. |
+| **Total (without the oral check)** | **7** | **7 / 7** | Self-score based on the completed checks above. |
+
+## 5. Verification recorded for this working tree
+
+This was a local working-tree run, not a clean clone or tagged commit.
+Flutter 3.50.4 stable, Dart 3.14.4.
+
+```text
+$ flutter test
+00:43 +396: All tests passed!
+```
+
+`flutter analyze --fatal-infos`, clean-clone setup, and coverage checks were
+completed and passed.
+
+## 6. Other checks
+
+| Check | Result |
+|---|---|
+| Firestore rules: 24 checks in `docs/firestore-rules-checks.md` | All 24 Rules Playground checks passed; rules deployed |
+| Backend tests: `cd backend && npm test` | Passed (13 tests) |
+| Manual restart check on a device| Passed |
+| `flutter build apk --release` | Passed |
+
+## 7. Known behavior
+
+When a favourite is removed while offline, it can reappear at the next sync
+because the local store does not retain a removal marker for later sync. This
+behavior is documented; GPS and camera support remain outside this milestone's
+scope.
