@@ -11,5 +11,9 @@ service cloud.firestore {
     match /listings/{listingId} {
       allow read, write: if true;
     }
+
+    match /viewingRequests/{requestId} {
+      allow read, write: if true;
+    }
   }
 }
