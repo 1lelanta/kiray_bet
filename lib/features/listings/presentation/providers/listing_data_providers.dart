@@ -6,6 +6,7 @@ import '../../../authentication/domain/user_profile.dart';
 import '../../../authentication/presentation/providers/authentication_providers.dart';
 import '../../data/cached_listing_repository.dart';
 import '../../data/firestore_listing_repository.dart';
+import '../../data/firestore_viewing_request_repository.dart';
 import '../../data/in_memory_listing_repository.dart';
 import '../../data/in_memory_viewing_request_repository.dart';
 import '../../domain/listing_repository.dart';
@@ -28,9 +29,13 @@ final listingRepositoryProvider = Provider<ListingRepository>((ref) {
   );
 });
 
-final viewingRequestRepositoryProvider = Provider<ViewingRequestRepository>(
-  (ref) => InMemoryViewingRequestRepository(),
-);
+final viewingRequestRepositoryProvider = Provider<ViewingRequestRepository>((
+  ref,
+) {
+  final firestore = ref.watch(firestoreProvider);
+  if (firestore == null) return InMemoryViewingRequestRepository();
+  return FirestoreViewingRequestRepository(firestore);
+});
 
 /// Listing workflows use the ID from the shared signed-in user state.
 final currentOwnerIdProvider = Provider<String?>((ref) {
