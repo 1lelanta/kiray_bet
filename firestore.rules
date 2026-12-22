@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// DEVELOPMENT RULES. Do not deploy these to a project that real people use.
+//
+// The app does not sign in with Firebase yet, so for now the listings
+// collection is open. PR-16 replaces this file with role-based rules (owners
+// write only their own listings, admins resolve reports, users see only their
+// own data). Everything that is not named here is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /listings/{listingId} {
+      allow read, write: if true;
+    }
+  }
+}

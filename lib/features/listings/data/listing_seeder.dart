@@ -1,0 +1,28 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../domain/listing.dart';
+import 'listing_firestore_mapper.dart';
+
+/// Copies [listings] into the Firestore `listings` collection, but only when
+/// the collection is empty. Returns how many listings were written.
+///
+/// Used once, in a debug run with `--dart-define=SEED_FIRESTORE=true`, to fill
+/// a new Firebase project with the sample listings.
+Future<int> seedListingsIfEmpty(
+  FirebaseFirestore firestore,
+  List<Listing> listings,
+) async {
+  final collection = firestore.collection(listingsCollection);
+
+  if ((await collection.limit(1).get()).docs.isNotEmpty) return 0;
+
+  final batch = firestore.batch();
+
+  for (final listing in listings) {
+    batch.set(collection.doc(listing.id), listingToFirestore(listing));
+  }
+
+  await batch.commit();
+
+  return listings.length;
+}
