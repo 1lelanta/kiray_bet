@@ -9,6 +9,10 @@ class AppConfig {
   /// How long a REST call may take before it is reported as a timeout.
   static const Duration apiTimeout = Duration(seconds: 10);
 
+  /// When `true`, a debug run copies the sample listings into an empty
+  /// Firestore `listings` collection.
+  static const bool seedFirestore = bool.fromEnvironment('SEED_FIRESTORE');
+
   /// Builds a URI below [baseUrl] (or [apiBaseUrl]) for [path].
   ///
   /// Slashes at the join are normalised, so both `https://host` and
