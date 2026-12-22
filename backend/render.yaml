@@ -1,0 +1,12 @@
+# Optional: deploy blueprint for Render (https://render.com).
+# Check the plan page before you sign up: the service must run without a
+# payment card. Any host that runs Node 18 or newer works the same way.
+services:
+  - type: web
+    name: kiray-bet-area-stats
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    plan: free
