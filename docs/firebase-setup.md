@@ -1,7 +1,7 @@
 # Firebase setup for the group project
 
-One person (Lelisa) creates the project; everybody else is added as an editor.
-Everything below works on the free Spark plan. **Do not enter a payment card.**
+One person creates the project; everybody else is added as an editor.
+Everything below works on the free Spark plan. 
 
 ## 1. Create the project
 
@@ -44,9 +44,9 @@ through the app's *Create account* screen. The admin must be created by hand:
 
 | Account | Password | How |
 |---|---|---|
-| `tenant@kiray.demo` | `Demo1234` | App: *Create account*, role Tenant |
-| `owner@kiray.demo` | `Demo1234` | App: *Create account*, role Owner |
-| `admin@kiray.demo` | `Demo1234` | Firebase console (admins cannot self-register) |
+| `tenant@kiray.demo` | `demo1234` | App: *Create account*, role Tenant |
+| `owner@kiray.demo` | `demo1234` | App: *Create account*, role Owner |
+| `admin@kiray.demo` | `demo123` | Firebase console (admins cannot self-register) |
 
 **Admin account (by hand):**
 
