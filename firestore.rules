@@ -2,12 +2,41 @@ rules_version = '2';
 
 // DEVELOPMENT RULES. Do not deploy these to a project that real people use.
 //
-// The app does not sign in with Firebase yet, so for now the listings
-// collection is open. PR-16 replaces this file with role-based rules (owners
-// write only their own listings, admins resolve reports, users see only their
-// own data). Everything that is not named here is denied.
+// The listings rules are temporary for the prototype. PR-16 must replace
+// them with role-based rules before real user data is stored.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // A user reads and edits only their own profile. Self-registration can
+    // create tenant and owner profiles only: an admin profile is created by
+    // hand in the Firebase console. Role and email can never be changed.
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.role in ['tenant', 'owner']
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.phone is string
+        && request.resource.data.preferredLanguage in ['en', 'am']
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.keys().hasAll([
+          'name', 'email', 'phone', 'role', 'preferredLanguage', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'email', 'phone', 'role', 'preferredLanguage', 'createdAt'
+        ]);
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.name is string
+        && request.resource.data.phone is string
+        && request.resource.data.preferredLanguage in ['en', 'am']
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'phone', 'preferredLanguage']);
+      allow delete: if false;
+    }
+
     match /listings/{listingId} {
       allow read, write: if true;
     }
