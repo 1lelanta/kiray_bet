@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../core/constants/route_names.dart';
-import '../../../../../core/widgets/app_scaffold.dart';
-import '../../../../../core/widgets/async_value_view.dart';
-import '../../../../../core/widgets/empty_state.dart';
+import '../../../../core/constants/route_names.dart';
+import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/async_value_view.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/offline_banner.dart';
+import '../../../../core/state/served_from_cache_provider.dart';
 import '../listing_strings.dart';
 import '../providers/listing_providers.dart';
 import '../widgets/listing_card.dart';
@@ -19,6 +21,7 @@ class ListingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final listings = ref.watch(filteredListingsProvider);
     final count = ref.watch(listingFilterProvider).activeCount;
+    final offline = ref.watch(servedFromCacheProvider);
 
     return AppScaffold(
       title: ListingStrings.browse,
@@ -48,36 +51,43 @@ class ListingsScreen extends ConsumerWidget {
           ),
         ),
       ],
-      body: AsyncValueView(
-        value: listings,
+      body: Column(
+        children: [
+          if (offline) const OfflineBanner(),
+          Expanded(
+            child: AsyncValueView(
+              value: listings,
 
-        // Retry the original listings request.
-        onRetry: () {
-          ref.invalidate(allListingsProvider);
-        },
+              // Retry the original listings request.
+              onRetry: () {
+                ref.invalidate(allListingsProvider);
+              },
 
-        // Determine whether the result is empty.
-        isEmpty: (items) => items.isEmpty,
+              // Determine whether the result is empty.
+              isEmpty: (items) => items.isEmpty,
 
-        // Display a customized empty state.
-        emptyBuilder: () =>
-            EmptyState(icon: Icons.search_off, title: ListingStrings.empty),
+              // Display a customized empty state.
+              emptyBuilder: () =>
+                  EmptyState(icon: Icons.search_off, title: ListingStrings.empty),
 
-        // Display successfully loaded listings.
-        dataBuilder: (items) {
-          return ListView.separated(
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              return ListingCard(
-                listing: items[index],
-                trailing: FavoriteButton(listingId: items[index].id),
-              );
-            },
-          );
-        },
+              // Display successfully loaded listings.
+              dataBuilder: (items) {
+                return ListView.separated(
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    return ListingCard(
+                      listing: items[index],
+                      trailing: FavoriteButton(listingId: items[index].id),
+                    );
+                  },
+                );
+              },
 
-        errorMessage: ListingStrings.error,
+              errorMessage: ListingStrings.error,
+            ),
+          ),
+        ],
       ),
     );
   }
