@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../core/widgets/async_value_view.dart';
+import '../../../../core/localization/state_strings.dart';
+import '../../../../core/widgets/async_value_view.dart';
 import '../../domain/listing.dart';
 import '../../domain/listing_draft.dart';
 import '../../domain/listing_draft_repository.dart';
@@ -429,15 +430,24 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
 
     final repo = ref.read(listingRepositoryProvider);
 
-    if (previous == null) {
-      // Keep the latest edits in the draft in case publishing fails.
-      _autosaveTimer?.cancel();
-      await _saveDraft();
-      await repo.addListing(listing);
-      _published = true;
-      await _deleteDraft(ownerId);
-    } else {
-      await repo.updateListing(listing);
+    try {
+      if (previous == null) {
+        // Keep the latest edits in the draft in case publishing fails.
+        _autosaveTimer?.cancel();
+        await _saveDraft();
+        await repo.addListing(listing);
+        _published = true;
+        await _deleteDraft(ownerId);
+      } else {
+        await repo.updateListing(listing);
+      }
+    } catch (_) {
+      // Keep the form and the draft, and tell the user.
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(StateStrings.saveError)));
+      }
+      return;
     }
 
     ref.invalidate(allListingsProvider);
