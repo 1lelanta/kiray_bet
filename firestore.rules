@@ -1,48 +1,104 @@
 rules_version = '2';
 
-// DEVELOPMENT RULES. Do not deploy these to a project that real people use.
+// Security rules of the Kiray Bet app. They are the real protection of the
+// data: the app only hides buttons. Deploy with
+//   firebase deploy --only firestore:rules
+// and try every change in the console's Rules playground first.
 //
-// The listings rules are temporary for the prototype. PR-16 must replace
-// them with role-based rules before real user data is stored.
+// Roles live in users/{uid}.role (tenant, owner, admin). Self-registration can
+// only create tenant and owner profiles; an admin profile is created by hand in
+// the Firebase console (see docs/firebase-setup.md). Everything that is not
+// matched below is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // A user reads and edits only their own profile. Self-registration can
-    // create tenant and owner profiles only: an admin profile is created by
-    // hand in the Firebase console. Role and email can never be changed.
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function roleOfCaller() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function hasRole(role) {
+      return signedIn() && roleOfCaller() == role;
+    }
+
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // ---- profiles -------------------------------------------------------
     match /users/{userId} {
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.role in ['tenant', 'owner']
-        && request.resource.data.name is string
-        && request.resource.data.email is string
-        && request.resource.data.phone is string
-        && request.resource.data.preferredLanguage in ['en', 'am']
-        && request.resource.data.createdAt is timestamp
-        && request.resource.data.keys().hasAll([
-          'name', 'email', 'phone', 'role', 'preferredLanguage', 'createdAt'
-        ])
-        && request.resource.data.keys().hasOnly([
-          'name', 'email', 'phone', 'role', 'preferredLanguage', 'createdAt'
-        ]);
-      allow update: if request.auth != null
-        && request.auth.uid == userId
+      allow read: if isUser(userId);
+      allow create: if isUser(userId)
+        && request.resource.data.role in ['tenant', 'owner'];
+      // Role and email can never be changed.
+      allow update: if isUser(userId)
         && request.resource.data.role == resource.data.role
-        && request.resource.data.email == resource.data.email
-        && request.resource.data.name is string
-        && request.resource.data.phone is string
-        && request.resource.data.preferredLanguage in ['en', 'am']
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['name', 'phone', 'preferredLanguage']);
+        && request.resource.data.email == resource.data.email;
+      allow delete: if false;
+
+      // Favourites mirrored from the device.
+      match /favorites/{listingId} {
+        allow read, write: if isUser(userId);
+      }
+    }
+
+    // ---- listings -------------------------------------------------------
+    match /listings/{listingId} {
+      // Anyone can browse.
+      allow read: if true;
+      // Owners publish listings under their own ID.
+      allow create: if hasRole('owner')
+        && request.resource.data.ownerId == request.auth.uid;
+      // An owner edits their own listing; an admin may only change its
+      // status (to hide it after a report).
+      allow update: if (signedIn()
+          && resource.data.ownerId == request.auth.uid
+          && request.resource.data.ownerId == request.auth.uid)
+        || (hasRole('admin') && onlyChanges(['status', 'updatedAt']));
       allow delete: if false;
     }
 
-    match /listings/{listingId} {
-      allow read, write: if true;
+    // ---- viewing requests ----------------------------------------------
+    match /viewingRequests/{requestId} {
+      // Only the tenant and the owner of the request can see it.
+      // resource == null lets the app check whether an ID is already used.
+      allow read: if signedIn()
+        && (resource == null
+            || resource.data.tenantId == request.auth.uid
+            || resource.data.ownerId == request.auth.uid);
+      allow create: if hasRole('tenant')
+        && request.resource.data.tenantId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      // The owner accepts or declines; the tenant cancels. Nothing else changes.
+      allow update: if signedIn()
+        && onlyChanges(['status'])
+        && ((resource.data.ownerId == request.auth.uid
+              && request.resource.data.status in ['accepted', 'declined'])
+            || (resource.data.tenantId == request.auth.uid
+              && request.resource.data.status == 'cancelled'));
+      allow delete: if false;
     }
 
-    match /viewingRequests/{requestId} {
-      allow read, write: if true;
+    // ---- reports --------------------------------------------------------
+    match /reports/{reportId} {
+      // Admins see every report; a user sees only their own.
+      allow read: if hasRole('admin')
+        || (signedIn()
+            && (resource == null
+                || resource.data.reporterId == request.auth.uid));
+      allow create: if signedIn()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.resolved == false;
+      // Only an admin resolves a report.
+      allow update: if hasRole('admin') && onlyChanges(['resolved']);
+      allow delete: if false;
     }
   }
 }

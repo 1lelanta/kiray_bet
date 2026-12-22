@@ -1,13 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/firebase/firebase_providers.dart';
 import '../../../../features/authentication/presentation/providers/authentication_providers.dart';
+import '../../data/firestore_reports_repository.dart';
 import '../../data/in_memory_reports_repository.dart';
 import '../../domain/report.dart';
 import '../../domain/reports_repository.dart';
 
-final reportsRepositoryProvider = Provider<ReportsRepository>(
-  (ref) => InMemoryReportsRepository(),
-);
+/// Reports are stored in Cloud Firestore when Firebase is available, and in
+/// memory otherwise.
+final reportsRepositoryProvider = Provider<ReportsRepository>((ref) {
+  final firestore = ref.watch(firestoreProvider);
+
+  if (firestore == null) return InMemoryReportsRepository();
+
+  return FirestoreReportsRepository(firestore);
+});
 
 final reportsProvider =
     AsyncNotifierProvider<ReportsNotifier, List<Report>>(
@@ -17,6 +25,8 @@ final reportsProvider =
 class ReportsNotifier extends AsyncNotifier<List<Report>> {
   @override
   Future<List<Report>> build() {
+    // Reload when another user signs in: the rules depend on who asks.
+    ref.watch(currentUserProvider.select((user) => user.value?.id));
     return ref.read(reportsRepositoryProvider).list();
   }
 
@@ -43,11 +53,16 @@ class ReportsNotifier extends AsyncNotifier<List<Report>> {
 
     try {
       await repository.submit(report);
-      state = AsyncData(await repository.list());
     } catch (error, stackTrace) {
       state = AsyncError(error, stackTrace);
       rethrow;
     }
+
+    // Only an admin may list every report, so a refused reload is expected.
+    try {
+      final updated = await repository.list();
+      if (ref.mounted) state = AsyncData(updated);
+    } catch (_) {}
   }
 
   Future<void> resolve(String reportId) async {

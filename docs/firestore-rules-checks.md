@@ -1,0 +1,37 @@
+# Checking the Firestore security rules
+
+The rules in `firestore.rules` cannot be covered by `flutter test`. Check them
+by hand in the Firebase console (*Firestore → Rules → Rules playground*) after
+every change, and once before the final submission. Create the three demo
+accounts first (see `docs/firebase-setup.md`) and copy their UIDs.
+
+Each row is one playground request. "Allowed" and "Denied" are the expected
+results.
+
+| # | Request | As | Expected |
+|---|---|---|---|
+| 1 | get `/databases/(default)/documents/listings/bole-01` | not signed in | Allowed |
+| 2 | create `/listings/new-1` with `ownerId` = the owner's UID | owner | Allowed |
+| 3 | create `/listings/new-2` with `ownerId` = another UID | owner | Denied |
+| 4 | create `/listings/new-3` | tenant | Denied |
+| 5 | update `/listings/bole-01` (owner of the listing) | owner | Allowed |
+| 6 | update `/listings/bole-01` changing only `status` and `updatedAt` | admin | Allowed |
+| 7 | update `/listings/bole-01` changing `title` | admin | Denied |
+| 8 | get `/users/<tenant UID>` | the tenant | Allowed |
+| 9 | get `/users/<tenant UID>` | the owner | Denied |
+| 10 | create `/users/<new UID>` with `role` = `admin` | that user | Denied |
+| 11 | update `/users/<tenant UID>` changing `role` | the tenant | Denied |
+| 12 | create `/viewingRequests/v1` with `tenantId` = the tenant's UID and `status` = `pending` | tenant | Allowed |
+| 13 | create `/viewingRequests/v2` as an owner | owner | Denied |
+| 14 | get `/viewingRequests/v1` | an unrelated user | Denied |
+| 15 | update `/viewingRequests/v1` changing only `status` to `accepted` | the listing's owner | Allowed |
+| 16 | update `/viewingRequests/v1` changing only `status` to `accepted` | the tenant | Denied |
+| 17 | update `/viewingRequests/v1` changing only `status` to `cancelled` | the tenant | Allowed |
+| 18 | create `/reports/r1` with `reporterId` = own UID and `resolved` = false | any signed-in user | Allowed |
+| 19 | update `/reports/r1` changing only `resolved` | admin | Allowed |
+| 20 | update `/reports/r1` changing only `resolved` | the reporter | Denied |
+| 21 | get `/reports/r1` | an unrelated user | Denied |
+| 22 | write `/users/<tenant UID>/favorites/bole-01` | the tenant | Allowed |
+| 23 | write `/users/<tenant UID>/favorites/bole-01` | the owner | Denied |
+| 24 | get `/somethingElse/x` | anyone | Denied |
+

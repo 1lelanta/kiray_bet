@@ -27,4 +27,28 @@ void main() {
     expect(count, 0);
     expect(await repository.getAllListings(), hasLength(1));
   });
+
+  test('gives every seeded listing to the given owner', () async {
+    final firestore = FakeFirebaseFirestore();
+
+    await seedListingsIfEmpty(firestore, demoListings, ownerId: 'firebase-uid-7');
+
+    final seeded = await FirestoreListingRepository(firestore).getAllListings();
+
+    expect(seeded, hasLength(demoListings.length));
+    expect(seeded.every((listing) => listing.ownerId == 'firebase-uid-7'), isTrue);
+  });
+
+  test('keeps the demo owner when no owner is given', () async {
+    final firestore = FakeFirebaseFirestore();
+
+    await seedListingsIfEmpty(firestore, demoListings, ownerId: '');
+
+    final seeded = await FirestoreListingRepository(firestore).getAllListings();
+
+    expect(
+      seeded.map((listing) => listing.ownerId).toSet(),
+      demoListings.map((listing) => listing.ownerId).toSet(),
+    );
+  });
 }
