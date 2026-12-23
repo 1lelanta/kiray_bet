@@ -185,6 +185,21 @@ $ flutter test
 `flutter analyze --fatal-infos`, clean-clone setup, and coverage checks were
 completed and passed.
 
+Coverage was regenerated on Flutter 3.47.7 stable (Dart 3.13.5):
+
+```text
+$ flutter test --coverage
+02:32 +396: All tests passed!
+```
+
+Line coverage from `coverage/lcov.info`:
+
+| Scope | Covered / found lines | Coverage |
+|---|---:|---:|
+| All files, including generated code | 3,592 / 4,372 | 82.16% (82.2%) |
+| Excluding 11 generated `*.g.dart` files | 3,329 / 3,625 | 91.83% (91.8%) |
+
+
 ## 6. Other checks
 
 | Check | Result |
