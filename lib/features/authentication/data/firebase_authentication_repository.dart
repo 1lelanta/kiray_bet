@@ -14,13 +14,17 @@ import 'user_profile_firestore_mapper.dart';
 /// (name, phone, role, language) is the document `users/{uid}`. All errors are
 /// reported as an [AuthenticationException].
 class FirebaseAuthenticationRepository implements AuthenticationRepository {
-  FirebaseAuthenticationRepository({
+  factory FirebaseAuthenticationRepository({
     required FirebaseAuth auth,
     required FirebaseFirestore firestore,
     DateTime Function()? clock,
-  }) : _auth = auth,
-       _firestore = firestore,
-       _clock = clock ?? DateTime.now;
+  }) => FirebaseAuthenticationRepository._(
+    auth,
+    firestore,
+    clock ?? DateTime.now,
+  );
+
+  FirebaseAuthenticationRepository._(this._auth, this._firestore, this._clock);
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
@@ -177,9 +181,7 @@ class FirebaseAuthenticationRepository implements AuthenticationRepository {
     final current = _currentUser;
 
     if (current == null) {
-      throw const AuthenticationException(
-        AuthenticationFailure.signInRequired,
-      );
+      throw const AuthenticationException(AuthenticationFailure.signInRequired);
     }
 
     final updated = current.copyWith(
@@ -206,7 +208,10 @@ class FirebaseAuthenticationRepository implements AuthenticationRepository {
   }
 
   Future<UserProfile?> _loadProfile(String uid) async {
-    final snapshot = await _firestore.collection(usersCollection).doc(uid).get();
+    final snapshot = await _firestore
+        .collection(usersCollection)
+        .doc(uid)
+        .get();
     final data = snapshot.data();
 
     if (!snapshot.exists || data == null) return null;

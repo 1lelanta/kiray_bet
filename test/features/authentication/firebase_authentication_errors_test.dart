@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiray_bet/features/authentication/data/firebase_authentication_errors.dart';
@@ -38,7 +37,10 @@ void main() {
       );
       expect(
         mapStorageError(
-          FirebaseException(plugin: 'cloud_firestore', code: 'deadline-exceeded'),
+          FirebaseException(
+            plugin: 'cloud_firestore',
+            code: 'deadline-exceeded',
+          ),
         ),
         AuthenticationFailure.networkError,
       );
@@ -47,7 +49,10 @@ void main() {
     test('other Firestore errors are unknown', () {
       expect(
         mapStorageError(
-          FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
+          FirebaseException(
+            plugin: 'cloud_firestore',
+            code: 'permission-denied',
+          ),
         ),
         AuthenticationFailure.unknown,
       );
@@ -67,7 +72,10 @@ void main() {
     });
 
     test('anything else is unknown', () {
-      expect(mapStorageError(StateError('boom')), AuthenticationFailure.unknown);
+      expect(
+        mapStorageError(StateError('boom')),
+        AuthenticationFailure.unknown,
+      );
     });
   });
 }

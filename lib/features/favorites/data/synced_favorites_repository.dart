@@ -15,11 +15,12 @@ import '../domain/favorites_repository.dart';
 ///   server could not be reached comes back at the next sync, because the
 ///   repository does not remember pending removals.
 class SyncedFavoritesRepository implements SyncableFavoritesRepository {
-  SyncedFavoritesRepository({
+  factory SyncedFavoritesRepository({
     required FavoritesRepository local,
     required FavoritesRemoteDataSource remote,
-  }) : _local = local,
-       _remote = remote;
+  }) => SyncedFavoritesRepository._(local, remote);
+
+  SyncedFavoritesRepository._(this._local, this._remote);
 
   final FavoritesRepository _local;
   final FavoritesRemoteDataSource _remote;
