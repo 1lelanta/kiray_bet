@@ -48,7 +48,9 @@ ViewingRequest viewingRequestFromFirestore(
   );
 
   if (status.isEmpty) {
-    throw FormatException('Viewing request $id: unknown status "$statusName".');
+    throw FormatException(
+      'Viewing request $id: unknown status "$statusName".',
+    );
   }
 
   return ViewingRequest(

@@ -271,8 +271,9 @@ void main() {
 
   group('restoreSession', () {
     test('returns null when nobody is signed in', () async {
-      when(() => auth.authStateChanges())
-          .thenAnswer((_) => Stream<User?>.value(null));
+      when(() => auth.authStateChanges()).thenAnswer(
+        (_) => Stream<User?>.value(null),
+      );
 
       expect(await repository.restoreSession(), isNull);
       expect(repository.getCurrentUser(), isNull);
@@ -280,8 +281,9 @@ void main() {
 
     test('restores the user and the profile of a saved session', () async {
       await storeProfile();
-      when(() => auth.authStateChanges())
-          .thenAnswer((_) => Stream<User?>.value(firebaseUser));
+      when(() => auth.authStateChanges()).thenAnswer(
+        (_) => Stream<User?>.value(firebaseUser),
+      );
 
       final user = await repository.restoreSession();
 
@@ -290,16 +292,18 @@ void main() {
     });
 
     test('starts signed out when the saved account has no profile', () async {
-      when(() => auth.authStateChanges())
-          .thenAnswer((_) => Stream<User?>.value(firebaseUser));
+      when(() => auth.authStateChanges()).thenAnswer(
+        (_) => Stream<User?>.value(firebaseUser),
+      );
 
       expect(await repository.restoreSession(), isNull);
       verify(() => auth.signOut()).called(1);
     });
 
     test('reports a profile that cannot be loaded', () async {
-      when(() => auth.authStateChanges())
-          .thenAnswer((_) => Stream<User?>.value(firebaseUser));
+      when(() => auth.authStateChanges()).thenAnswer(
+        (_) => Stream<User?>.value(firebaseUser),
+      );
       repository = FirebaseAuthenticationRepository(
         auth: auth,
         firestore: _OfflineFirestore(),
@@ -329,9 +333,11 @@ void main() {
       expect(updated.preferredLanguage, 'am');
       expect(repository.getCurrentUser(), updated);
 
-      final data =
-          (await firestore.collection(usersCollection).doc('uid-1').get())
-              .data();
+      final data = (await firestore
+              .collection(usersCollection)
+              .doc('uid-1')
+              .get())
+          .data();
 
       expect(data?['name'], 'New Name');
       expect(data?['phone'], '0911111111');

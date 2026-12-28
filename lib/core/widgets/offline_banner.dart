@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-
 import '../localization/common_strings.dart';
 
 /// Displays a message when cached data is being shown offline.
 class OfflineBanner extends StatelessWidget {
-  const OfflineBanner({super.key, this.message});
+  const OfflineBanner({
+    super.key,
+    this.message,
+  });
 
   final String? message;
 
@@ -23,7 +25,9 @@ class OfflineBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 message ?? CommonStrings.offlineMessage,
-                style: TextStyle(color: colorScheme.onSecondaryContainer),
+                style: TextStyle(
+                  color: colorScheme.onSecondaryContainer,
+                ),
               ),
             ),
           ],

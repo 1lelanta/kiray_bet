@@ -15,28 +15,26 @@ class _MockUser extends Mock implements User {}
 void main() {
   test('the session restored at start-up is the signed-in user', () async {
     final firestore = FakeFirebaseFirestore();
-    await firestore
-        .collection(usersCollection)
-        .doc('uid-1')
-        .set(
-          userProfileToFirestore(
-            UserProfile(
-              id: 'uid-1',
-              name: 'Hana Tesfaye',
-              email: 'hana@example.com',
-              phone: '0912345678',
-              role: UserRole.owner,
-              createdAt: DateTime.utc(2026, 12, 1),
-            ),
-          ),
-        );
+    await firestore.collection(usersCollection).doc('uid-1').set(
+      userProfileToFirestore(
+        UserProfile(
+          id: 'uid-1',
+          name: 'Hana Tesfaye',
+          email: 'hana@example.com',
+          phone: '0912345678',
+          role: UserRole.owner,
+          createdAt: DateTime.utc(2026, 12, 1),
+        ),
+      ),
+    );
 
     final user = _MockUser();
     when(() => user.uid).thenReturn('uid-1');
 
     final auth = _MockAuth();
-    when(() => auth.authStateChanges())
-        .thenAnswer((_) => Stream<User?>.value(user));
+    when(() => auth.authStateChanges()).thenAnswer(
+      (_) => Stream<User?>.value(user),
+    );
 
     final repository = FirebaseAuthenticationRepository(
       auth: auth,
@@ -44,9 +42,7 @@ void main() {
     );
 
     final container = ProviderContainer(
-      overrides: [
-        authenticationRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [authenticationRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 

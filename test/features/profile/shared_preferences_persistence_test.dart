@@ -31,42 +31,37 @@ void main() {
       expect(repository.loadLastFilter(), const ListingFilter());
     });
 
-    test(
-      'persists theme, notifications, language and filter across restart',
-      () async {
-        SharedPreferences.setMockInitialValues({});
-        final firstPrefs = await SharedPreferences.getInstance();
-        final firstRepo = SharedPreferencesSettingsRepository(firstPrefs);
+    test('persists theme, notifications, language and filter across restart', () async {
+      SharedPreferences.setMockInitialValues({});
+      final firstPrefs = await SharedPreferences.getInstance();
+      final firstRepo = SharedPreferencesSettingsRepository(firstPrefs);
 
-        const savedSettings = AppSettings(
-          themePreference: AppThemePreference.dark,
-          notificationsEnabled: false,
-        );
-        const savedFilter = ListingFilter(
-          subCity: 'Bole',
-          neighbourhood: 'Atlas',
-          minRent: 10000,
-          maxRent: 35000,
-          bedrooms: 2,
-          amenities: ['Parking', 'Water'],
-          sortOrder: ListingSortOrder.rentLowToHigh,
-        );
+      const savedSettings = AppSettings(
+        themePreference: AppThemePreference.dark,
+        notificationsEnabled: false,
+      );
+      const savedFilter = ListingFilter(
+        subCity: 'Bole',
+        neighbourhood: 'Atlas',
+        minRent: 10000,
+        maxRent: 35000,
+        bedrooms: 2,
+        amenities: ['Parking', 'Water'],
+        sortOrder: ListingSortOrder.rentLowToHigh,
+      );
 
-        await firstRepo.save(savedSettings);
-        await firstRepo.saveLanguage('am');
-        await firstRepo.saveLastFilter(savedFilter);
+      await firstRepo.save(savedSettings);
+      await firstRepo.saveLanguage('am');
+      await firstRepo.saveLastFilter(savedFilter);
 
-        // Simulate restart by obtaining a fresh instance and repository.
-        final restartedPrefs = await SharedPreferences.getInstance();
-        final restartedRepo = SharedPreferencesSettingsRepository(
-          restartedPrefs,
-        );
+      // Simulate restart by obtaining a fresh instance and repository.
+      final restartedPrefs = await SharedPreferences.getInstance();
+      final restartedRepo = SharedPreferencesSettingsRepository(restartedPrefs);
 
-        expect(restartedRepo.load(), savedSettings);
-        expect(restartedRepo.loadLanguage(), 'am');
-        expect(restartedRepo.loadLastFilter(), savedFilter);
-      },
-    );
+      expect(restartedRepo.load(), savedSettings);
+      expect(restartedRepo.loadLanguage(), 'am');
+      expect(restartedRepo.loadLastFilter(), savedFilter);
+    });
 
     test('falls back to defaults on corrupt stored values', () async {
       SharedPreferences.setMockInitialValues({
@@ -139,122 +134,113 @@ void main() {
       );
     });
 
-    test(
-      'persists selected language after signing out and restarting',
-      () async {
-        SharedPreferences.setMockInitialValues({});
-        final firstPrefs = await SharedPreferences.getInstance();
-        final firstContainer = ProviderContainer(
-          overrides: [
-            settingsRepositoryProvider.overrideWithValue(
-              SharedPreferencesSettingsRepository(firstPrefs),
-            ),
-          ],
-        );
+    test('persists selected language after signing out and restarting', () async {
+      SharedPreferences.setMockInitialValues({});
+      final firstPrefs = await SharedPreferences.getInstance();
+      final firstContainer = ProviderContainer(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            SharedPreferencesSettingsRepository(firstPrefs),
+          ),
+        ],
+      );
 
-        await firstContainer
-            .read(currentUserProvider.notifier)
-            .signIn(email: 'tenant@kiray.demo', password: 'Demo1234');
-        await firstContainer
-            .read(selectedLanguageProvider.notifier)
-            .setLanguage('am');
-        expect(firstContainer.read(selectedLanguageProvider), 'am');
+      await firstContainer
+          .read(currentUserProvider.notifier)
+          .signIn(email: 'tenant@kiray.demo', password: 'Demo1234');
+      await firstContainer
+          .read(selectedLanguageProvider.notifier)
+          .setLanguage('am');
+      expect(firstContainer.read(selectedLanguageProvider), 'am');
 
-        await firstContainer.read(currentUserProvider.notifier).signOut();
-        expect(firstContainer.read(selectedLanguageProvider), 'am');
-        await pumpEventQueue();
-        firstContainer.dispose();
+      await firstContainer.read(currentUserProvider.notifier).signOut();
+      expect(firstContainer.read(selectedLanguageProvider), 'am');
+      await pumpEventQueue();
+      firstContainer.dispose();
 
-        final restartedPrefs = await SharedPreferences.getInstance();
-        final restartedContainer = ProviderContainer(
-          overrides: [
-            settingsRepositoryProvider.overrideWithValue(
-              SharedPreferencesSettingsRepository(restartedPrefs),
-            ),
-          ],
-        );
-        addTearDown(restartedContainer.dispose);
+      final restartedPrefs = await SharedPreferences.getInstance();
+      final restartedContainer = ProviderContainer(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            SharedPreferencesSettingsRepository(restartedPrefs),
+          ),
+        ],
+      );
+      addTearDown(restartedContainer.dispose);
 
-        expect(restartedContainer.read(selectedLanguageProvider), 'am');
-      },
-    );
+      expect(restartedContainer.read(selectedLanguageProvider), 'am');
+    });
 
-    test(
-      'persists latest filter when changed rapidly across restart',
-      () async {
-        SharedPreferences.setMockInitialValues({});
-        final firstPrefs = await SharedPreferences.getInstance();
-        final firstContainer = ProviderContainer(
-          overrides: [
-            settingsRepositoryProvider.overrideWithValue(
-              SharedPreferencesSettingsRepository(firstPrefs),
-            ),
-          ],
-        );
+    test('persists latest filter when changed rapidly across restart', () async {
+      SharedPreferences.setMockInitialValues({});
+      final firstPrefs = await SharedPreferences.getInstance();
+      final firstContainer = ProviderContainer(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            SharedPreferencesSettingsRepository(firstPrefs),
+          ),
+        ],
+      );
 
-        const firstFilter = ListingFilter(subCity: 'Bole', bedrooms: 1);
-        const secondFilter = ListingFilter(subCity: 'Yeka', bedrooms: 2);
-        const latestFilter = ListingFilter(
-          subCity: 'Kirkos',
-          neighbourhood: 'Kazanchis',
-          minRent: 15000,
-          maxRent: 40000,
-          bedrooms: 3,
-          sortOrder: ListingSortOrder.rentHighToLow,
-        );
+      const firstFilter = ListingFilter(subCity: 'Bole', bedrooms: 1);
+      const secondFilter = ListingFilter(subCity: 'Yeka', bedrooms: 2);
+      const latestFilter = ListingFilter(
+        subCity: 'Kirkos',
+        neighbourhood: 'Kazanchis',
+        minRent: 15000,
+        maxRent: 40000,
+        bedrooms: 3,
+        sortOrder: ListingSortOrder.rentHighToLow,
+      );
 
-        final notifier = firstContainer.read(listingFilterProvider.notifier);
-        notifier.update(firstFilter);
-        notifier.update(secondFilter);
-        notifier.update(latestFilter);
-        await pumpEventQueue();
-        firstContainer.dispose();
+      final notifier = firstContainer.read(listingFilterProvider.notifier);
+      notifier.update(firstFilter);
+      notifier.update(secondFilter);
+      notifier.update(latestFilter);
+      await pumpEventQueue();
+      firstContainer.dispose();
 
-        final restartedPrefs = await SharedPreferences.getInstance();
-        final restartedContainer = ProviderContainer(
-          overrides: [
-            settingsRepositoryProvider.overrideWithValue(
-              SharedPreferencesSettingsRepository(restartedPrefs),
-            ),
-          ],
-        );
-        addTearDown(restartedContainer.dispose);
+      final restartedPrefs = await SharedPreferences.getInstance();
+      final restartedContainer = ProviderContainer(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            SharedPreferencesSettingsRepository(restartedPrefs),
+          ),
+        ],
+      );
+      addTearDown(restartedContainer.dispose);
 
-        expect(restartedContainer.read(listingFilterProvider), latestFilter);
-      },
-    );
+      expect(restartedContainer.read(listingFilterProvider), latestFilter);
+    });
 
-    test(
-      'serializes rapid filter writes so the latest filter always wins',
-      () async {
-        final repo = _DelayedSettingsRepository();
-        final container = ProviderContainer(
-          overrides: [settingsRepositoryProvider.overrideWithValue(repo)],
-        );
-        addTearDown(container.dispose);
+    test('serializes rapid filter writes so the latest filter always wins', () async {
+      final repo = _DelayedSettingsRepository();
+      final container = ProviderContainer(
+        overrides: [settingsRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
 
-        const first = ListingFilter(subCity: 'Bole');
-        const second = ListingFilter(subCity: 'Yeka');
-        final notifier = container.read(listingFilterProvider.notifier);
+      const first = ListingFilter(subCity: 'Bole');
+      const second = ListingFilter(subCity: 'Yeka');
+      final notifier = container.read(listingFilterProvider.notifier);
 
-        final firstWrite = notifier.update(first);
-        final secondWrite = notifier.update(second);
-        await pumpEventQueue();
+      final firstWrite = notifier.update(first);
+      final secondWrite = notifier.update(second);
+      await pumpEventQueue();
 
-        // Second write must wait for the first write to complete.
-        expect(repo.savedFilters, isEmpty);
-        expect(repo.completers, hasLength(1));
+      // Second write must wait for the first write to complete.
+      expect(repo.savedFilters, isEmpty);
+      expect(repo.completers, hasLength(1));
 
-        repo.completers.first.complete();
-        await firstWrite;
-        expect(repo.savedFilters, [first]);
+      repo.completers.first.complete();
+      await firstWrite;
+      expect(repo.savedFilters, [first]);
 
-        repo.completers[1].complete();
-        await secondWrite;
-        expect(repo.savedFilters, [first, second]);
-        expect(repo.loadLastFilter(), second);
-      },
-    );
+      repo.completers[1].complete();
+      await secondWrite;
+      expect(repo.savedFilters, [first, second]);
+      expect(repo.loadLastFilter(), second);
+    });
   });
 
   group('SharedPreferencesOnboardingRepository', () {

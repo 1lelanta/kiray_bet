@@ -37,7 +37,9 @@ void main() {
     await repository.submit(createReport());
 
     await expectLater(
-      repository.submit(createReport(id: 'report-2')),
+      repository.submit(
+        createReport(id: 'report-2'),
+      ),
       throwsA(isA<StateError>()),
     );
   });
@@ -45,7 +47,12 @@ void main() {
   test('allows different users to report the same listing', () async {
     await repository.submit(createReport());
 
-    await repository.submit(createReport(id: 'report-2', reporterId: 'user-2'));
+    await repository.submit(
+      createReport(
+        id: 'report-2',
+        reporterId: 'user-2',
+      ),
+    );
 
     expect(await repository.list(), hasLength(2));
   });
@@ -55,7 +62,9 @@ void main() {
 
     await repository.resolve('report-1');
 
-    await repository.submit(createReport(id: 'report-2'));
+    await repository.submit(
+      createReport(id: 'report-2'),
+    );
 
     final reports = await repository.list();
 
@@ -84,7 +93,11 @@ void main() {
     await repository.submit(createReport());
 
     await expectLater(
-      repository.submit(createReport(listingId: 'listing-2')),
+      repository.submit(
+        createReport(
+          listingId: 'listing-2',
+        ),
+      ),
       throwsA(isA<StateError>()),
     );
   });

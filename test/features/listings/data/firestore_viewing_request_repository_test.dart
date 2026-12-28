@@ -108,7 +108,10 @@ void main() {
       final updated = await repository.updateStatus('viewing-1', status);
 
       expect(updated.status, status);
-      expect((await repository.listByOwner('owner-1')).single.status, status);
+      expect(
+        (await repository.listByOwner('owner-1')).single.status,
+        status,
+      );
     });
   }
 

@@ -16,8 +16,8 @@ final favoritesRepositoryProvider = Provider<FavoritesRepository>(
 
 final favoritesProvider =
     AsyncNotifierProvider<FavoritesNotifier, List<Favorite>>(
-      FavoritesNotifier.new,
-    );
+  FavoritesNotifier.new,
+);
 
 class FavoritesNotifier extends AsyncNotifier<List<Favorite>> {
   @override
@@ -65,7 +65,10 @@ class FavoritesNotifier extends AsyncNotifier<List<Favorite>> {
       );
 
       if (alreadyFavorite) {
-        await repository.remove(userId: user.id, listingId: listingId);
+        await repository.remove(
+          userId: user.id,
+          listingId: listingId,
+        );
       } else {
         await repository.add(
           Favorite(
@@ -91,7 +94,10 @@ class FavoritesNotifier extends AsyncNotifier<List<Favorite>> {
     final repository = ref.read(favoritesRepositoryProvider);
 
     try {
-      await repository.remove(userId: user.id, listingId: listingId);
+      await repository.remove(
+        userId: user.id,
+        listingId: listingId,
+      );
 
       state = AsyncData(await repository.listByUser(user.id));
     } catch (error, stackTrace) {
@@ -101,19 +107,23 @@ class FavoritesNotifier extends AsyncNotifier<List<Favorite>> {
   }
 }
 
-final favoriteListingsProvider = FutureProvider<List<Listing>>((ref) async {
-  final favorites = await ref.watch(favoritesProvider.future);
-  final repository = ref.watch(listingRepositoryProvider);
+final favoriteListingsProvider = FutureProvider<List<Listing>>(
+  (ref) async {
+    final favorites = await ref.watch(favoritesProvider.future);
+    final repository = ref.watch(listingRepositoryProvider);
 
-  final listings = <Listing>[];
+    final listings = <Listing>[];
 
-  for (final favorite in favorites) {
-    final listing = await repository.getListingById(favorite.listingId);
+    for (final favorite in favorites) {
+      final listing = await repository.getListingById(
+        favorite.listingId,
+      );
 
-    if (listing != null) {
-      listings.add(listing);
+      if (listing != null) {
+        listings.add(listing);
+      }
     }
-  }
 
-  return listings;
-});
+    return listings;
+  },
+);

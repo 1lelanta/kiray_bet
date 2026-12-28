@@ -20,7 +20,9 @@ void main() {
 
   test('with Firestore reports use the Firestore repository', () {
     final container = ProviderContainer(
-      overrides: [firestoreProvider.overrideWithValue(FakeFirebaseFirestore())],
+      overrides: [
+        firestoreProvider.overrideWithValue(FakeFirebaseFirestore()),
+      ],
     );
     addTearDown(container.dispose);
 
@@ -30,29 +32,26 @@ void main() {
     );
   });
 
-  test(
-    'a report submitted through the notifier is stored in Firestore',
-    () async {
-      final firestore = FakeFirebaseFirestore();
-      final container = ProviderContainer(
-        overrides: [firestoreProvider.overrideWithValue(firestore)],
-      );
-      addTearDown(container.dispose);
+  test('a report submitted through the notifier is stored in Firestore', () async {
+    final firestore = FakeFirebaseFirestore();
+    final container = ProviderContainer(
+      overrides: [firestoreProvider.overrideWithValue(firestore)],
+    );
+    addTearDown(container.dispose);
 
-      await container.read(currentUserProvider.future);
-      await container
-          .read(currentUserProvider.notifier)
-          .signIn(email: 'tenant@kiray.demo', password: 'Demo1234');
+    await container.read(currentUserProvider.future);
+    await container
+        .read(currentUserProvider.notifier)
+        .signIn(email: 'tenant@kiray.demo', password: 'Demo1234');
 
-      await container.read(reportsProvider.future);
-      await container
-          .read(reportsProvider.notifier)
-          .submit(listingId: 'bole-01', reason: 'Fake listing');
+    await container.read(reportsProvider.future);
+    await container
+        .read(reportsProvider.notifier)
+        .submit(listingId: 'bole-01', reason: 'Fake listing');
 
-      final stored = await firestore.collection('reports').get();
+    final stored = await firestore.collection('reports').get();
 
-      expect(stored.docs, hasLength(1));
-      expect(stored.docs.single.data()['listingId'], 'bole-01');
-    },
-  );
+    expect(stored.docs, hasLength(1));
+    expect(stored.docs.single.data()['listingId'], 'bole-01');
+  });
 }
