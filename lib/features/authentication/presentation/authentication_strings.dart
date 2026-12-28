@@ -14,9 +14,11 @@ abstract final class AuthenticationStrings {
   static String get email => L10n.text('authentication.email', "Email");
   static String get phone => L10n.text('authentication.phone', "Phone");
   static String get password => L10n.text('authentication.password', "Password");
+  static String get showPassword => L10n.text('authentication.showPassword', "Show password");
+  static String get hidePassword => L10n.text('authentication.hidePassword', "Hide password");
   static String get role => L10n.text('authentication.role', "I am looking to");
-  static String get tenant => L10n.text('authentication.tenant', "Rent a home");
-  static String get owner => L10n.text('authentication.owner', "List a home");
+  static String get tenant => L10n.text('authentication.tenant', "Tenant");
+  static String get owner => L10n.text('authentication.owner', "Owner");
   static String get signIn => L10n.text('authentication.signIn', "Sign in");
   static String get createAccount => L10n.text('authentication.createAccount', "Create account");
   static String get noAccount => L10n.text('authentication.noAccount', "New to Kiray Bet? Create an account");

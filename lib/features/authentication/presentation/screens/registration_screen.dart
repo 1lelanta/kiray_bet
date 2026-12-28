@@ -28,6 +28,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
   UserRole _role = UserRole.tenant;
   String? _error;
   bool _isSubmitting = false;
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -139,8 +140,23 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                     enabled: !_isSubmitting,
                     decoration: InputDecoration(
                       labelText: AuthenticationStrings.password,
+                      suffixIcon: IconButton(
+                        tooltip: _obscurePassword
+                            ? AuthenticationStrings.showPassword
+                            : AuthenticationStrings.hidePassword,
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                      ),
                     ),
-                    obscureText: true,
+                    obscureText: _obscurePassword,
                     validator: (value) => FormValidators.password(
                       value,
                       requiredMessage: AuthenticationStrings.requiredPassword,
