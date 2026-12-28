@@ -116,7 +116,8 @@ class L10n {
     "authentication.invalidCredentials": "ኢሜይል ወይም የይለፍ ቃል ትክክል አይደለም።",
     "authentication.signInRequired": "መገለጫዎን ለማዘመን ይግቡ።",
     "authentication.unsupportedRole": "ተከራይ ወይም ባለቤት ይምረጡ።",
-    "authentication.networkError": "የአውታረ መረብ ችግር። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
+    "authentication.networkError":
+        "የአውታረ መረብ ችግር። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
     "authentication.signingIn": "በመግባት ላይ...",
     "authentication.creatingAccount": "መለያ በመፍጠር ላይ...",
     "authentication.restoringSession": "ክፍለ-ጊዜን በመመለስ ላይ...",
@@ -327,13 +328,13 @@ class L10n {
     "navigation.browse": "የቤት ኪራይ ይፈልጉ",
     "navigation.favourites": "ተወዳጆች",
     "navigation.profileAndSettings": "መገለጫ እና ቅንብሮች",
-    'common.somethingWentWrong':
-    'ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።',
+    'common.somethingWentWrong': 'ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።',
     'common.noDataAvailable': 'ምንም ውሂብ የለም።',
     'common.offlineMessage': 'ከኢንተርኔት ጋር አልተገናኙም። የተቀመጠው ውሂብ እየታየ ነው።',
     "ai.draftButton": "መግለጫ በAI ያዘጋጁ",
     "ai.sheetTitle": "የቤት መግለጫ ረቂቅ",
-    "ai.sheetIntro": "ካስገቡት የቤት መረጃ ረቂቅ መግለጫ ያዘጋጁ። እስኪያረጋግጡ ድረስ የእርስዎ መግለጫ አይቀየርም።",
+    "ai.sheetIntro":
+        "ካስገቡት የቤት መረጃ ረቂቅ መግለጫ ያዘጋጁ። እስኪያረጋግጡ ድረስ የእርስዎ መግለጫ አይቀየርም።",
     "ai.generate": "ረቂቅ ፍጠር",
     "ai.regenerate": "እንደገና ፍጠር",
     "ai.generating": "ረቂቅ በመዘጋጀት ላይ...",
@@ -348,12 +349,15 @@ class L10n {
     "ai.consentAccept": "ፍቀድ እና ፍጠር",
     "ai.consentDecline": "አትላክ",
     "ai.consentDeclinedNotice": "ምንም መረጃ አልተላከም። መግለጫዎን በእጅ መጻፍ ይችላሉ።",
-    "ai.errorEmptyInput": "ቢያንስ አንድ የቤት መረጃ (አካባቢ፣ ክፍሎች፣ ኪራይ ወይም አገልግሎቶች) መጀመሪያ ያስገቡ።",
+    "ai.errorEmptyInput":
+        "ቢያንስ አንድ የቤት መረጃ (አካባቢ፣ ክፍሎች፣ ኪራይ ወይም አገልግሎቶች) መጀመሪያ ያስገቡ።",
     "ai.errorTimeout": "ረቂቁን መፍጠር ረጅም ጊዜ ወሰደ። እንደገና ይሞክሩ ወይም በእጅ ይጻፉ።",
     "ai.errorRefused": "አገልግሎቱ ለዚህ ጥያቄ ረቂቅ መፍጠር አልቻለም። ጽሑፍዎ አልተቀየረም።",
-    "ai.errorInvalidResponse": "የተመለሰውን ረቂቅ መጠቀም አልተቻለም። እንደገና ይሞክሩ ወይም በእጅ ይጻፉ።",
+    "ai.errorInvalidResponse":
+        "የተመለሰውን ረቂቅ መጠቀም አልተቻለም። እንደገና ይሞክሩ ወይም በእጅ ይጻፉ።",
     "ai.errorNetwork": "የመግለጫ አገልግሎቱን ማግኘት አልተቻለም። ግንኙነትዎን ያረጋግጡ።",
-    "ai.disclosure": "በራስ-ሰር የተዘጋጀ ({source}{model})። ከማተምዎ በፊት ይገምግሙ እና ያስተካክሉ።",
+    "ai.disclosure":
+        "በራስ-ሰር የተዘጋጀ ({source}{model})። ከማተምዎ በፊት ይገምግሙ እና ያስተካክሉ።",
   };
   static String text(String key, String english) =>
       textFor(key, english, languageCode);

@@ -3,7 +3,7 @@ import '../domain/favorites_repository.dart';
 
 class InMemoryFavoritesRepository implements FavoritesRepository {
   InMemoryFavoritesRepository({List<Favorite>? initialFavorites})
-      : _favorites = [...?initialFavorites];
+    : _favorites = [...?initialFavorites];
 
   final List<Favorite> _favorites;
 
@@ -26,8 +26,7 @@ class InMemoryFavoritesRepository implements FavoritesRepository {
   }) async {
     _favorites.removeWhere(
       (favorite) =>
-          favorite.userId == userId &&
-          favorite.listingId == listingId,
+          favorite.userId == userId && favorite.listingId == listingId,
     );
   }
 
@@ -45,8 +44,7 @@ class InMemoryFavoritesRepository implements FavoritesRepository {
   }) async {
     return _favorites.any(
       (favorite) =>
-          favorite.userId == userId &&
-          favorite.listingId == listingId,
+          favorite.userId == userId && favorite.listingId == listingId,
     );
   }
 }

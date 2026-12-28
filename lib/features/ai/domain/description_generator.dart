@@ -30,7 +30,8 @@ class DescriptionInput {
       (bathrooms != null && bathrooms! > 0) ||
       amenities.any(_hasText);
 
-  static bool _hasText(String? value) => value != null && value.trim().isNotEmpty;
+  static bool _hasText(String? value) =>
+      value != null && value.trim().isNotEmpty;
 }
 
 /// Where a generated description came from.

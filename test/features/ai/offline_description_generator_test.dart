@@ -55,23 +55,26 @@ void main() {
     expect(result.text, contains('25,000'));
   });
 
-  test('sanitizes control characters and truncates overly long input', () async {
-    final generator = OfflineDescriptionGenerator(clock: fixedClock);
-    final longName = 'A' * 120;
+  test(
+    'sanitizes control characters and truncates overly long input',
+    () async {
+      final generator = OfflineDescriptionGenerator(clock: fixedClock);
+      final longName = 'A' * 120;
 
-    final result = await generator.generate(
-      DescriptionInput(
-        subCity: 'Bole\n\t',
-        neighbourhood: longName,
-        amenities: ['Water', 'Water', 'Parking'],
-      ),
-    );
+      final result = await generator.generate(
+        DescriptionInput(
+          subCity: 'Bole\n\t',
+          neighbourhood: longName,
+          amenities: ['Water', 'Water', 'Parking'],
+        ),
+      );
 
-    expect(result.text, isNot(contains('\n')));
-    expect(result.text, isNot(contains('A' * 81)));
-    expect(result.text, contains('A' * 80));
-    expect(result.text, contains('Includes Water, Parking.'));
-  });
+      expect(result.text, isNot(contains('\n')));
+      expect(result.text, isNot(contains('A' * 81)));
+      expect(result.text, contains('A' * 80));
+      expect(result.text, contains('Includes Water, Parking.'));
+    },
+  );
 
   test('throws emptyInput when no property details are provided', () async {
     final generator = OfflineDescriptionGenerator(clock: fixedClock);

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../localization/common_strings.dart';
+import '../../features/compare/presentation/screens/compare_result_screen.dart';
+import '../../features/compare/presentation/screens/compare_selection_screen.dart';
 import '../../features/favorites/presentation/screens/favorites_screen.dart';
 import '../../features/listings/presentation/screens/listing_detail_screen.dart';
 import '../../features/listings/presentation/screens/listing_filter_screen.dart';
@@ -214,6 +216,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => ViewingRequestsScreen(
           listingId: state.pathParameters['listingId'] ?? '',
         ),
+      ),
+      GoRoute(
+        path: RoutePaths.compare,
+        name: RouteNames.compare,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const CompareSelectionScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.compareResult,
+        name: RouteNames.compareResult,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const CompareResultScreen(),
       ),
       StatefulShellRoute.indexedStack(
         parentNavigatorKey: _rootNavigatorKey,

@@ -47,7 +47,5 @@ final comparedListingsProvider = FutureProvider<List<Listing>>((ref) async {
   final allListings = await ref.watch(allListingsProvider.future);
   final byId = {for (final listing in allListings) listing.id: listing};
 
-  return [
-    for (final id in selectedIds) ?byId[id],
-  ];
+  return [for (final id in selectedIds) ?byId[id]];
 });

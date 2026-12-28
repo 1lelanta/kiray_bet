@@ -13,28 +13,31 @@ void main() {
     );
   });
 
-  test('seeds tenant, owner, and admin demo accounts with shared IDs', () async {
-    final tenant = await repository.signIn(
-      email: 'tenant@kiray.demo',
-      password: InMemoryAuthenticationRepository.demoPassword,
-    );
-    expect(tenant.id, DemoIds.tenant);
-    expect(tenant.role, UserRole.tenant);
+  test(
+    'seeds tenant, owner, and admin demo accounts with shared IDs',
+    () async {
+      final tenant = await repository.signIn(
+        email: 'tenant@kiray.demo',
+        password: InMemoryAuthenticationRepository.demoPassword,
+      );
+      expect(tenant.id, DemoIds.tenant);
+      expect(tenant.role, UserRole.tenant);
 
-    final owner = await repository.signIn(
-      email: 'owner@kiray.demo',
-      password: InMemoryAuthenticationRepository.demoPassword,
-    );
-    expect(owner.id, DemoIds.owner);
-    expect(owner.role, UserRole.owner);
+      final owner = await repository.signIn(
+        email: 'owner@kiray.demo',
+        password: InMemoryAuthenticationRepository.demoPassword,
+      );
+      expect(owner.id, DemoIds.owner);
+      expect(owner.role, UserRole.owner);
 
-    final admin = await repository.signIn(
-      email: 'admin@kiray.demo',
-      password: InMemoryAuthenticationRepository.demoPassword,
-    );
-    expect(admin.id, DemoIds.admin);
-    expect(admin.role, UserRole.admin);
-  });
+      final admin = await repository.signIn(
+        email: 'admin@kiray.demo',
+        password: InMemoryAuthenticationRepository.demoPassword,
+      );
+      expect(admin.id, DemoIds.admin);
+      expect(admin.role, UserRole.admin);
+    },
+  );
 
   test('registers a tenant, signs them in, and restores session', () async {
     expect(await repository.restoreSession(), isNull);

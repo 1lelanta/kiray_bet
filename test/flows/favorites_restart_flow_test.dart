@@ -12,9 +12,7 @@ import 'package:kiray_bet/features/listings/presentation/widgets/listing_card.da
 
 /// One "launch" of the app: a new container over the same on-device database.
 Future<ProviderContainer> _launch(AppDatabase database) async {
-  final container = ProviderContainer(
-    overrides: databaseOverrides(database),
-  );
+  final container = ProviderContainer(overrides: databaseOverrides(database));
   addTearDown(container.dispose);
 
   // The in-memory accounts are not saved, so the tenant signs in again. With
