@@ -10,7 +10,10 @@ abstract interface class AuthenticationRepository {
     String preferredLanguage = 'en',
   });
 
-  Future<UserProfile> signIn({required String email, required String password});
+  Future<UserProfile> signIn({
+    required String email,
+    required String password,
+  });
 
   Future<void> signOut();
 

@@ -68,12 +68,8 @@ void main() {
   });
 
   test('lists only the listings of one owner', () async {
-    await repository.addListing(
-      listing.copyWith(id: 'a', ownerId: DemoIds.owner),
-    );
-    await repository.addListing(
-      listing.copyWith(id: 'b', ownerId: 'other-owner'),
-    );
+    await repository.addListing(listing.copyWith(id: 'a', ownerId: DemoIds.owner));
+    await repository.addListing(listing.copyWith(id: 'b', ownerId: 'other-owner'));
 
     final mine = await repository.getListingsByOwner(DemoIds.owner);
 
@@ -109,10 +105,7 @@ void main() {
     final stored = await repository.getListingById(listing.id);
 
     expect(stored?.status, ListingStatus.rented);
-    expect(
-      stored?.updatedAt.isAtSameMomentAs(DateTime.utc(2026, 12, 10, 9)),
-      isTrue,
-    );
+    expect(stored?.updatedAt.isAtSameMomentAs(DateTime.utc(2026, 12, 10, 9)), isTrue);
   });
 
   test('refuses to change the status of a missing listing', () async {

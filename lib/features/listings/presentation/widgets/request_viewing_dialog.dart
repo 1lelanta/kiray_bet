@@ -26,9 +26,9 @@ Future<void> showRequestViewingDialog(
   if (listing.status != ListingStatus.available ||
       listing.ownerId == tenantId ||
       listing.ownerId == ref.read(currentOwnerIdProvider)) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(ListingStrings.requestUnavailable)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(ListingStrings.requestUnavailable)),
+    );
     return;
   }
 
@@ -52,8 +52,9 @@ Future<void> showRequestViewingDialog(
     await ref.read(viewingRequestRepositoryProvider).create(request);
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(StateStrings.saveError)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(StateStrings.saveError)),
+      );
     }
     return;
   }
@@ -201,7 +202,10 @@ class _RequestViewingDialogState extends State<_RequestViewingDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(ListingStrings.cancel),
         ),
-        FilledButton(onPressed: _submit, child: Text(ListingStrings.submit)),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(ListingStrings.submit),
+        ),
       ],
     );
   }
