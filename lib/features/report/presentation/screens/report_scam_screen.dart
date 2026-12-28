@@ -73,7 +73,8 @@ class _ReportScamScreenState extends ConsumerState<ReportScamScreen> {
         _isSubmitting = false;
         _submitted = true;
       });
-    } catch (error) {
+    } catch (error, stackTrace) {
+      debugPrint('Failed to submit report: $error\n$stackTrace');
       if (!mounted) return;
 
       setState(() => _isSubmitting = false);

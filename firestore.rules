@@ -89,10 +89,14 @@ service cloud.firestore {
     // ---- reports --------------------------------------------------------
     match /reports/{reportId} {
       // Admins see every report; a user sees only their own.
-      allow read: if hasRole('admin')
-        || (signedIn()
-            && (resource == null
-                || resource.data.reporterId == request.auth.uid));
+      // Keep `resource == null` on `get` only so `list` queries on `reporterId`
+      // satisfy Firestore's query rules analyzer.
+      allow get: if (signedIn()
+          && (resource == null
+              || resource.data.reporterId == request.auth.uid))
+        || hasRole('admin');
+      allow list: if (signedIn() && resource.data.reporterId == request.auth.uid)
+        || hasRole('admin');
       allow create: if signedIn()
         && request.resource.data.reporterId == request.auth.uid
         && request.resource.data.resolved == false;
