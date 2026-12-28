@@ -41,6 +41,7 @@ class ViewingRequestsScreen extends ConsumerWidget {
             emptyBuilder: () => const SizedBox.shrink(),
             errorMessage: ListingStrings.error,
             dataBuilder: (items) => _section(
+              context,
               ListingStrings.myRequests,
               items,
               (item) => item.status == ViewingRequestStatus.pending
@@ -63,6 +64,7 @@ class ViewingRequestsScreen extends ConsumerWidget {
             emptyBuilder: () => const SizedBox.shrink(),
             errorMessage: ListingStrings.error,
             dataBuilder: (items) => _section(
+              context,
               ListingStrings.requestsForMyListings,
               items,
               (item) => item.status == ViewingRequestStatus.pending
@@ -89,6 +91,7 @@ class ViewingRequestsScreen extends ConsumerWidget {
   }
 
   Widget _section(
+    BuildContext context,
     String title,
     List<ViewingRequest> items,
     Widget Function(ViewingRequest) action,
@@ -113,9 +116,16 @@ class ViewingRequestsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  item.message ??
-                      ListingStrings.viewingRequestStatusLabel(item.status),
+                  ListingStrings.viewingRequestStatusLabel(item.status),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
+                if (item.message != null && item.message!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(item.message!),
+                ],
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerLeft,
@@ -230,18 +240,6 @@ class ViewingRequestsScreen extends ConsumerWidget {
     if (!context.mounted) return;
     ref.invalidate(tenantViewingRequestsProvider);
     ref.invalidate(ownerViewingRequestsProvider);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            ListingStrings.requestSubmitted,
-            style: const TextStyle(color: Colors.white),
-          ),
-          backgroundColor: Colors.green.shade700,
-          duration: const Duration(milliseconds: 1500),
-        ),
-      );
   }
 
   void _showSaveError(BuildContext context) {
