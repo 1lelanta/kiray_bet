@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,17 +57,14 @@ void main() {
 
     addTearDown(container.dispose);
 
-    await container.read(currentUserProvider.notifier).signIn(
-          email: 'tenant@kiray.demo',
-          password: 'Demo1234',
-        );
+    await container
+        .read(currentUserProvider.notifier)
+        .signIn(email: 'tenant@kiray.demo', password: 'Demo1234');
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          home: ModerationScreen(),
-        ),
+        child: MaterialApp(home: ModerationScreen()),
       ),
     );
 
@@ -77,8 +73,9 @@ void main() {
     expect(find.text(ModerationStrings.accessDenied), findsOneWidget);
   });
 
-  testWidgets('admin can hide a listing and resolve its report',
-      (tester) async {
+  testWidgets('admin can hide a listing and resolve its report', (
+    tester,
+  ) async {
     final listingRepository = InMemoryListingRepository(
       initialListings: [createListing()],
     );
@@ -89,28 +86,21 @@ void main() {
 
     final container = ProviderContainer(
       overrides: [
-        listingRepositoryProvider.overrideWith(
-          (ref) => listingRepository,
-        ),
-        reportsRepositoryProvider.overrideWith(
-          (ref) => reportsRepository,
-        ),
+        listingRepositoryProvider.overrideWith((ref) => listingRepository),
+        reportsRepositoryProvider.overrideWith((ref) => reportsRepository),
       ],
     );
 
     addTearDown(container.dispose);
 
-    await container.read(currentUserProvider.notifier).signIn(
-          email: 'admin@kiray.demo',
-          password: 'Demo1234',
-        );
+    await container
+        .read(currentUserProvider.notifier)
+        .signIn(email: 'admin@kiray.demo', password: 'Demo1234');
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          home: ModerationScreen(),
-        ),
+        child: MaterialApp(home: ModerationScreen()),
       ),
     );
 
@@ -118,14 +108,11 @@ void main() {
 
     expect(find.text('Test apartment'), findsOneWidget);
 
-    await tester.ensureVisible(
-      find.text(ModerationStrings.hideListing),
-    );
+    await tester.ensureVisible(find.text(ModerationStrings.hideListing));
     await tester.tap(find.text(ModerationStrings.hideListing));
     await tester.pumpAndSettle();
 
-    final updatedListing =
-        await listingRepository.getListingById('listing-1');
+    final updatedListing = await listingRepository.getListingById('listing-1');
 
     final reports = await reportsRepository.list();
 
@@ -133,8 +120,9 @@ void main() {
     expect(reports.single.resolved, isTrue);
   });
 
-  testWidgets('Other requires details before report submission',
-      (tester) async {
+  testWidgets('Other requires details before report submission', (
+    tester,
+  ) async {
     final listingRepository = InMemoryListingRepository(
       initialListings: [createListing()],
     );
@@ -143,28 +131,21 @@ void main() {
 
     final container = ProviderContainer(
       overrides: [
-        listingRepositoryProvider.overrideWith(
-          (ref) => listingRepository,
-        ),
-        reportsRepositoryProvider.overrideWith(
-          (ref) => reportsRepository,
-        ),
+        listingRepositoryProvider.overrideWith((ref) => listingRepository),
+        reportsRepositoryProvider.overrideWith((ref) => reportsRepository),
       ],
     );
 
     addTearDown(container.dispose);
 
-    await container.read(currentUserProvider.notifier).signIn(
-          email: 'tenant@kiray.demo',
-          password: 'Demo1234',
-        );
+    await container
+        .read(currentUserProvider.notifier)
+        .signIn(email: 'tenant@kiray.demo', password: 'Demo1234');
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          home: ReportScamScreen(listingId: 'listing-1'),
-        ),
+        child: MaterialApp(home: ReportScamScreen(listingId: 'listing-1')),
       ),
     );
 

@@ -34,7 +34,10 @@ void main() {
 
   test('the document ID becomes the profile ID', () {
     expect(
-      userProfileFromFirestore('other-uid', userProfileToFirestore(_profile)).id,
+      userProfileFromFirestore(
+        'other-uid',
+        userProfileToFirestore(_profile),
+      ).id,
       'other-uid',
     );
   });

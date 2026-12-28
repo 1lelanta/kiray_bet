@@ -47,16 +47,10 @@ void main() {
     );
 
     await repository.add(favorite);
-    await repository.remove(
-      userId: 'tenant-1',
-      listingId: 'listing-1',
-    );
+    await repository.remove(userId: 'tenant-1', listingId: 'listing-1');
 
     expect(
-      await repository.isFavorite(
-        userId: 'tenant-1',
-        listingId: 'listing-1',
-      ),
+      await repository.isFavorite(userId: 'tenant-1', listingId: 'listing-1'),
       false,
     );
   });
@@ -70,10 +64,7 @@ void main() {
       ),
     );
 
-    expect(
-      await repository.listByUser('tenant-2'),
-      isEmpty,
-    );
+    expect(await repository.listByUser('tenant-2'), isEmpty);
   });
 
   test('checks whether a listing is a favorite', () async {
@@ -86,18 +77,12 @@ void main() {
     );
 
     expect(
-      await repository.isFavorite(
-        userId: 'tenant-1',
-        listingId: 'listing-1',
-      ),
+      await repository.isFavorite(userId: 'tenant-1', listingId: 'listing-1'),
       true,
     );
 
     expect(
-      await repository.isFavorite(
-        userId: 'tenant-1',
-        listingId: 'listing-2',
-      ),
+      await repository.isFavorite(userId: 'tenant-1', listingId: 'listing-2'),
       false,
     );
   });
