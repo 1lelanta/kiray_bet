@@ -72,7 +72,11 @@ class _Details extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        FavoriteButton(listingId: listing.id),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: FavoriteButton(listingId: listing.id),
+        ),
+        const SizedBox(height: 4),
         ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: SizedBox(
@@ -88,49 +92,68 @@ class _Details extends ConsumerWidget {
             ),
           ),
         ),
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
         Text(
           L10n.localizedListingTitle(listing),
           style: Theme.of(context).textTheme.headlineSmall,
         ),
+        const SizedBox(height: 6),
         Text(
           formatBirr(listing.monthlyRentBirr, locale),
           style: Theme.of(context).textTheme.titleLarge,
         ),
+        const SizedBox(height: 6),
         Text(
           '${L10n.localizedSubCity(listing.subCity)} · ${L10n.localizedNeighbourhood(listing.neighbourhood)}',
         ),
+        const SizedBox(height: 4),
         Text(
           '${listing.bedrooms} ${ListingStrings.bedroomCount} · ${listing.bathrooms} ${ListingStrings.bathroomCount} · ${listing.areaSqm} m²',
         ),
+        const SizedBox(height: 16),
         Text(
           ListingStrings.description,
           style: Theme.of(context).textTheme.titleMedium,
         ),
+        const SizedBox(height: 4),
         Text(L10n.localizedListingDescription(listing)),
+        const SizedBox(height: 16),
         Text(
           ListingStrings.location,
           style: Theme.of(context).textTheme.titleMedium,
         ),
+        const SizedBox(height: 4),
         Text(listing.address),
+        const SizedBox(height: 6),
         Text('${ListingStrings.deposit}: ${listing.depositMonths}'),
-        Text(listing.amenities.join(' · ')),
+        if (listing.amenities.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(listing.amenities.join(' · ')),
+        ],
+        const SizedBox(height: 16),
         Text(
           ListingStrings.ownerContact,
           style: Theme.of(context).textTheme.titleMedium,
         ),
+        const SizedBox(height: 4),
         Text(ListingStrings.demoOwnerName),
+        const SizedBox(height: 2),
         Text(ListingStrings.demoOwnerPhone),
-        if (listing.status != ListingStatus.available)
+        if (listing.status != ListingStatus.available) ...[
+          const SizedBox(height: 12),
           Text(ListingStrings.listingStatusLabel(listing.status)),
+        ],
         if (tenantId != null &&
             listing.status == ListingStatus.available &&
-            !isOwnListing)
+            !isOwnListing) ...[
+          const SizedBox(height: 16),
           OutlinedButton(
             onPressed: () => showRequestViewingDialog(context, ref, listing),
             child: Text(ListingStrings.requestViewing),
           ),
-        if (userId != null && !isOwner)
+        ],
+        if (userId != null && !isOwner) ...[
+          const SizedBox(height: 8),
           TextButton(
             onPressed: () => context.pushNamed(
               RouteNames.report,
@@ -138,6 +161,7 @@ class _Details extends ConsumerWidget {
             ),
             child: Text(ListingStrings.report),
           ),
+        ],
         const SizedBox(height: 16),
         AreaAverageCard(listing: listing),
       ],
