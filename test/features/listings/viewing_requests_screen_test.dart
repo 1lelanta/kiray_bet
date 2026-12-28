@@ -160,9 +160,7 @@ void main() {
             ),
             viewingRequestRepositoryProvider.overrideWith((ref) => requests),
           ],
-          child: MaterialApp(
-            home: ViewingRequestsScreen(listingId: 'bole-01'),
-          ),
+          child: MaterialApp(home: ViewingRequestsScreen(listingId: 'bole-01')),
         ),
       );
       await _openMessageDialog(tester);
