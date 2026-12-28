@@ -9,6 +9,7 @@ import 'package:kiray_bet/core/router/app_router.dart';
 import 'package:kiray_bet/features/authentication/data/in_memory_authentication_repository.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/selected_language_provider.dart';
+import 'package:kiray_bet/features/compare/presentation/screens/compare_selection_screen.dart';
 import 'package:kiray_bet/features/onboarding/data/in_memory_onboarding_repository.dart';
 import 'package:kiray_bet/features/onboarding/presentation/providers/onboarding_providers.dart';
 
@@ -50,20 +51,16 @@ void main() {
     );
   });
 
-  testWidgets('tenant can open viewing requests from the browse screen', (
+  testWidgets('tenant can open compare listings from the browse screen', (
     tester,
   ) async {
     final harness = await _pumpAsRole(tester, 'tenant@kiray.demo');
     addTearDown(() => _disposeHarness(tester, harness));
-    final router = harness.container.read(appRouterProvider);
 
-    await tester.tap(find.byIcon(Icons.event_note_outlined));
+    await tester.tap(find.byIcon(Icons.compare_arrows));
     await tester.pumpAndSettle();
 
-    expect(
-      router.routeInformationProvider.value.uri.path,
-      RoutePaths.viewingRequests,
-    );
+    expect(find.byType(CompareSelectionScreen), findsOneWidget);
   });
 
   testWidgets('owner sees four role tabs in the required order', (
