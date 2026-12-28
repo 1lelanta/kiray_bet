@@ -41,7 +41,8 @@ void main() {
       throwsFormatException,
     );
     expect(
-      () => AreaStatDto.fromJson(_json(overrides: {'averageRentBirr': 32500.5})),
+      () =>
+          AreaStatDto.fromJson(_json(overrides: {'averageRentBirr': 32500.5})),
       throwsFormatException,
     );
     expect(

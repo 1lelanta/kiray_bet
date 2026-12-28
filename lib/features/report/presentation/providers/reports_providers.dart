@@ -17,8 +17,7 @@ final reportsRepositoryProvider = Provider<ReportsRepository>((ref) {
   return FirestoreReportsRepository(firestore);
 });
 
-final reportsProvider =
-    AsyncNotifierProvider<ReportsNotifier, List<Report>>(
+final reportsProvider = AsyncNotifierProvider<ReportsNotifier, List<Report>>(
   ReportsNotifier.new,
 );
 

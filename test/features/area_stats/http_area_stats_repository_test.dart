@@ -36,29 +36,34 @@ Matcher _failsWith(AreaStatsFailure failure) => throwsA(
 
 void main() {
   group('getAreaStat', () {
-    test('asks for the neighbourhood and bedrooms and maps the answer', () async {
-      late http.Request seen;
-      final repository = _repository((request) async {
-        seen = request;
-        return _json(_stat);
-      });
+    test(
+      'asks for the neighbourhood and bedrooms and maps the answer',
+      () async {
+        late http.Request seen;
+        final repository = _repository((request) async {
+          seen = request;
+          return _json(_stat);
+        });
 
-      final stat = await repository.getAreaStat(
-        neighbourhood: 'Bole Atlas',
-        bedrooms: 2,
-      );
+        final stat = await repository.getAreaStat(
+          neighbourhood: 'Bole Atlas',
+          bedrooms: 2,
+        );
 
-      expect(seen.method, 'GET');
-      expect(seen.url.path, '/api/area-stats/Bole%20Atlas/2');
-      expect(seen.url.toString(), contains('Bole%20Atlas'));
-      expect(seen.headers['Accept'], 'application/json');
-      expect(stat?.averageRentBirr, 32500);
-      expect(stat?.neighbourhood, 'Bole Atlas');
-    });
+        expect(seen.method, 'GET');
+        expect(seen.url.path, '/api/area-stats/Bole%20Atlas/2');
+        expect(seen.url.toString(), contains('Bole%20Atlas'));
+        expect(seen.headers['Accept'], 'application/json');
+        expect(stat?.averageRentBirr, 32500);
+        expect(stat?.neighbourhood, 'Bole Atlas');
+      },
+    );
 
     test('returns null when the service has no data (404)', () async {
       final repository = _repository(
-        (request) async => _json({'error': {'code': 'not_found'}}, 404),
+        (request) async => _json({
+          'error': {'code': 'not_found'},
+        }, 404),
       );
 
       expect(
@@ -69,7 +74,9 @@ void main() {
 
     test('reports a rejected request (400)', () async {
       final repository = _repository(
-        (request) async => _json({'error': {'code': 'invalid_query'}}, 400),
+        (request) async => _json({
+          'error': {'code': 'invalid_query'},
+        }, 400),
       );
 
       await expectLater(
@@ -121,13 +128,10 @@ void main() {
     });
 
     test('reports a timeout', () async {
-      final repository = _repository(
-        (request) async {
-          await Future<void>.delayed(const Duration(milliseconds: 300));
-          return _json(_stat);
-        },
-        timeout: const Duration(milliseconds: 20),
-      );
+      final repository = _repository((request) async {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        return _json(_stat);
+      }, timeout: const Duration(milliseconds: 20));
 
       await expectLater(
         repository.getAreaStat(neighbourhood: 'Bole Atlas', bedrooms: 2),
@@ -141,7 +145,10 @@ void main() {
       late http.Request seen;
       final repository = _repository((request) async {
         seen = request;
-        return _json({'count': 1, 'data': [_stat]});
+        return _json({
+          'count': 1,
+          'data': [_stat],
+        });
       });
 
       final stats = await repository.getAreaStats(subCity: 'Bole', bedrooms: 2);
@@ -164,9 +171,7 @@ void main() {
     });
 
     test('reports an answer without a data list', () async {
-      final repository = _repository(
-        (request) async => _json({'count': 1}),
-      );
+      final repository = _repository((request) async => _json({'count': 1}));
 
       await expectLater(
         repository.getAreaStats(),
@@ -176,7 +181,10 @@ void main() {
 
     test('reports a statistic that is not an object', () async {
       final repository = _repository(
-        (request) async => _json({'count': 1, 'data': ['nope']}),
+        (request) async => _json({
+          'count': 1,
+          'data': ['nope'],
+        }),
       );
 
       await expectLater(

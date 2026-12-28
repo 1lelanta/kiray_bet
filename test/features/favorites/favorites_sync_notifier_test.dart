@@ -78,10 +78,9 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
 
-    expect(
-      container.read(favoritesProvider).value?.map((f) => f.listingId),
-      ['yeka-01'],
-    );
+    expect(container.read(favoritesProvider).value?.map((f) => f.listingId), [
+      'yeka-01',
+    ]);
   });
 
   test('an unreachable server leaves the device favourites alone', () async {

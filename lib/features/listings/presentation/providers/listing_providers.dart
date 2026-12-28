@@ -17,7 +17,8 @@ class ListingFilterController extends Notifier<ListingFilter> {
   Future<void> _pendingWrite = Future<void>.value();
 
   @override
-  ListingFilter build() => ref.watch(settingsRepositoryProvider).loadLastFilter();
+  ListingFilter build() =>
+      ref.watch(settingsRepositoryProvider).loadLastFilter();
 
   Future<void> _enqueueSave(ListingFilter filter) {
     final repo = ref.read(settingsRepositoryProvider);
