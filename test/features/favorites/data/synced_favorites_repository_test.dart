@@ -107,9 +107,10 @@ void main() {
 
       await repository.sync('tenant-1');
 
-      expect((await local.listByUser('tenant-1')).map((f) => f.listingId), [
-        'yeka-01',
-      ]);
+      expect(
+        (await local.listByUser('tenant-1')).map((f) => f.listingId),
+        ['yeka-01'],
+      );
     });
 
     test('copies device favourites that the server does not have', () async {
@@ -135,11 +136,10 @@ void main() {
           .toSet();
 
       expect(onDevice, {'bole-01', 'kirkos-01', 'yeka-01'});
-      expect(remote.stored.values.map((f) => f.listingId).toSet(), {
-        'bole-01',
-        'kirkos-01',
-        'yeka-01',
-      });
+      expect(
+        remote.stored.values.map((f) => f.listingId).toSet(),
+        {'bole-01', 'kirkos-01', 'yeka-01'},
+      );
       expect(await local.listByUser('tenant-1'), hasLength(3));
     });
 
@@ -152,16 +152,13 @@ void main() {
       expect(await local.listByUser('tenant-2'), isEmpty);
     });
 
-    test(
-      'fails and changes nothing when the server cannot be reached',
-      () async {
-        await local.add(_favorite('bole-01'));
-        remote.offline = true;
+    test('fails and changes nothing when the server cannot be reached', () async {
+      await local.add(_favorite('bole-01'));
+      remote.offline = true;
 
-        await expectLater(repository.sync('tenant-1'), throwsException);
+      await expectLater(repository.sync('tenant-1'), throwsException);
 
-        expect(await local.listByUser('tenant-1'), hasLength(1));
-      },
-    );
+      expect(await local.listByUser('tenant-1'), hasLength(1));
+    });
   });
 }

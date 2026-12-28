@@ -32,7 +32,10 @@ void main() {
       );
 
       expect(signedIn.copyWith(createdAt: registered.createdAt), registered);
-      expect(signedIn.createdAt.isAtSameMomentAs(registered.createdAt), isTrue);
+      expect(
+        signedIn.createdAt.isAtSameMomentAs(registered.createdAt),
+        isTrue,
+      );
       expect(auth.currentUser?.uid, registered.id);
       final restartedAuth = MockFirebaseAuth(
         signedIn: true,

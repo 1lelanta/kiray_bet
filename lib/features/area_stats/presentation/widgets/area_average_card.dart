@@ -58,7 +58,8 @@ class AreaAverageView extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             value.when(
-              loading: () => LinearProgressIndicator(
+              loading: () =>
+                  LinearProgressIndicator(
                 semanticsLabel: AreaStatsStrings.title,
               ),
               error: (error, stackTrace) => _ErrorRow(onRetry: onRetry),
@@ -124,11 +125,17 @@ class _ErrorRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error),
+        Icon(
+          Icons.error_outline,
+          color: Theme.of(context).colorScheme.error,
+        ),
         const SizedBox(width: 8),
         Expanded(child: Text(AreaStatsStrings.loadError)),
         if (onRetry != null)
-          TextButton(onPressed: onRetry, child: Text(CommonStrings.tryAgain)),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(CommonStrings.tryAgain),
+          ),
       ],
     );
   }

@@ -116,8 +116,7 @@ class L10n {
     "authentication.invalidCredentials": "ኢሜይል ወይም የይለፍ ቃል ትክክል አይደለም።",
     "authentication.signInRequired": "መገለጫዎን ለማዘመን ይግቡ።",
     "authentication.unsupportedRole": "ተከራይ ወይም ባለቤት ይምረጡ።",
-    "authentication.networkError":
-        "የአውታረ መረብ ችግር። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
+    "authentication.networkError": "የአውታረ መረብ ችግር። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
     "authentication.signingIn": "በመግባት ላይ...",
     "authentication.creatingAccount": "መለያ በመፍጠር ላይ...",
     "authentication.restoringSession": "ክፍለ-ጊዜን በመመለስ ላይ...",
@@ -304,7 +303,8 @@ class L10n {
     "navigation.browse": "የቤት ኪራይ ይፈልጉ",
     "navigation.favourites": "ተወዳጆች",
     "navigation.profileAndSettings": "መገለጫ እና ቅንብሮች",
-    'common.somethingWentWrong': 'ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።',
+    'common.somethingWentWrong':
+    'ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።',
     'common.noDataAvailable': 'ምንም ውሂብ የለም።',
     'common.offlineMessage': 'ከኢንተርኔት ጋር አልተገናኙም። የተቀመጠው ውሂብ እየታየ ነው።',
     "ai.draftButton": "መግለጫ በAI ያዘጋጁ",
