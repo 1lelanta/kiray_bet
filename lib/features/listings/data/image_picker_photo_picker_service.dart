@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart'
     as permission_handler;
 
@@ -11,50 +15,59 @@ import '../domain/picked_photo.dart';
 /// Uses image_picker for camera/gallery selection and
 /// permission_handler for camera permission management.
 class ImagePickerPhotoPickerService implements PhotoPickerService {
-  ImagePickerPhotoPickerService({ImagePicker? picker})
-    : _picker = picker ?? ImagePicker();
+  ImagePickerPhotoPickerService({
+    ImagePicker? picker,
+    Future<Directory> Function()? documentsDirectoryProvider,
+  }) : _picker = picker ?? ImagePicker(),
+       _documentsDirectoryProvider =
+           documentsDirectoryProvider ?? getApplicationDocumentsDirectory;
 
   final ImagePicker _picker;
+  final Future<Directory> Function() _documentsDirectoryProvider;
 
   @override
   Future<PhotoPickerResult> pickFromCamera() async {
-    // Camera access requires permission before opening the camera.
-    final permission = await permission_handler.Permission.camera.request();
+    try {
+      final permission =
+          await permission_handler.Permission.camera.request();
 
-    if (permission.isPermanentlyDenied || permission.isRestricted) {
-      return const PhotoPickerResult.permanentlyDenied();
+      if (permission.isPermanentlyDenied || permission.isRestricted) {
+        return const PhotoPickerResult.permanentlyDenied();
+      }
+
+      if (!permission.isGranted) {
+        return const PhotoPickerResult.permissionDenied();
+      }
+
+      return await _pickImage(ImageSource.camera);
+    } catch (error) {
+      return PhotoPickerResult.error(error.toString());
     }
-
-    if (!permission.isGranted) {
-      return const PhotoPickerResult.permissionDenied();
-    }
-
-    return _pickImage(ImageSource.camera);
   }
 
   @override
   Future<PhotoPickerResult> pickFromGallery() async {
-    // The system photo picker handles access to the selected image.
-    // We do not request broad storage permission here.
-    return _pickImage(ImageSource.gallery);
+    return await _pickImage(ImageSource.gallery);
   }
 
   Future<PhotoPickerResult> _pickImage(ImageSource source) async {
     try {
-      final file = await _picker.pickImage(
+      final pickedFile = await _picker.pickImage(
         source: source,
         requestFullMetadata: false,
       );
 
-      // image_picker returns null when the user cancels.
-      if (file == null) {
+      if (pickedFile == null) {
         return const PhotoPickerResult.cancelled();
       }
 
+      // Copy the selected image out of the temporary picker location.
+      final savedFile = await _saveToAppDirectory(pickedFile);
+
       return PhotoPickerResult.selected(
         PickedPhoto(
-          path: file.path,
-          name: file.name,
+          path: savedFile.path,
+          name: p.basename(savedFile.path),
         ),
       );
     } on PlatformException catch (error) {
@@ -64,6 +77,26 @@ class ImagePickerPhotoPickerService implements PhotoPickerService {
     } catch (error) {
       return PhotoPickerResult.error(error.toString());
     }
+  }
+
+  Future<File> _saveToAppDirectory(XFile pickedFile) async {
+    final appDirectory = await _documentsDirectoryProvider();
+
+    final photosDirectory = Directory(
+      p.join(appDirectory.path, 'listing_photos'),
+    );
+
+    await photosDirectory.create(recursive: true);
+
+    final extension = p.extension(pickedFile.path);
+    final safeExtension = extension.isEmpty ? '.jpg' : extension;
+
+    final fileName =
+        'listing_${DateTime.now().microsecondsSinceEpoch}$safeExtension';
+
+    final destination = p.join(photosDirectory.path, fileName);
+
+    return File(pickedFile.path).copy(destination);
   }
 
   @override
