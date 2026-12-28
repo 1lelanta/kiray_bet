@@ -150,6 +150,43 @@ void main() {
     expect(created.single.message, isNull);
   });
 
+  testWidgets(
+    'submitting an optional note creates the request without disposal errors',
+    (tester) async {
+      final requests = InMemoryViewingRequestRepository(requests: []);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentTenantIdProvider.overrideWith((ref) => DemoIds.tenant),
+            currentOwnerIdProvider.overrideWith((ref) => null),
+            listingRepositoryProvider.overrideWith(
+              (ref) => InMemoryListingRepository(),
+            ),
+            viewingRequestRepositoryProvider.overrideWith((ref) => requests),
+          ],
+          child: MaterialApp(
+            home: ViewingRequestsScreen(listingId: 'bole-01'),
+          ),
+        ),
+      );
+      await _openMessageDialog(tester);
+
+      await tester.enterText(
+        find.byType(TextField),
+        '  Can we visit in the morning?  ',
+      );
+      await tester.pump();
+      await tester.tap(find.text(ListingStrings.submit));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final created = await requests.listByTenant(DemoIds.tenant);
+      expect(created, hasLength(1));
+      expect(created.single.message, 'Can we visit in the morning?');
+    },
+  );
+
   testWidgets("rejects viewing requests for an owner's own listing", (
     tester,
   ) async {

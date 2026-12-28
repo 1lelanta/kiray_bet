@@ -181,6 +181,8 @@ class L10n {
     "listing.messageHint": "ለባለቤቱ ማስታወሻ ይጨምሩ",
     "listing.skip": "ዝለል",
     "listing.continueLabel": "ቀጥል",
+    "listing.submit": "አስገባ",
+    "listing.requestSubmitted": "በተሳካ ሁኔታ ቀርቧል።",
     "listing.map": "ካርታ",
     "listing.selectedArea": "የተመረጠ አካባቢ",
     "listing.nearMeLater": "በአቅራቢያዬ (በኋላ ይገኛል)",

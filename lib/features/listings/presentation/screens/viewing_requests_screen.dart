@@ -101,6 +101,7 @@ class ViewingRequestsScreen extends ConsumerWidget {
       ),
       ...items.map(
         (item) => Card(
+          margin: const EdgeInsets.only(bottom: 12),
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -175,30 +176,10 @@ class ViewingRequestsScreen extends ConsumerWidget {
       );
       return;
     }
-    final messageController = TextEditingController();
     final message = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(ListingStrings.optionalMessage),
-        content: TextField(
-          controller: messageController,
-          maxLines: 3,
-          decoration: InputDecoration(hintText: ListingStrings.messageHint),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, ''),
-            child: Text(ListingStrings.skip),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, messageController.text.trim()),
-            child: Text(ListingStrings.continueLabel),
-          ),
-        ],
-      ),
+      builder: (_) => const _OptionalMessageDialog(),
     );
-    messageController.dispose();
     if (message == null || !context.mounted) return;
     final request = ViewingRequest(
       id: 'viewing-${DateTime.now().microsecondsSinceEpoch}',
@@ -215,8 +196,21 @@ class ViewingRequestsScreen extends ConsumerWidget {
       if (context.mounted) _showSaveError(context);
       return;
     }
+    if (!context.mounted) return;
     ref.invalidate(tenantViewingRequestsProvider);
     ref.invalidate(ownerViewingRequestsProvider);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            ListingStrings.requestSubmitted,
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.green.shade700,
+          duration: const Duration(milliseconds: 1500),
+        ),
+      );
   }
 
   Future<void> _update(
@@ -233,13 +227,65 @@ class ViewingRequestsScreen extends ConsumerWidget {
       if (context.mounted) _showSaveError(context);
       return;
     }
+    if (!context.mounted) return;
     ref.invalidate(tenantViewingRequestsProvider);
     ref.invalidate(ownerViewingRequestsProvider);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            ListingStrings.requestSubmitted,
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.green.shade700,
+          duration: const Duration(milliseconds: 1500),
+        ),
+      );
   }
 
   void _showSaveError(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(StateStrings.saveError)),
+    );
+  }
+}
+
+class _OptionalMessageDialog extends StatefulWidget {
+  const _OptionalMessageDialog();
+
+  @override
+  State<_OptionalMessageDialog> createState() => _OptionalMessageDialogState();
+}
+
+class _OptionalMessageDialogState extends State<_OptionalMessageDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(ListingStrings.optionalMessage),
+      content: TextField(
+        controller: _controller,
+        maxLines: 3,
+        decoration: InputDecoration(hintText: ListingStrings.messageHint),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, ''),
+          child: Text(ListingStrings.skip),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: Text(ListingStrings.submit),
+        ),
+      ],
     );
   }
 }
