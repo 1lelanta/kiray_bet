@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Analyse and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+
+      - run: flutter --version
+      - run: flutter pub get
+
+      - name: Check generated files
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          if ! git diff --exit-code -- '*.g.dart' '*.freezed.dart'; then
+            echo "::error::Generated files are out of date. Run 'dart run build_runner build --delete-conflicting-outputs' and commit the generated files."
+            exit 1
+          fi
+
+      - name: Check formatting
+        run: |
+          git ls-files '*.dart' \
+            | grep -v -E '\.(g|freezed)\.dart$' \
+            | xargs -r dart format --output=none --set-exit-if-changed
+
+      - name: Analyse
+        run: flutter analyze --fatal-infos
+
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libsqlite3-dev lcov
+
+      - name: Test with coverage
+        run: flutter test --coverage
+
+      - name: Check line coverage
+        run: |
+          lcov --remove coverage/lcov.info '*.g.dart' '*.freezed.dart' \
+            --ignore-errors unused --output-file coverage/lcov.filtered.info --quiet
+          lcov --summary coverage/lcov.filtered.info
+          coverage=$(awk -F: '
+            /^LF:/ { found += $2 }
+            /^LH:/ { hit += $2 }
+            END {
+              if (found == 0) print "0.0"
+              else printf "%.1f", 100 * hit / found
+            }
+          ' coverage/lcov.filtered.info)
+          echo "Line coverage: ${coverage}%"
+          if ! awk -v p="$coverage" 'BEGIN { exit (p >= 60) ? 0 : 1 }'; then
+            echo "::error::Line coverage ${coverage}% is below the required 60%"
+            exit 1
+          fi
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: line-coverage
+          path: coverage/lcov.filtered.info
+          if-no-files-found: ignore
+
+  build:
+    name: Build a debug APK
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
