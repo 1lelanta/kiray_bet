@@ -106,7 +106,7 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                               'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                           // Replace this with the Android applicationId if
                           // your project uses a different package identifier.
-                          userAgentPackageName: 'com.example.kiray_bet',
+                          userAgentPackageName: 'com.kiraybet.kiray_bet',
                         ),
                         MarkerLayer(
                           markers: [
