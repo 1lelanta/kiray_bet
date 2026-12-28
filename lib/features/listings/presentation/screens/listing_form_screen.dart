@@ -212,6 +212,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
 
           // Get the device's current GPS coordinates.
           OutlinedButton.icon(
+            key: const ValueKey('form-use-current-location-button'),
             onPressed: _isGettingLocation ? null : _useCurrentLocation,
             icon: _isGettingLocation
                 ? const SizedBox(

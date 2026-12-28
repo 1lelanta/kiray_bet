@@ -11,6 +11,10 @@ import 'package:kiray_bet/features/listings/presentation/providers/listing_data_
 import 'package:kiray_bet/features/listings/presentation/providers/photo_picker_providers.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listing_detail_screen.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listing_form_screen.dart';
+import 'package:kiray_bet/features/listings/data/fake_location_service.dart';
+import 'package:kiray_bet/features/listings/domain/location_coordinates.dart';
+import 'package:kiray_bet/features/listings/domain/location_result.dart';
+import 'package:kiray_bet/features/listings/presentation/providers/location_providers.dart';
 
 FakePhotoPickerService _fakePhotoPicker() {
   return FakePhotoPickerService(
@@ -26,6 +30,131 @@ FakePhotoPickerService _fakePhotoPicker() {
 }
 
 void main() {
+  testWidgets('GPS fills the latitude and longitude fields', (tester) async {
+    final locationService = FakeLocationService(
+      results: [
+        LocationResult.success(
+          LocationCoordinates(latitude: 9.01, longitude: 38.76),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+          locationServiceProvider.overrideWith((ref) => locationService),
+        ],
+        child: MaterialApp(home: ListingFormScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    final gpsButton = find.byKey(
+      const ValueKey('form-use-current-location-button'),
+    );
+
+    await _scrollTo(tester, gpsButton);
+    await tester.tap(gpsButton);
+    await tester.pumpAndSettle();
+
+    final latitudeField = tester.widget<TextFormField>(
+      find.byKey(Key(ListingStrings.latitude)),
+    );
+    final longitudeField = tester.widget<TextFormField>(
+      find.byKey(Key(ListingStrings.longitude)),
+    );
+
+    expect(latitudeField.controller?.text, '9.01');
+    expect(longitudeField.controller?.text, '38.76');
+    expect(locationService.getCurrentLocationCalls, 1);
+  });
+
+  testWidgets('GPS permission denial keeps manual coordinate entry available', (
+    tester,
+  ) async {
+    final locationService = FakeLocationService(
+      results: [LocationResult.permissionDenied()],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+          locationServiceProvider.overrideWith((ref) => locationService),
+        ],
+        child: MaterialApp(home: ListingFormScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    final gpsButton = find.byKey(
+      const ValueKey('form-use-current-location-button'),
+    );
+
+    await _scrollTo(tester, gpsButton);
+    await tester.tap(gpsButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text(ListingStrings.locationPermissionDenied), findsOneWidget);
+
+    await _enterField(tester, ListingStrings.latitude, '9.02');
+    await _enterField(tester, ListingStrings.longitude, '38.77');
+
+    final latitudeField = tester.widget<TextFormField>(
+      find.byKey(Key(ListingStrings.latitude)),
+    );
+    final longitudeField = tester.widget<TextFormField>(
+      find.byKey(Key(ListingStrings.longitude)),
+    );
+
+    expect(latitudeField.controller?.text, '9.02');
+    expect(longitudeField.controller?.text, '38.77');
+  });
+
+  testWidgets('permanently denied GPS permission offers app settings', (
+    tester,
+  ) async {
+    final locationService = FakeLocationService(
+      results: [LocationResult.permanentlyDenied()],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+          locationServiceProvider.overrideWith((ref) => locationService),
+        ],
+        child: MaterialApp(home: ListingFormScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    final gpsButton = find.byKey(
+      const ValueKey('form-use-current-location-button'),
+    );
+
+    await _scrollTo(tester, gpsButton);
+    await tester.tap(gpsButton);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(ListingStrings.locationPermissionPermanentlyDenied),
+      findsOneWidget,
+    );
+    expect(find.text('Open settings'), findsOneWidget);
+
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
+
+    expect(locationService.openAppSettingsCalls, 1);
+  });
   testWidgets('add form shows required-field validation', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
