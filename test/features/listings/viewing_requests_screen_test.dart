@@ -21,7 +21,7 @@ void main() {
           currentOwnerIdProvider.overrideWith((ref) => null),
           viewingRequestRepositoryProvider.overrideWith((ref) => repository),
         ],
-        child:  MaterialApp(home: ViewingRequestsScreen()),
+        child: MaterialApp(home: ViewingRequestsScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -45,7 +45,7 @@ void main() {
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
           viewingRequestRepositoryProvider.overrideWith((ref) => repository),
         ],
-        child:  MaterialApp(home: ViewingRequestsScreen()),
+        child: MaterialApp(home: ViewingRequestsScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -72,7 +72,7 @@ void main() {
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
           viewingRequestRepositoryProvider.overrideWith((ref) => repository),
         ],
-        child:  MaterialApp(home: ViewingRequestsScreen()),
+        child: MaterialApp(home: ViewingRequestsScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -85,7 +85,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-       ProviderScope(
+      ProviderScope(
         child: MaterialApp(home: ViewingRequestsScreen(listingId: 'bole-01')),
       ),
     );
@@ -108,9 +108,7 @@ void main() {
           ),
           viewingRequestRepositoryProvider.overrideWith((ref) => requests),
         ],
-        child:  MaterialApp(
-          home: ViewingRequestsScreen(listingId: 'bole-01'),
-        ),
+        child: MaterialApp(home: ViewingRequestsScreen(listingId: 'bole-01')),
       ),
     );
     await _openMessageDialog(tester);
@@ -135,9 +133,7 @@ void main() {
           ),
           viewingRequestRepositoryProvider.overrideWith((ref) => requests),
         ],
-        child:  MaterialApp(
-          home: ViewingRequestsScreen(listingId: 'bole-01'),
-        ),
+        child: MaterialApp(home: ViewingRequestsScreen(listingId: 'bole-01')),
       ),
     );
     await _openMessageDialog(tester);
@@ -164,9 +160,7 @@ void main() {
             ),
             viewingRequestRepositoryProvider.overrideWith((ref) => requests),
           ],
-          child: MaterialApp(
-            home: ViewingRequestsScreen(listingId: 'bole-01'),
-          ),
+          child: MaterialApp(home: ViewingRequestsScreen(listingId: 'bole-01')),
         ),
       );
       await _openMessageDialog(tester);
@@ -206,7 +200,7 @@ void main() {
           ),
           viewingRequestRepositoryProvider.overrideWith((ref) => requests),
         ],
-        child:  MaterialApp(
+        child: MaterialApp(
           home: ViewingRequestsScreen(listingId: 'my-listing'),
         ),
       ),
@@ -236,7 +230,7 @@ void main() {
           ),
           viewingRequestRepositoryProvider.overrideWith((ref) => requests),
         ],
-        child:  MaterialApp(
+        child: MaterialApp(
           home: ViewingRequestsScreen(listingId: 'rented-listing'),
         ),
       ),
@@ -266,9 +260,7 @@ void main() {
             (ref) => InMemoryListingRepository(initialListings: [listing]),
           ),
         ],
-        child:  MaterialApp(
-          home: ListingDetailScreen(listingId: 'my-listing'),
-        ),
+        child: MaterialApp(home: ListingDetailScreen(listingId: 'my-listing')),
       ),
     );
     await tester.pumpAndSettle();
@@ -293,7 +285,7 @@ void main() {
             (ref) => InMemoryListingRepository(initialListings: [listing]),
           ),
         ],
-        child:  MaterialApp(
+        child: MaterialApp(
           home: ListingDetailScreen(listingId: 'rented-listing'),
         ),
       ),

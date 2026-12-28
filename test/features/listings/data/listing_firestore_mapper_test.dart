@@ -24,10 +24,7 @@ void main() {
   test('a listing survives the round trip through a Firestore document', () {
     final document = listingToFirestore(listing);
 
-    expectSameListing(
-      listingFromFirestore(listing.id, {...document}),
-      listing,
-    );
+    expectSameListing(listingFromFirestore(listing.id, {...document}), listing);
   });
 
   test('every seeded listing survives the round trip', () {

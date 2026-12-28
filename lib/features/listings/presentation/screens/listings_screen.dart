@@ -67,8 +67,10 @@ class ListingsScreen extends ConsumerWidget {
               isEmpty: (items) => items.isEmpty,
 
               // Display a customized empty state.
-              emptyBuilder: () =>
-                  EmptyState(icon: Icons.search_off, title: ListingStrings.empty),
+              emptyBuilder: () => EmptyState(
+                icon: Icons.search_off,
+                title: ListingStrings.empty,
+              ),
 
               // Display successfully loaded listings.
               dataBuilder: (items) {
