@@ -9,12 +9,14 @@ import '../../../../core/widgets/async_value_view.dart';
 import '../../domain/listing.dart';
 import '../../domain/listing_draft.dart';
 import '../../domain/listing_draft_repository.dart';
+import '../../domain/location_result.dart';
 import '../../domain/picked_photo.dart';
 import '../listing_draft_strings.dart';
 import '../listing_strings.dart';
 import '../providers/listing_data_providers.dart';
 import '../providers/listing_draft_providers.dart';
 import '../providers/listing_providers.dart';
+import '../providers/location_providers.dart';
 import '../providers/photo_picker_providers.dart';
 import '../widgets/listing_photo.dart';
 
@@ -46,6 +48,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
 
   final List<String> _photos = [];
   bool _isPickingPhoto = false;
+  bool _isGettingLocation = false;
   final Set<String> _amenities = {};
 
   Listing? _existing;
@@ -206,6 +209,21 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
           ),
           _text(_neighbourhood, ListingStrings.neighbourhood, required: true),
           _text(_address, ListingStrings.address, required: true),
+
+          // Get the device's current GPS coordinates.
+          OutlinedButton.icon(
+            onPressed: _isGettingLocation ? null : _useCurrentLocation,
+            icon: _isGettingLocation
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.my_location),
+            label: Text(ListingStrings.useCurrentLocation),
+          ),
+
+          // Users can still enter or edit coordinates manually.
           _text(
             _latitude,
             ListingStrings.latitude,
@@ -337,6 +355,100 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       ),
     ),
   );
+
+  // Requests the device's current location and updates the form.
+  Future<void> _useCurrentLocation() async {
+    if (_isGettingLocation) return;
+
+    setState(() => _isGettingLocation = true);
+
+    final locationService = ref.read(locationServiceProvider);
+
+    try {
+      final result = await locationService.getCurrentLocation();
+
+      if (!mounted) return;
+
+      switch (result.status) {
+        case LocationStatus.success:
+          final coordinates = result.coordinates;
+
+          if (coordinates == null) {
+            _showLocationMessage(ListingStrings.locationError);
+            return;
+          }
+
+          // Keep the existing Addis Ababa coordinate restrictions.
+          if (coordinates.latitude < 8.90 ||
+              coordinates.latitude > 9.10 ||
+              coordinates.longitude < 38.67 ||
+              coordinates.longitude > 38.88) {
+            _showLocationMessage(ListingStrings.locationError);
+            return;
+          }
+
+          setState(() {
+            _latitude.text = coordinates.latitude.toString();
+            _longitude.text = coordinates.longitude.toString();
+          });
+
+          // Programmatic controller changes do not trigger Form.onChanged.
+          _scheduleAutosave();
+
+          _showLocationMessage('Location added successfully.');
+          break;
+
+        case LocationStatus.permissionDenied:
+          _showLocationMessage(ListingStrings.locationPermissionDenied);
+          break;
+
+        case LocationStatus.permanentlyDenied:
+          _showLocationMessage(
+            ListingStrings.locationPermissionPermanentlyDenied,
+            action: SnackBarAction(
+              label: ListingStrings.openSettings,
+              onPressed: () async {
+                await locationService.openAppSettings();
+              },
+            ),
+          );
+          break;
+
+        case LocationStatus.serviceDisabled:
+          _showLocationMessage(
+            ListingStrings.locationServicesDisabled,
+            action: SnackBarAction(
+              label: ListingStrings.enableLocationServices,
+              onPressed: () async {
+                await locationService.openLocationSettings();
+              },
+            ),
+          );
+          break;
+
+        case LocationStatus.timeout:
+          _showLocationMessage(ListingStrings.locationTimeout);
+          break;
+
+        case LocationStatus.error:
+          _showLocationMessage(ListingStrings.locationError);
+          break;
+      }
+    } catch (_) {
+      if (mounted) {
+        _showLocationMessage(ListingStrings.locationError);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isGettingLocation = false);
+      }
+    }
+  }
+
+  void _showLocationMessage(String message, {SnackBarAction? action}) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message), action: action));
+  }
 
   Future<void> _pickPhoto({required bool fromCamera}) async {
     if (_isPickingPhoto) return;
