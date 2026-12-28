@@ -84,6 +84,19 @@ class L10n {
   };
   static const Map<String, String> _am = {
     'authentication.appName': 'ኪራይ ቤት',
+    "listing.useCurrentLocation": "የአሁኑን አካባቢዬን ተጠቀም",
+    "listing.nearMe": "በአቅራቢያዬ",
+    "listing.locationPermissionDenied":
+        "የአካባቢ ፈቃድ ተከልክሏል። አስተባባሪዎቹን በእጅ ማስገባት ይችላሉ።",
+    "listing.locationPermissionPermanentlyDenied":
+        "የአካባቢ ፈቃድ በቋሚነት ተከልክሏል። ፈቃዱን ለመፍቀድ የመተግበሪያውን ቅንብሮች ይክፈቱ።",
+    "listing.locationServicesDisabled":
+        "የአካባቢ አገልግሎት ተዘግቷል። ያብሩት ወይም አስተባባሪዎቹን በእጅ ያስገቡ።",
+    "listing.enableLocationServices": "የአካባቢ አገልግሎትን አብራ",
+    "listing.locationTimeout":
+        "አካባቢዎን ለማግኘት ብዙ ጊዜ ወስዷል። እንደገና ይሞክሩ ወይም አስተባባሪዎቹን በእጅ ያስገቡ።",
+    "listing.locationError":
+        "አካባቢዎን ማግኘት አልተቻለም። እንደገና ይሞክሩ ወይም አስተባባሪዎቹን በእጅ ያስገቡ።",
     "authentication.splashTitle": "ቀጣዩን ቤትዎን ያግኙ",
     "authentication.splashMessage": "ለመቀጠል ቋንቋ ይምረጡ።",
     "authentication.continueLabel": "ቀጥል",

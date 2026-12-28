@@ -29,7 +29,7 @@ void main() {
 
     expect(find.text('1 bedroom home in Kotebe'), findsOneWidget);
     expect(find.text('2 bedroom home in Bole Atlas'), findsNothing);
-    expect(find.text(ListingStrings.nearMeLater), findsOneWidget);
+    expect(find.text(ListingStrings.nearMe), findsOneWidget);
   });
 
   testWidgets(

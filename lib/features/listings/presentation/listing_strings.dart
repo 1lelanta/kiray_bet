@@ -102,6 +102,38 @@ abstract final class ListingStrings {
   );
   static List<String> get subCities =>
       L10n.list('listing.subCities', L10n.englishSubCities);
+  static String get useCurrentLocation =>
+      L10n.text('listing.useCurrentLocation', "Use my current location");
+
+  static String get nearMe => L10n.text('listing.nearMe', "Near me");
+
+  static String get locationPermissionDenied => L10n.text(
+    'listing.locationPermissionDenied',
+    "Location permission was denied. You can enter the coordinates manually.",
+  );
+
+  static String get locationPermissionPermanentlyDenied => L10n.text(
+    'listing.locationPermissionPermanentlyDenied',
+    "Location permission is permanently denied. Open settings to allow location access.",
+  );
+
+  static String get locationServicesDisabled => L10n.text(
+    'listing.locationServicesDisabled',
+    "Location services are disabled. Enable them or enter the coordinates manually.",
+  );
+
+  static String get enableLocationServices =>
+      L10n.text('listing.enableLocationServices', "Enable location services");
+
+  static String get locationTimeout => L10n.text(
+    'listing.locationTimeout',
+    "Getting your location took too long. Please retry or enter the coordinates manually.",
+  );
+
+  static String get locationError => L10n.text(
+    'listing.locationError',
+    "Could not get your location. Please try again or enter the coordinates manually.",
+  );
   static String get myListings =>
       L10n.text('listing.myListings', "My listings");
   static String get noOwnerListings => L10n.text(
