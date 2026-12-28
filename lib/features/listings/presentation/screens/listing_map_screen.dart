@@ -169,6 +169,7 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
+                    key: const ValueKey('map-near-me-button'),
                     onPressed: _isGettingLocation ? null : _useCurrentLocation,
                     icon: _isGettingLocation
                         ? const SizedBox(
