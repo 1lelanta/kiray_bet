@@ -9,11 +9,13 @@ import '../../../../core/widgets/async_value_view.dart';
 import '../../domain/listing.dart';
 import '../../domain/listing_draft.dart';
 import '../../domain/listing_draft_repository.dart';
+import '../../domain/picked_photo.dart';
 import '../listing_draft_strings.dart';
 import '../listing_strings.dart';
 import '../providers/listing_data_providers.dart';
 import '../providers/listing_draft_providers.dart';
 import '../providers/listing_providers.dart';
+import '../providers/photo_picker_providers.dart';
 import '../widgets/listing_photo.dart';
 
 class ListingFormScreen extends ConsumerStatefulWidget {
@@ -43,6 +45,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
   ListingStatus _status = ListingStatus.available;
 
   final List<String> _photos = [];
+  bool _isPickingPhoto = false;
   final Set<String> _amenities = {};
 
   Listing? _existing;
@@ -293,16 +296,36 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
             ],
           ),
 
-          TextButton.icon(
-            key: Key(ListingStrings.addPhoto),
-            onPressed: () {
-              setState(
-                () => _photos.add('placeholder://photo-${_photos.length + 1}'),
-              );
-              _scheduleAutosave();
-            },
-            icon: const Icon(Icons.add_photo_alternate_outlined),
-            label: Text(ListingStrings.addPhoto),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                key: Key(ListingStrings.takePhoto),
+                onPressed: _isPickingPhoto
+                    ? null
+                    : () => _pickPhoto(fromCamera: true),
+                icon: const Icon(Icons.camera_alt_outlined),
+                label: Text(ListingStrings.takePhoto),
+              ),
+              OutlinedButton.icon(
+                key: Key(ListingStrings.chooseFromGallery),
+                onPressed: _isPickingPhoto
+                    ? null
+                    : () => _pickPhoto(fromCamera: false),
+                icon: const Icon(Icons.photo_library_outlined),
+                label: Text(ListingStrings.chooseFromGallery),
+              ),
+              if (_isPickingPhoto)
+                const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+            ],
           ),
           SizedBox(height: 16),
           FilledButton(
@@ -314,6 +337,78 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       ),
     ),
   );
+
+  Future<void> _pickPhoto({required bool fromCamera}) async {
+    if (_isPickingPhoto) return;
+
+    setState(() => _isPickingPhoto = true);
+
+    final photoPicker = ref.read(photoPickerServiceProvider);
+
+    try {
+      final result = fromCamera
+          ? await photoPicker.pickFromCamera()
+          : await photoPicker.pickFromGallery();
+
+      if (!mounted) return;
+
+      switch (result.status) {
+        case PhotoPickerStatus.selected:
+          final photo = result.photo;
+
+          if (photo == null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(ListingStrings.photoPickerError)),
+            );
+            break;
+          }
+
+          setState(() => _photos.add(photo.path));
+          _scheduleAutosave();
+          break;
+
+        case PhotoPickerStatus.cancelled:
+          // Cancellation must not change the existing photo selection.
+          break;
+
+        case PhotoPickerStatus.permissionDenied:
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(ListingStrings.cameraPermissionDenied)),
+          );
+          break;
+
+        case PhotoPickerStatus.permanentlyDenied:
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(ListingStrings.cameraPermissionPermanentlyDenied),
+              action: SnackBarAction(
+                label: ListingStrings.openSettings,
+                onPressed: () async {
+                  await photoPicker.openAppSettings();
+                },
+              ),
+            ),
+          );
+          break;
+
+        case PhotoPickerStatus.error:
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(ListingStrings.photoPickerError)),
+          );
+          break;
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ListingStrings.photoPickerError)),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPickingPhoto = false);
+      }
+    }
+  }
 
   Widget _text(
     TextEditingController controller,

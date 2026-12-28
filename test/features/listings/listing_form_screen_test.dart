@@ -8,6 +8,22 @@ import 'package:kiray_bet/features/listings/presentation/screens/listing_detail_
 import 'package:kiray_bet/features/listings/presentation/listing_strings.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/listing_data_providers.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listing_form_screen.dart';
+import 'package:kiray_bet/features/listings/data/fake_photo_picker_service.dart';
+import 'package:kiray_bet/features/listings/domain/picked_photo.dart';
+import 'package:kiray_bet/features/listings/presentation/providers/photo_picker_providers.dart';
+
+FakePhotoPickerService _fakePhotoPicker() {
+  return FakePhotoPickerService(
+    galleryResults: [
+      PhotoPickerResult.selected(
+        const PickedPhoto(
+          path: '/test/listing_photo.jpg',
+          name: 'listing_photo.jpg',
+        ),
+      ),
+    ],
+  );
+}
 
 void main() {
   testWidgets('add form shows required-field validation', (tester) async {
@@ -15,6 +31,7 @@ void main() {
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(home: ListingFormScreen()),
       ),
@@ -34,6 +51,7 @@ void main() {
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(home: ListingFormScreen()),
       ),
@@ -55,17 +73,18 @@ void main() {
     expect(find.text(ListingStrings.photoRequired), findsOneWidget);
   });
 
-  testWidgets('add form creates a placeholder photo reference', (tester) async {
+  testWidgets('add form adds a selected gallery photo', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(home: ListingFormScreen()),
       ),
     );
     await _fillRequiredFields(tester);
-    final addPhotoButton = find.byKey(Key(ListingStrings.addPhoto));
+    final addPhotoButton = find.byKey(Key(ListingStrings.chooseFromGallery));
     await _scrollTo(tester, addPhotoButton);
     await tester.tap(addPhotoButton);
     await tester.pumpAndSettle();
@@ -80,12 +99,13 @@ void main() {
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(home: ListingFormScreen()),
       ),
     );
 
-    final addPhotoButton = find.byKey(Key(ListingStrings.addPhoto));
+    final addPhotoButton = find.byKey(Key(ListingStrings.chooseFromGallery));
 
     await _scrollTo(tester, addPhotoButton);
     await tester.tap(addPhotoButton);
@@ -109,6 +129,7 @@ void main() {
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(
           home: ListingFormScreen(listingId: 'unknown-listing'),
@@ -125,6 +146,7 @@ void main() {
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(home: ListingFormScreen(listingId: 'bole-02')),
       ),
@@ -169,6 +191,7 @@ void main() {
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
           listingRepositoryProvider.overrideWith((ref) => repository),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp.router(routerConfig: router),
       ),
@@ -201,6 +224,7 @@ void main() {
           listingRepositoryProvider.overrideWith(
             (ref) => InMemoryListingRepository(),
           ),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(home: ListingFormScreen(listingId: 'bole-02')),
       ),
