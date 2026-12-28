@@ -207,6 +207,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const PostListingScreen(),
       ),
+      GoRoute(
+        path: RoutePaths.requestViewing,
+        name: RouteNames.requestViewing,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => ViewingRequestsScreen(
+          listingId: state.pathParameters['listingId'] ?? '',
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state, shell) => AppShell(navigationShell: shell),
@@ -280,18 +288,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: RoutePaths.viewingRequests,
                 name: RouteNames.viewingRequests,
                 builder: (context, state) => ViewingRequestsScreen(),
-                routes: [
-                  GoRoute(
-                    path: _relativeRoutePath(
-                      RoutePaths.viewingRequests,
-                      RoutePaths.requestViewing,
-                    ),
-                    name: RouteNames.requestViewing,
-                    builder: (context, state) => ViewingRequestsScreen(
-                      listingId: state.pathParameters['listingId'] ?? '',
-                    ),
-                  ),
-                ],
               ),
             ],
           ),

@@ -70,24 +70,28 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
             ],
             onChanged: (value) => setState(() => _subCity = value),
           ),
+          const SizedBox(height: 14),
           TextField(
             controller: _neighbourhoodController,
             decoration: InputDecoration(
               labelText: ListingStrings.neighbourhood,
             ),
           ),
+          const SizedBox(height: 14),
           TextField(
             controller: _minController,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(labelText: ListingStrings.minRent),
           ),
+          const SizedBox(height: 14),
           TextField(
             controller: _maxController,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(labelText: ListingStrings.maxRent),
           ),
+          const SizedBox(height: 14),
           DropdownButtonFormField<int>(
             initialValue: _bedrooms,
             decoration: InputDecoration(labelText: ListingStrings.bedrooms),
@@ -98,6 +102,7 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
             ],
             onChanged: (value) => setState(() => _bedrooms = value),
           ),
+          const SizedBox(height: 14),
           DropdownButtonFormField<ListingSortOrder>(
             initialValue: _sort,
             items: [
@@ -121,13 +126,15 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
             onChanged: (value) =>
                 setState(() => _sort = value ?? ListingSortOrder.newest),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 16),
           Text(
             ListingStrings.amenities,
             style: Theme.of(context).textTheme.titleMedium,
           ),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: ListingStrings.availableAmenities
                 .map(
                   (amenity) => FilterChip(
@@ -144,8 +151,9 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
                 )
                 .toList(),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           FilledButton(onPressed: _apply, child: Text(ListingStrings.apply)),
+          const SizedBox(height: 8),
           TextButton(
             onPressed: () {
               ref.read(listingFilterProvider.notifier).reset();

@@ -14,6 +14,7 @@ import '../listing_strings.dart';
 import '../providers/listing_data_providers.dart';
 import '../providers/listing_providers.dart';
 import '../widgets/listing_photo.dart';
+import '../widgets/request_viewing_dialog.dart';
 
 import 'package:kiray_bet/features/favorites/presentation/widgets/favorite_button.dart';
 
@@ -126,10 +127,7 @@ class _Details extends ConsumerWidget {
             listing.status == ListingStatus.available &&
             !isOwnListing)
           OutlinedButton(
-            onPressed: () => context.pushNamed(
-              RouteNames.requestViewing,
-              pathParameters: {'listingId': listing.id},
-            ),
+            onPressed: () => showRequestViewingDialog(context, ref, listing),
             child: Text(ListingStrings.requestViewing),
           ),
         if (userId != null && !isOwner)

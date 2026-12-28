@@ -27,14 +27,17 @@ class FirestoreReportsRepository implements ReportsRepository {
     }
 
     // A user cannot submit another unresolved report for the same listing.
-    final open = await _collection
-        .where('listingId', isEqualTo: report.listingId)
+    // Query only by reporterId so no composite Firestore index is required.
+    final existing = await _collection
         .where('reporterId', isEqualTo: report.reporterId)
-        .where('resolved', isEqualTo: false)
-        .limit(1)
         .get();
 
-    if (open.docs.isNotEmpty) {
+    final alreadyOpen = existing.docs.any((doc) {
+      final data = doc.data();
+      return data['listingId'] == report.listingId && data['resolved'] == false;
+    });
+
+    if (alreadyOpen) {
       throw StateError('You have already reported this listing.');
     }
 

@@ -132,8 +132,9 @@ abstract final class ListingStrings {
   static String get messageHint =>
       L10n.text('listing.messageHint', "Add a note for the owner");
   static String get skip => L10n.text('listing.skip', "Skip");
-  static String get continueLabel =>
-      L10n.text('listing.continueLabel', "Continue");
+  static String get continueLabel => L10n.text('listing.continueLabel', "Continue");
+  static String get submit => L10n.text('listing.submit', "Submit");
+  static String get requestSubmitted => L10n.text('listing.requestSubmitted', "Submitted successfully.");
   static String get map => L10n.text('listing.map', "Map");
   static String get selectedArea =>
       L10n.text('listing.selectedArea', "Selected area");

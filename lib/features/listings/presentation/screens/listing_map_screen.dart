@@ -39,6 +39,7 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
               : all.where((item) => item.subCity == _area).toList();
 
           return Column(
+            spacing: 12,
             children: [
               DropdownButtonFormField<String>(
                 initialValue: _area,
@@ -98,8 +99,9 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                         icon: Icons.map_outlined,
                         title: ListingStrings.empty,
                       )
-                    : ListView.builder(
+                    : ListView.separated(
                         itemCount: listings.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (context, index) =>
                             ListingCard(listing: listings[index]),
                       ),
