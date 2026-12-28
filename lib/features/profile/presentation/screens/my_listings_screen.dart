@@ -38,8 +38,9 @@ class MyListingsScreen extends ConsumerWidget {
           title: ListingStrings.noOwnerListings,
         ),
         errorMessage: ListingStrings.error,
-        dataBuilder: (items) => ListView.builder(
+        dataBuilder: (items) => ListView.separated(
           itemCount: items.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) =>
               _OwnerListingTile(listing: items[index]),
         ),

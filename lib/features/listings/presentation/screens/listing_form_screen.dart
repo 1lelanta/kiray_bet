@@ -145,6 +145,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       key: _formKey,
       onChanged: _scheduleAutosave,
       child: Column(
+        spacing: 14,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _text(_title, ListingStrings.title, required: true),
@@ -220,6 +221,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
           Text(ListingStrings.amenities),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: ListingStrings.availableAmenities
                 .map(
                   (amenity) => FilterChip(
