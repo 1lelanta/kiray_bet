@@ -14,6 +14,7 @@ import 'package:kiray_bet/features/onboarding/data/in_memory_onboarding_reposito
 import 'package:kiray_bet/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:kiray_bet/features/profile/presentation/screens/my_listings_screen.dart';
 import 'package:kiray_bet/features/report/presentation/screens/moderation_screen.dart';
+
 void main() {
   testWidgets('language selection updates shared language state before login', (
     tester,
@@ -105,10 +106,8 @@ void main() {
     await _enter(tester, AuthenticationStrings.email, 'new-owner@example.com');
     await _enter(tester, AuthenticationStrings.phone, '+251912345678');
     await _enter(tester, AuthenticationStrings.password, 'secret1');
-    await tester.ensureVisible(
-      find.byKey( Key(AuthenticationStrings.role)),
-    );
-    await tester.tap(find.byKey( Key(AuthenticationStrings.role)));
+    await tester.ensureVisible(find.byKey(Key(AuthenticationStrings.role)));
+    await tester.tap(find.byKey(Key(AuthenticationStrings.role)));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AuthenticationStrings.owner).last);
     await tester.pumpAndSettle();

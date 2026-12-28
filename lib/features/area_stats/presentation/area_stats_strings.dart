@@ -8,9 +8,8 @@ abstract final class AreaStatsStrings {
   static String get title =>
       _amharic ? 'በዚህ አካባቢ አማካይ ኪራይ' : 'Average rent in this area';
 
-  static String basedOn(int count) => _amharic
-      ? 'በ$count ማስታወቂያዎች ላይ የተመሠረተ'
-      : 'Based on $count listings';
+  static String basedOn(int count) =>
+      _amharic ? 'በ$count ማስታወቂያዎች ላይ የተመሠረተ' : 'Based on $count listings';
 
   static String get noData => _amharic
       ? 'ለዚህ አካባቢ እስካሁን አማካይ የለም።'

@@ -46,8 +46,12 @@ class ViewingRequestsScreen extends ConsumerWidget {
               items,
               (item) => item.status == ViewingRequestStatus.pending
                   ? TextButton(
-                      onPressed: () =>
-                          _update(context, ref, item, ViewingRequestStatus.cancelled),
+                      onPressed: () => _update(
+                        context,
+                        ref,
+                        item,
+                        ViewingRequestStatus.cancelled,
+                      ),
                       child: Text(ListingStrings.cancel),
                     )
                   : Text(ListingStrings.viewingRequestStatusLabel(item.status)),
@@ -71,13 +75,21 @@ class ViewingRequestsScreen extends ConsumerWidget {
                   ? Wrap(
                       children: [
                         TextButton(
-                          onPressed: () =>
-                              _update(context, ref, item, ViewingRequestStatus.accepted),
+                          onPressed: () => _update(
+                            context,
+                            ref,
+                            item,
+                            ViewingRequestStatus.accepted,
+                          ),
                           child: Text(ListingStrings.accept),
                         ),
                         TextButton(
-                          onPressed: () =>
-                              _update(context, ref, item, ViewingRequestStatus.declined),
+                          onPressed: () => _update(
+                            context,
+                            ref,
+                            item,
+                            ViewingRequestStatus.declined,
+                          ),
                           child: Text(ListingStrings.decline),
                         ),
                       ],
@@ -127,10 +139,7 @@ class ViewingRequestsScreen extends ConsumerWidget {
                   Text(item.message!),
                 ],
                 const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: action(item),
-                ),
+                Align(alignment: Alignment.centerLeft, child: action(item)),
               ],
             ),
           ),
@@ -243,9 +252,8 @@ class ViewingRequestsScreen extends ConsumerWidget {
   }
 
   void _showSaveError(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(StateStrings.saveError)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(StateStrings.saveError)));
   }
 }
 

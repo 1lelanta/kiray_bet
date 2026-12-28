@@ -31,7 +31,9 @@ Report reportFromFirestore(String id, Map<String, dynamic> data) {
   }
 
   if (resolved is! bool) {
-    throw FormatException('Report $id: field "resolved" must be true or false.');
+    throw FormatException(
+      'Report $id: field "resolved" must be true or false.',
+    );
   }
 
   return Report(

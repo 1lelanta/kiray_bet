@@ -3,12 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiray_bet/features/favorites/data/firestore_favorites_remote_data_source.dart';
 import 'package:kiray_bet/features/favorites/domain/favorite.dart';
 
-Favorite _favorite({String userId = 'tenant-1', String listingId = 'bole-01'}) =>
-    Favorite(
-      userId: userId,
-      listingId: listingId,
-      createdAt: DateTime.utc(2026, 12, 1, 8),
-    );
+Favorite _favorite({
+  String userId = 'tenant-1',
+  String listingId = 'bole-01',
+}) => Favorite(
+  userId: userId,
+  listingId: listingId,
+  createdAt: DateTime.utc(2026, 12, 1, 8),
+);
 
 void main() {
   late FakeFirebaseFirestore firestore;
@@ -38,7 +40,10 @@ void main() {
     expect(result, hasLength(1));
     expect(result.single.listingId, 'bole-01');
     expect(result.single.userId, 'tenant-1');
-    expect(result.single.createdAt.isAtSameMomentAs(DateTime.utc(2026, 12, 1, 8)), isTrue);
+    expect(
+      result.single.createdAt.isAtSameMomentAs(DateTime.utc(2026, 12, 1, 8)),
+      isTrue,
+    );
   });
 
   test('putting the same favourite twice keeps one', () async {

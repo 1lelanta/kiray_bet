@@ -52,7 +52,8 @@ class InMemoryAreaStatsRepository implements AreaStatsRepository {
     required int bedrooms,
   }) async {
     for (final stat in _stats) {
-      if (_same(stat.neighbourhood, neighbourhood) && stat.bedrooms == bedrooms) {
+      if (_same(stat.neighbourhood, neighbourhood) &&
+          stat.bedrooms == bedrooms) {
         return stat;
       }
     }
@@ -70,7 +71,8 @@ class InMemoryAreaStatsRepository implements AreaStatsRepository {
       _stats.where(
         (stat) =>
             (subCity == null || _same(stat.subCity, subCity)) &&
-            (neighbourhood == null || _same(stat.neighbourhood, neighbourhood)) &&
+            (neighbourhood == null ||
+                _same(stat.neighbourhood, neighbourhood)) &&
             (bedrooms == null || stat.bedrooms == bedrooms),
       ),
     );
