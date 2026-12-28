@@ -50,6 +50,22 @@ void main() {
     );
   });
 
+  testWidgets('tenant can open viewing requests from the browse screen', (
+    tester,
+  ) async {
+    final harness = await _pumpAsRole(tester, 'tenant@kiray.demo');
+    addTearDown(() => _disposeHarness(tester, harness));
+    final router = harness.container.read(appRouterProvider);
+
+    await tester.tap(find.byIcon(Icons.event_note_outlined));
+    await tester.pumpAndSettle();
+
+    expect(
+      router.routeInformationProvider.value.uri.path,
+      RoutePaths.viewingRequests,
+    );
+  });
+
   testWidgets('owner sees four role tabs in the required order', (
     tester,
   ) async {

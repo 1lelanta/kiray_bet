@@ -28,17 +28,17 @@ class ListingsScreen extends ConsumerWidget {
       actions: [
         IconButton(
           tooltip: ListingStrings.map,
-          onPressed: () => context.pushNamed(RouteNames.listingMap),
+          onPressed: () => context.goNamed(RouteNames.listingMap),
           icon: const Icon(Icons.map_outlined),
         ),
         IconButton(
           tooltip: ListingStrings.myListings,
-          onPressed: () => context.pushNamed(RouteNames.myListings),
+          onPressed: () => context.goNamed(RouteNames.myListings),
           icon: const Icon(Icons.list_alt_outlined),
         ),
         IconButton(
           tooltip: ListingStrings.viewingRequests,
-          onPressed: () => context.pushNamed(RouteNames.viewingRequests),
+          onPressed: () => context.goNamed(RouteNames.viewingRequests),
           icon: const Icon(Icons.event_note_outlined),
         ),
         IconButton(
