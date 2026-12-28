@@ -10,26 +10,36 @@ import 'package:permission_handler/permission_handler.dart'
 import '../domain/photo_picker_service.dart';
 import '../domain/picked_photo.dart';
 
-/// Real device implementation of PhotoPickerService.
-///
-/// Uses image_picker for camera/gallery selection and
-/// permission_handler for camera permission management.
 class ImagePickerPhotoPickerService implements PhotoPickerService {
   ImagePickerPhotoPickerService({
     ImagePicker? picker,
     Future<Directory> Function()? documentsDirectoryProvider,
+    Future<permission_handler.PermissionStatus> Function()?
+    requestCameraPermission,
+    Future<XFile?> Function(ImageSource)? pickImage,
+    Future<bool> Function()? openSettings,
   }) : _picker = picker ?? ImagePicker(),
        _documentsDirectoryProvider =
-           documentsDirectoryProvider ?? getApplicationDocumentsDirectory;
+           documentsDirectoryProvider ?? getApplicationDocumentsDirectory,
+       _requestCameraPermission =
+           requestCameraPermission ??
+           (() => permission_handler.Permission.camera.request()),
+       _pickImageOverride = pickImage,
+       _openSettings = openSettings ?? permission_handler.openAppSettings;
 
   final ImagePicker _picker;
   final Future<Directory> Function() _documentsDirectoryProvider;
 
+  final Future<permission_handler.PermissionStatus> Function()
+  _requestCameraPermission;
+
+  final Future<XFile?> Function(ImageSource)? _pickImageOverride;
+  final Future<bool> Function() _openSettings;
+
   @override
   Future<PhotoPickerResult> pickFromCamera() async {
     try {
-      final permission =
-          await permission_handler.Permission.camera.request();
+      final permission = await _requestCameraPermission();
 
       if (permission.isPermanentlyDenied || permission.isRestricted) {
         return const PhotoPickerResult.permanentlyDenied();
@@ -47,33 +57,26 @@ class ImagePickerPhotoPickerService implements PhotoPickerService {
 
   @override
   Future<PhotoPickerResult> pickFromGallery() async {
-    return await _pickImage(ImageSource.gallery);
+    return _pickImage(ImageSource.gallery);
   }
 
   Future<PhotoPickerResult> _pickImage(ImageSource source) async {
     try {
-      final pickedFile = await _picker.pickImage(
-        source: source,
-        requestFullMetadata: false,
-      );
+      final pickedFile = _pickImageOverride != null
+          ? await _pickImageOverride(source)
+          : await _picker.pickImage(source: source, requestFullMetadata: false);
 
       if (pickedFile == null) {
         return const PhotoPickerResult.cancelled();
       }
 
-      // Copy the selected image out of the temporary picker location.
       final savedFile = await _saveToAppDirectory(pickedFile);
 
       return PhotoPickerResult.selected(
-        PickedPhoto(
-          path: savedFile.path,
-          name: p.basename(savedFile.path),
-        ),
+        PickedPhoto(path: savedFile.path, name: p.basename(savedFile.path)),
       );
     } on PlatformException catch (error) {
-      return PhotoPickerResult.error(
-        error.message ?? error.code,
-      );
+      return PhotoPickerResult.error(error.message ?? error.code);
     } catch (error) {
       return PhotoPickerResult.error(error.toString());
     }
@@ -101,6 +104,6 @@ class ImagePickerPhotoPickerService implements PhotoPickerService {
 
   @override
   Future<bool> openAppSettings() {
-    return permission_handler.openAppSettings();
+    return _openSettings();
   }
 }
