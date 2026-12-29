@@ -194,6 +194,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
           _text(_area, ListingStrings.area, number: true, required: true),
           DropdownButtonFormField<String>(
             key: ValueKey('subCity-$_draftRestoreCount'),
+            isExpanded: true,
             initialValue: _subCity,
             decoration: InputDecoration(labelText: ListingStrings.subCity),
             items: ListingStrings.subCities
@@ -266,6 +267,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
           if (widget.listingId != null)
             DropdownButtonFormField<ListingStatus>(
               key: Key(ListingStrings.status),
+              isExpanded: true,
               initialValue: _status,
               decoration: InputDecoration(labelText: ListingStrings.status),
               items: ListingStatus.values

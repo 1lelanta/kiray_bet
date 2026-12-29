@@ -60,6 +60,7 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                   vertical: 6,
                 ),
                 child: DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _area,
                   decoration: InputDecoration(
                     labelText: ListingStrings.selectedArea,

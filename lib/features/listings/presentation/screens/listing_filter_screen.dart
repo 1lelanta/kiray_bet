@@ -57,6 +57,7 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
       body: ListView(
         children: [
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _subCity,
             decoration: InputDecoration(labelText: ListingStrings.subCity),
             items: [
@@ -93,6 +94,7 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<int>(
+            isExpanded: true,
             initialValue: _bedrooms,
             decoration: InputDecoration(labelText: ListingStrings.bedrooms),
             items: [
@@ -104,6 +106,7 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<ListingSortOrder>(
+            isExpanded: true,
             initialValue: _sort,
             items: [
               DropdownMenuItem(
