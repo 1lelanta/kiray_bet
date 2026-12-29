@@ -84,6 +84,8 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
               SizedBox(
                 height: 180,
                 child: Semantics(
+                  container: true,
+                  excludeSemantics: true,
                   label: ListingStrings.mapPreviewLabel,
                   hint: ListingStrings.mapPreviewHint,
                   child: ClipRRect(
