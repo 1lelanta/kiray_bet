@@ -16,6 +16,17 @@ Status values: **Pass**, **Not configured**, **Not verified**, or **N/A**.
 
 ## Build
 
+Android flavor commands:
+
+```bash
+~/flutter-3.47.7/bin/flutter build apk --debug --flavor development --dart-define=FLAVOUR=development
+~/flutter-3.47.7/bin/flutter build apk --debug --flavor production --dart-define=FLAVOUR=production --dart-define=API_BASE_URL=https://kiray-bet-vtb7.onrender.com
+~/flutter-3.47.7/bin/flutter build apk --release --flavor production --dart-define=FLAVOUR=production --dart-define=API_BASE_URL=https://kiray-bet-vtb7.onrender.com
+```
+
+Production builds require an HTTPS `API_BASE_URL`; there is no production
+default, and local hosts are rejected by `AppConfig`.
+
 | Check | Status | Evidence |
 |---|---|---|
 | Release build is signed with a production key | Not configured | `build.gradle.kts` currently uses the debug signing configuration. |
@@ -28,7 +39,7 @@ Status values: **Pass**, **Not configured**, **Not verified**, or **N/A**.
 | Check | Status | Evidence |
 |---|---|---|
 | Network permission is declared for release | Pass | `uses-permission INTERNET` in the main `AndroidManifest.xml`. |
-| REST base URL is set for release builds | Not configured | The default URL targets the Android emulator; a production endpoint is not configured. |
+| REST base URL is set for release builds | Pass | The production build command supplies the verified Render HTTPS URL; `AppConfig` rejects missing, HTTP, and local URLs. |
 | Firebase configuration targets the group project | Pass | The Android Firebase configuration is included with the project. |
 | Firestore rules are deployed | Pass | The rules passed the 24 documented Rules Playground checks and are deployed. |
 | No secrets in the repository | Pass | Firebase client configuration is present; private service credentials are not included. |

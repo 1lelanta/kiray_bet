@@ -4,9 +4,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-if (file("google-services.json").exists()) {
-    apply(plugin = "com.google.gms.google-services")
-}
+apply(plugin = "com.google.gms.google-services")
 
 android {
     namespace = "com.kiraybet.kiray_bet"
@@ -31,6 +29,20 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    flavorDimensions += "environment"
+    productFlavors {
+        create("development") {
+            dimension = "environment"
+            applicationId = "com.kiraybet.kiray_bet.dev"
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
+        }
+        create("production") {
+            dimension = "environment"
+            applicationId = "com.kiraybet.kiray_bet"
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
+        }
     }
 
     buildTypes {

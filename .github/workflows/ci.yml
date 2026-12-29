@@ -76,7 +76,7 @@ jobs:
         run: flutter pub get
 
       - name: Build debug APK
-        run: flutter build apk --debug
+        run: flutter build apk --debug --flavor development --dart-define=FLAVOUR=development
 
   backend:
     name: Area Stats Backend Tests
