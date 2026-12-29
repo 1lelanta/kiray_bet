@@ -198,6 +198,8 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                         itemBuilder: (context, index) {
                           return ListingCard(listing: listings[index]);
                         },
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 12),
                       ),
               ),
             ],
