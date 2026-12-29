@@ -45,19 +45,17 @@ class ListingPhoto extends StatelessWidget {
         uri.host.isNotEmpty;
   }
 
-bool get _isLocalImage {
-  final path = _photoPath;
-  final uri = _uri;
+  bool get _isLocalImage {
+    final path = _photoPath;
+    final uri = _uri;
 
-  if (path == null || uri == null) return false;
+    if (path == null || uri == null) return false;
 
-  // Windows paths, for example C:\Users\...\photo.png
-  final isWindowsPath = RegExp(r'^[a-zA-Z]:[\\/]').hasMatch(path);
+    // Windows paths, for example C:\Users\...\photo.png
+    final isWindowsPath = RegExp(r'^[a-zA-Z]:[\\/]').hasMatch(path);
 
-  return uri.scheme.isEmpty ||
-      uri.scheme == 'file' ||
-      isWindowsPath;
-}
+    return uri.scheme.isEmpty || uri.scheme == 'file' || isWindowsPath;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,9 +79,7 @@ bool get _isLocalImage {
 
     if (_isLocalImage) {
       final uri = _uri!;
-      final file = uri.scheme == 'file'
-          ? File.fromUri(uri)
-          : File(_photoPath!);
+      final file = uri.scheme == 'file' ? File.fromUri(uri) : File(_photoPath!);
 
       return Semantics(
         image: true,

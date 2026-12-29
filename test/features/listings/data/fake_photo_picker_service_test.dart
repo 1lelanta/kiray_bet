@@ -4,16 +4,11 @@ import 'package:kiray_bet/features/listings/domain/picked_photo.dart';
 
 void main() {
   group('FakePhotoPickerService', () {
-    const photo = PickedPhoto(
-      path: '/test/house.jpg',
-      name: 'house.jpg',
-    );
+    const photo = PickedPhoto(path: '/test/house.jpg', name: 'house.jpg');
 
     test('returns a selected photo from the camera', () async {
       final service = FakePhotoPickerService(
-        cameraResults: [
-          const PhotoPickerResult.selected(photo),
-        ],
+        cameraResults: [const PhotoPickerResult.selected(photo)],
       );
 
       final result = await service.pickFromCamera();
@@ -26,9 +21,7 @@ void main() {
 
     test('returns a selected photo from the gallery', () async {
       final service = FakePhotoPickerService(
-        galleryResults: [
-          const PhotoPickerResult.selected(photo),
-        ],
+        galleryResults: [const PhotoPickerResult.selected(photo)],
       );
 
       final result = await service.pickFromGallery();
@@ -58,9 +51,7 @@ void main() {
 
     test('returns permission denied result', () async {
       final service = FakePhotoPickerService(
-        cameraResults: [
-          const PhotoPickerResult.permissionDenied(),
-        ],
+        cameraResults: [const PhotoPickerResult.permissionDenied()],
       );
 
       final result = await service.pickFromCamera();
@@ -70,9 +61,7 @@ void main() {
 
     test('returns permanently denied result', () async {
       final service = FakePhotoPickerService(
-        cameraResults: [
-          const PhotoPickerResult.permanentlyDenied(),
-        ],
+        cameraResults: [const PhotoPickerResult.permanentlyDenied()],
       );
 
       final result = await service.pickFromCamera();
@@ -82,9 +71,7 @@ void main() {
 
     test('returns picker errors', () async {
       final service = FakePhotoPickerService(
-        galleryResults: [
-          const PhotoPickerResult.error('Gallery unavailable'),
-        ],
+        galleryResults: [const PhotoPickerResult.error('Gallery unavailable')],
       );
 
       final result = await service.pickFromGallery();

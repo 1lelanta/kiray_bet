@@ -2,10 +2,7 @@
 ///
 /// The path points to the local image file.
 class PickedPhoto {
-  const PickedPhoto({
-    required this.path,
-    required this.name,
-  });
+  const PickedPhoto({required this.path, required this.name});
 
   final String path;
   final String name;
@@ -33,23 +30,17 @@ class PhotoPickerResult {
   final String? errorMessage;
 
   const PhotoPickerResult.selected(PickedPhoto photo)
-      : this._(
-          status: PhotoPickerStatus.selected,
-          photo: photo,
-        );
+    : this._(status: PhotoPickerStatus.selected, photo: photo);
 
   const PhotoPickerResult.cancelled()
-      : this._(status: PhotoPickerStatus.cancelled);
+    : this._(status: PhotoPickerStatus.cancelled);
 
   const PhotoPickerResult.permissionDenied()
-      : this._(status: PhotoPickerStatus.permissionDenied);
+    : this._(status: PhotoPickerStatus.permissionDenied);
 
   const PhotoPickerResult.permanentlyDenied()
-      : this._(status: PhotoPickerStatus.permanentlyDenied);
+    : this._(status: PhotoPickerStatus.permanentlyDenied);
 
   const PhotoPickerResult.error(String message)
-      : this._(
-          status: PhotoPickerStatus.error,
-          errorMessage: message,
-        );
+    : this._(status: PhotoPickerStatus.error, errorMessage: message);
 }
