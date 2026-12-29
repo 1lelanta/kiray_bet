@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n.dart';
 import '../../../profile/presentation/providers/app_settings_provider.dart';
 import '../../domain/listing.dart';
 import '../../domain/listing_filter.dart';
@@ -43,12 +44,40 @@ final listingFilterProvider =
       ListingFilterController.new,
     );
 
+class ListingSearchQueryNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void update(String query) => state = query;
+
+  void clear() => state = '';
+}
+
+final listingSearchQueryProvider =
+    NotifierProvider<ListingSearchQueryNotifier, String>(
+      ListingSearchQueryNotifier.new,
+    );
+
 final filteredListingsProvider = FutureProvider<List<Listing>>((ref) async {
   final listings = await ref.watch(allListingsProvider.future);
   final filter = ref.watch(listingFilterProvider);
+  final query = ref.watch(listingSearchQueryProvider).trim().toLowerCase();
   final result = listings.where((listing) {
     if (listing.status != ListingStatus.available) {
       return false;
+    }
+    if (query.isNotEmpty) {
+      final searchable = [
+        listing.title,
+        listing.subCity,
+        listing.neighbourhood,
+        L10n.localizedListingTitle(listing),
+        L10n.localizedSubCity(listing.subCity),
+        L10n.localizedNeighbourhood(listing.neighbourhood),
+      ].join(' ').toLowerCase();
+      if (!searchable.contains(query)) {
+        return false;
+      }
     }
     if (filter.subCity != null && listing.subCity != filter.subCity) {
       return false;
