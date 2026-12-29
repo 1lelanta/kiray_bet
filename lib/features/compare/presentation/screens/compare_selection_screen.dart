@@ -17,11 +17,7 @@ import '../providers/compare_providers.dart';
 class CompareSelectionScreen extends ConsumerWidget {
   const CompareSelectionScreen({super.key});
 
-  void _toggleListing(
-    BuildContext context,
-    WidgetRef ref,
-    String listingId,
-  ) {
+  void _toggleListing(BuildContext context, WidgetRef ref, String listingId) {
     final result = ref
         .read(compareSelectionProvider.notifier)
         .toggle(listingId);

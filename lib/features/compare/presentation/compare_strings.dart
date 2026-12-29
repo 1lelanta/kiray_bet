@@ -21,8 +21,7 @@ abstract final class CompareStrings {
     'You can compare up to 3 houses at a time.',
   );
   static String get clear => L10n.text('compare.clear', 'Clear');
-  static String get compareNow =>
-      L10n.text('compare.compareNow', 'Compare');
+  static String get compareNow => L10n.text('compare.compareNow', 'Compare');
   static String get needAtLeastTwo => L10n.text(
     'compare.needAtLeastTwo',
     'Choose at least 2 listings to compare.',
@@ -43,7 +42,8 @@ abstract final class CompareStrings {
   static String get none => L10n.text('compare.none', 'None');
   static String get lowestRent =>
       L10n.text('compare.lowestRent', 'Lowest rent');
-  static String monthsCount(int months) =>
-      L10n.text('compare.monthsCount', '{months} mo')
-          .replaceAll('{months}', '$months');
+  static String monthsCount(int months) => L10n.text(
+    'compare.monthsCount',
+    '{months} mo',
+  ).replaceAll('{months}', '$months');
 }

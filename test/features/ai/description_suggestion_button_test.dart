@@ -97,55 +97,54 @@ void main() {
     },
   );
 
-  testWidgets(
-    'cloud generator asks consent once; declining sends nothing',
-    (tester) async {
-      final controller = TextEditingController(text: 'My text');
-      addTearDown(controller.dispose);
+  testWidgets('cloud generator asks consent once; declining sends nothing', (
+    tester,
+  ) async {
+    final controller = TextEditingController(text: 'My text');
+    addTearDown(controller.dispose);
 
-      final fake = _FakeDescriptionGenerator(
-        sendsDataOffDevice: true,
-        onGenerate: (_) async => GeneratedDescription(
-          text: 'Cloud draft text.',
-          source: DescriptionSource.cloudApi,
-          model: 'proxy-v1',
-          generatedAt: DateTime.utc(2026, 12, 28),
-        ),
-      );
+    final fake = _FakeDescriptionGenerator(
+      sendsDataOffDevice: true,
+      onGenerate: (_) async => GeneratedDescription(
+        text: 'Cloud draft text.',
+        source: DescriptionSource.cloudApi,
+        model: 'proxy-v1',
+        generatedAt: DateTime.utc(2026, 12, 28),
+      ),
+    );
 
-      await tester.pumpWidget(_host(generator: fake, controller: controller));
-      await tester.tap(find.byKey(const Key('ai-draft-description-button')));
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(_host(generator: fake, controller: controller));
+    await tester.tap(find.byKey(const Key('ai-draft-description-button')));
+    await tester.pumpAndSettle();
 
-      // First attempt: decline consent.
-      await tester.tap(find.byKey(const Key('ai-generate-button')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('ai-consent-dialog')), findsOneWidget);
+    // First attempt: decline consent.
+    await tester.tap(find.byKey(const Key('ai-generate-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('ai-consent-dialog')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('ai-consent-decline')));
-      await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ai-consent-decline')));
+    await tester.pumpAndSettle();
 
-      expect(fake.callCount, 0);
-      expect(find.text(AiStrings.consentDeclinedNotice), findsOneWidget);
-      expect(controller.text, 'My text');
+    expect(fake.callCount, 0);
+    expect(find.text(AiStrings.consentDeclinedNotice), findsOneWidget);
+    expect(controller.text, 'My text');
 
-      // Second attempt: accept consent.
-      await tester.tap(find.byKey(const Key('ai-generate-button')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('ai-consent-accept')));
-      await tester.pumpAndSettle();
+    // Second attempt: accept consent.
+    await tester.tap(find.byKey(const Key('ai-generate-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ai-consent-accept')));
+    await tester.pumpAndSettle();
 
-      expect(fake.callCount, 1);
-      expect(find.text('Cloud draft text.'), findsOneWidget);
+    expect(fake.callCount, 1);
+    expect(find.text('Cloud draft text.'), findsOneWidget);
 
-      // Regenerating inside the same sheet does not re-prompt.
-      await tester.tap(find.byKey(const Key('ai-generate-button')));
-      await tester.pumpAndSettle();
+    // Regenerating inside the same sheet does not re-prompt.
+    await tester.tap(find.byKey(const Key('ai-generate-button')));
+    await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('ai-consent-dialog')), findsNothing);
-      expect(fake.callCount, 2);
-    },
-  );
+    expect(find.byKey(const Key('ai-consent-dialog')), findsNothing);
+    expect(fake.callCount, 2);
+  });
 
   testWidgets('handles timeout, refused, and invalid responses gracefully', (
     tester,

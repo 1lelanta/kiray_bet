@@ -229,7 +229,11 @@ void main() {
         );
 
         await tester.pumpWidget(const SizedBox.shrink());
-        await _pumpWithTheme(tester, const ListingsScreen(), authRepo: authRepo);
+        await _pumpWithTheme(
+          tester,
+          const ListingsScreen(),
+          authRepo: authRepo,
+        );
         for (final tooltip in [
           CompareStrings.title,
           ListingStrings.refresh,
@@ -275,12 +279,7 @@ void main() {
     ];
 
     for (final screen in screens) {
-      await _pumpWithTheme(
-        tester,
-        screen,
-        textScale: 1.8,
-        authRepo: authRepo,
-      );
+      await _pumpWithTheme(tester, screen, textScale: 1.8, authRepo: authRepo);
       expect(tester.takeException(), isNull);
     }
   });

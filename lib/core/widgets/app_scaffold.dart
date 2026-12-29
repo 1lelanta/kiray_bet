@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 /// A scaffold with consistent page padding and optional app bar actions.
@@ -23,16 +22,8 @@ class AppScaffold extends StatelessWidget {
     return Scaffold(
       appBar: title == null
           ? null
-          : AppBar(
-              title: Text(title!),
-              actions: actions,
-            ),
-      body: body == null
-          ? null
-          : Padding(
-              padding: padding,
-              child: body,
-            ),
+          : AppBar(title: Text(title!), actions: actions),
+      body: body == null ? null : Padding(padding: padding, child: body),
       floatingActionButton: floatingActionButton,
     );
   }

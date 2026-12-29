@@ -244,9 +244,6 @@ Future<void> _enterField(
 
 Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
-  await Scrollable.ensureVisible(
-    tester.element(finder),
-    alignment: 0.5,
-  );
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pumpAndSettle();
 }

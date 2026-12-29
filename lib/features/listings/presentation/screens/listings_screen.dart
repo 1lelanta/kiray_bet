@@ -69,10 +69,7 @@ class ListingsScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            if (offline) ...[
-              const OfflineBanner(),
-              const SizedBox(height: 8),
-            ],
+            if (offline) ...[const OfflineBanner(), const SizedBox(height: 8)],
             if (count > 0) ...[
               _ActiveFilterStrip(filter: filter),
               const SizedBox(height: 12),

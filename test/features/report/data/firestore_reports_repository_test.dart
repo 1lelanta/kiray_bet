@@ -41,14 +41,17 @@ void main() {
     expect(reports.single.resolved, isFalse);
   });
 
-  test('refuses a second open report from the same user for a listing', () async {
-    await repository.submit(_report());
+  test(
+    'refuses a second open report from the same user for a listing',
+    () async {
+      await repository.submit(_report());
 
-    await expectLater(
-      repository.submit(_report(id: 'report-2')),
-      throwsA(isA<StateError>()),
-    );
-  });
+      await expectLater(
+        repository.submit(_report(id: 'report-2')),
+        throwsA(isA<StateError>()),
+      );
+    },
+  );
 
   test('allows other users to report the same listing', () async {
     await repository.submit(_report());
