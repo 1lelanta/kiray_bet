@@ -10,6 +10,10 @@ import 'package:kiray_bet/features/authentication/data/in_memory_authentication_
 import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/selected_language_provider.dart';
 import 'package:kiray_bet/features/compare/presentation/screens/compare_selection_screen.dart';
+import 'package:kiray_bet/features/listings/presentation/listing_strings.dart';
+import 'package:kiray_bet/features/listings/presentation/screens/listing_detail_screen.dart';
+import 'package:kiray_bet/features/listings/presentation/screens/listing_map_screen.dart';
+import 'package:kiray_bet/features/listings/presentation/widgets/listing_card.dart';
 import 'package:kiray_bet/features/onboarding/data/in_memory_onboarding_repository.dart';
 import 'package:kiray_bet/features/onboarding/presentation/providers/onboarding_providers.dart';
 
@@ -61,6 +65,36 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CompareSelectionScreen), findsOneWidget);
+  });
+
+  testWidgets('opening a map listing shows that listing details', (
+    tester,
+  ) async {
+    final harness = await _pumpAsRole(tester, 'tenant@kiray.demo');
+    addTearDown(() => _disposeHarness(tester, harness));
+
+    final router = harness.container.read(appRouterProvider);
+    router.go(RoutePaths.listingMap);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ListingMapScreen), findsOneWidget);
+    final listingCard = tester.widget<ListingCard>(
+      find.byType(ListingCard).first,
+    );
+    final title = L10n.localizedListingTitle(listingCard.listing);
+    expect(find.text(title), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ListingCard).first,
+        matching: find.text(title),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ListingDetailScreen), findsOneWidget);
+    expect(find.text(title), findsOneWidget);
+    expect(find.text(ListingStrings.notFound), findsNothing);
   });
 
   testWidgets('owner sees four role tabs in the required order', (

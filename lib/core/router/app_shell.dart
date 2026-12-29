@@ -10,8 +10,8 @@ import '../../features/report/presentation/moderation_strings.dart';
 import '../localization/common_strings.dart';
 
 abstract final class _BranchIndexes {
-  static const listings = 0;
-  static const map = 1;
+  static const map = 0;
+  static const listings = 1;
   static const favorites = 2;
   static const viewingRequests = 3;
   static const myListings = 4;
