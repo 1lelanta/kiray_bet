@@ -3,24 +3,170 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kiray_bet/core/constants/demo_ids.dart';
+import 'package:kiray_bet/features/listings/data/fake_photo_picker_service.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_listing_repository.dart';
-import 'package:kiray_bet/features/listings/presentation/screens/listing_detail_screen.dart';
+import 'package:kiray_bet/features/listings/domain/picked_photo.dart';
 import 'package:kiray_bet/features/listings/presentation/listing_strings.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/listing_data_providers.dart';
+import 'package:kiray_bet/features/listings/presentation/providers/photo_picker_providers.dart';
+import 'package:kiray_bet/features/listings/presentation/screens/listing_detail_screen.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listing_form_screen.dart';
+import 'package:kiray_bet/features/listings/data/fake_location_service.dart';
+import 'package:kiray_bet/features/listings/domain/location_coordinates.dart';
+import 'package:kiray_bet/features/listings/domain/location_result.dart';
+import 'package:kiray_bet/features/listings/presentation/providers/location_providers.dart';
+
+FakePhotoPickerService _fakePhotoPicker() {
+  return FakePhotoPickerService(
+    galleryResults: [
+      PhotoPickerResult.selected(
+        const PickedPhoto(
+          path: '/test/listing_photo.jpg',
+          name: 'listing_photo.jpg',
+        ),
+      ),
+    ],
+  );
+}
 
 void main() {
-  testWidgets('add form shows required-field validation', (tester) async {
+  testWidgets('GPS fills the latitude and longitude fields', (tester) async {
+    final locationService = FakeLocationService(
+      results: [
+        LocationResult.success(
+          LocationCoordinates(latitude: 9.01, longitude: 38.76),
+        ),
+      ],
+    );
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+          locationServiceProvider.overrideWith((ref) => locationService),
         ],
         child: MaterialApp(home: ListingFormScreen()),
       ),
     );
 
-    await _scrollTo(tester, find.byKey(Key(ListingStrings.saveListing)));
+    await tester.pumpAndSettle();
+
+    final gpsButton = find.byKey(
+      const ValueKey('form-use-current-location-button'),
+    );
+
+    await _scrollTo(tester, gpsButton);
+    await tester.tap(gpsButton);
+    await tester.pumpAndSettle();
+
+    final latitudeField = tester.widget<TextFormField>(
+      find.byKey(Key(ListingStrings.latitude)),
+    );
+    final longitudeField = tester.widget<TextFormField>(
+      find.byKey(Key(ListingStrings.longitude)),
+    );
+
+    expect(latitudeField.controller?.text, '9.01');
+    expect(longitudeField.controller?.text, '38.76');
+    expect(locationService.getCurrentLocationCalls, 1);
+  });
+
+  testWidgets('GPS permission denial keeps manual coordinate entry available', (
+    tester,
+  ) async {
+    final locationService = FakeLocationService(
+      results: [LocationResult.permissionDenied()],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+          locationServiceProvider.overrideWith((ref) => locationService),
+        ],
+        child: MaterialApp(home: ListingFormScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    final gpsButton = find.byKey(
+      const ValueKey('form-use-current-location-button'),
+    );
+
+    await _scrollTo(tester, gpsButton);
+    await tester.tap(gpsButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text(ListingStrings.locationPermissionDenied), findsOneWidget);
+
+    await _enterField(tester, ListingStrings.latitude, '9.02');
+    await _enterField(tester, ListingStrings.longitude, '38.77');
+
+    final latitudeField = tester.widget<TextFormField>(
+      find.byKey(Key(ListingStrings.latitude)),
+    );
+    final longitudeField = tester.widget<TextFormField>(
+      find.byKey(Key(ListingStrings.longitude)),
+    );
+
+    expect(latitudeField.controller?.text, '9.02');
+    expect(longitudeField.controller?.text, '38.77');
+  });
+
+  testWidgets('permanently denied GPS permission offers app settings', (
+    tester,
+  ) async {
+    final locationService = FakeLocationService(
+      results: [LocationResult.permanentlyDenied()],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+          locationServiceProvider.overrideWith((ref) => locationService),
+        ],
+        child: MaterialApp(home: ListingFormScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    final gpsButton = find.byKey(
+      const ValueKey('form-use-current-location-button'),
+    );
+
+    await _scrollTo(tester, gpsButton);
+    await tester.tap(gpsButton);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(ListingStrings.locationPermissionPermanentlyDenied),
+      findsOneWidget,
+    );
+    expect(find.text('Open settings'), findsOneWidget);
+
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
+
+    expect(locationService.openAppSettingsCalls, 1);
+  });
+  testWidgets('add form shows required-field validation', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+        ],
+        child: MaterialApp(home: ListingFormScreen()),
+      ),
+    );
+
+    await _scrollToBottom(tester);
     await tester.tap(find.byKey(Key(ListingStrings.saveListing)));
     await tester.pumpAndSettle();
 
@@ -34,38 +180,54 @@ void main() {
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(home: ListingFormScreen()),
       ),
     );
+
     await _fillRequiredFields(tester);
 
+    // Enter an invalid latitude.
     await _enterField(tester, ListingStrings.latitude, '10');
-    await _scrollTo(tester, find.byKey(Key(ListingStrings.saveListing)));
+
+    // Submit the form.
+    await _scrollToBottom(tester);
     await tester.tap(find.byKey(Key(ListingStrings.saveListing)));
     await tester.pumpAndSettle();
+
+    // The invalid coordinate should display an error.
     await _scrollTo(tester, find.byKey(Key(ListingStrings.latitude)));
     await tester.pumpAndSettle();
+
     expect(find.text(ListingStrings.coordinateError), findsOneWidget);
 
+    // Correct the latitude.
     await _enterField(tester, ListingStrings.latitude, '8.995');
-    await _scrollTo(tester, find.byKey(Key(ListingStrings.saveListing)));
+
+    // Submit again. The missing photo should now be reported.
+    await _scrollToBottom(tester);
     await tester.tap(find.byKey(Key(ListingStrings.saveListing)));
     await tester.pumpAndSettle();
+
     expect(find.text(ListingStrings.photoRequired), findsOneWidget);
   });
 
-  testWidgets('add form creates a placeholder photo reference', (tester) async {
+  testWidgets('add form adds a selected gallery photo', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(home: ListingFormScreen()),
       ),
     );
+
     await _fillRequiredFields(tester);
-    final addPhotoButton = find.byKey(Key(ListingStrings.addPhoto));
+
+    final addPhotoButton = find.byKey(Key(ListingStrings.chooseFromGallery));
+
     await _scrollTo(tester, addPhotoButton);
     await tester.tap(addPhotoButton);
     await tester.pumpAndSettle();
@@ -80,12 +242,13 @@ void main() {
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(home: ListingFormScreen()),
       ),
     );
 
-    final addPhotoButton = find.byKey(Key(ListingStrings.addPhoto));
+    final addPhotoButton = find.byKey(Key(ListingStrings.chooseFromGallery));
 
     await _scrollTo(tester, addPhotoButton);
     await tester.tap(addPhotoButton);
@@ -109,12 +272,14 @@ void main() {
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(
           home: ListingFormScreen(listingId: 'unknown-listing'),
         ),
       ),
     );
+
     await tester.pumpAndSettle();
 
     expect(find.text(ListingStrings.notFound), findsOneWidget);
@@ -125,19 +290,26 @@ void main() {
       ProviderScope(
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(home: ListingFormScreen(listingId: 'bole-02')),
       ),
     );
+
     await tester.pumpAndSettle();
 
     expect(find.text(ListingStrings.editListing), findsOneWidget);
+
     await _scrollTo(tester, find.byKey(Key(ListingStrings.title)));
+
     final titleField = tester.widget<TextFormField>(
       find.byKey(Key(ListingStrings.title)),
     );
+
     expect(titleField.controller?.text, '3 bedroom home in Old Airport');
+
     await _scrollTo(tester, find.byKey(Key(ListingStrings.status)));
+
     expect(find.text(ListingStrings.status), findsOneWidget);
   });
 
@@ -145,6 +317,7 @@ void main() {
     tester,
   ) async {
     final repository = InMemoryListingRepository();
+
     final router = GoRouter(
       initialLocation: '/listings/bole-02/edit',
       routes: [
@@ -162,6 +335,7 @@ void main() {
         ),
       ],
     );
+
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
@@ -169,24 +343,31 @@ void main() {
         overrides: [
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
           listingRepositoryProvider.overrideWith((ref) => repository),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp.router(routerConfig: router),
       ),
     );
+
     await tester.pumpAndSettle();
 
     await _scrollTo(tester, find.byKey(Key(ListingStrings.title)));
+
     await tester.enterText(
       find.byKey(Key(ListingStrings.title)),
       'Updated listing title',
     );
+
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    await _scrollTo(tester, find.byKey(Key(ListingStrings.saveListing)));
+
+    await _scrollToBottom(tester);
+
     await tester.tap(find.byKey(Key(ListingStrings.saveListing)));
     await tester.pumpAndSettle();
 
     expect(find.text('Updated listing title'), findsOneWidget);
+
     expect(
       (await repository.getListingById('bole-02'))?.title,
       'Updated listing title',
@@ -201,10 +382,12 @@ void main() {
           listingRepositoryProvider.overrideWith(
             (ref) => InMemoryListingRepository(),
           ),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
         ],
         child: MaterialApp(home: ListingFormScreen(listingId: 'bole-02')),
       ),
     );
+
     await tester.pumpAndSettle();
 
     expect(find.text(ListingStrings.signInRequired), findsOneWidget);
@@ -213,7 +396,7 @@ void main() {
 }
 
 Future<void> _fillRequiredFields(WidgetTester tester) async {
-  var values = <String, String>{
+  final values = <String, String>{
     ListingStrings.title: 'Sunny apartment',
     ListingStrings.monthlyRent: '24000',
     ListingStrings.depositMonths: '2',
@@ -223,6 +406,7 @@ Future<void> _fillRequiredFields(WidgetTester tester) async {
     ListingStrings.neighbourhood: 'Bole Atlas',
     ListingStrings.address: 'Bole Atlas, Addis Ababa',
   };
+
   for (final entry in values.entries) {
     await _enterField(tester, entry.key, entry.value);
   }
@@ -234,16 +418,39 @@ Future<void> _enterField(
   String value,
 ) async {
   final field = find.byKey(Key(label));
+
   await tester.scrollUntilVisible(
     field,
     250,
     scrollable: find.byType(Scrollable).first,
   );
+
   await tester.enterText(field, value);
 }
 
 Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
-  await tester.pumpAndSettle();
+  tester.testTextInput.hide();
+  await tester.pump();
+
   await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+
+  await tester.pumpAndSettle();
+}
+
+Future<void> _scrollToBottom(WidgetTester tester) async {
+  tester.testTextInput.hide();
+  await tester.pump();
+
+  final scrollable = find
+      .descendant(
+        of: find.byType(SingleChildScrollView),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+
+  final state = tester.state<ScrollableState>(scrollable);
+
+  state.position.jumpTo(state.position.maxScrollExtent);
+
   await tester.pumpAndSettle();
 }

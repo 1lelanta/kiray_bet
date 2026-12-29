@@ -75,22 +75,70 @@ abstract final class ListingStrings {
   static String get address => L10n.text('listing.address', "Address");
   static String get status => L10n.text('listing.status', "Availability");
   static String get photos => L10n.text('listing.photos', "Photos");
-  static String get addPhoto =>
-      L10n.text('listing.addPhoto', "Add placeholder photo");
+  static String get addPhoto => L10n.text('listing.addPhoto', "Add photo");
+  static String get takePhoto => L10n.text('listing.takePhoto', "Take a photo");
+  static String get chooseFromGallery =>
+      L10n.text('listing.chooseFromGallery', "Choose from gallery");
+  static String get cameraPermissionDenied => L10n.text(
+    'listing.cameraPermissionDenied',
+    "Camera permission was denied. Please allow camera access to take a photo.",
+  );
+  static String get cameraPermissionPermanentlyDenied => L10n.text(
+    'listing.cameraPermissionPermanentlyDenied',
+    "Camera permission is permanently denied. Open settings to allow camera access.",
+  );
+  static String get openSettings =>
+      L10n.text('listing.openSettings', "Open settings");
+  static String get photoPickerError => L10n.text(
+    'listing.photoPickerError',
+    "Could not select the photo. Please try again.",
+  );
+  static String get photoRequired =>
+      L10n.text('listing.photoRequired', "Add at least one photo.");
   static String get saveListing =>
       L10n.text('listing.saveListing', "Save listing");
   static String get required =>
       L10n.text('listing.required', "This field is required.");
   static String get invalidNumber =>
       L10n.text('listing.invalidNumber', "Enter a valid non-negative number.");
-  static String get photoRequired =>
-      L10n.text('listing.photoRequired', "Add at least one photo placeholder.");
   static String get signInRequired => L10n.text(
     'listing.signInRequired',
     "Sign in is required for this action.",
   );
   static List<String> get subCities =>
       L10n.list('listing.subCities', L10n.englishSubCities);
+  static String get useCurrentLocation =>
+      L10n.text('listing.useCurrentLocation', "Use my current location");
+
+  static String get nearMe => L10n.text('listing.nearMe', "Near me");
+
+  static String get locationPermissionDenied => L10n.text(
+    'listing.locationPermissionDenied',
+    "Location permission was denied. You can enter the coordinates manually.",
+  );
+
+  static String get locationPermissionPermanentlyDenied => L10n.text(
+    'listing.locationPermissionPermanentlyDenied',
+    "Location permission is permanently denied. Open settings to allow location access.",
+  );
+
+  static String get locationServicesDisabled => L10n.text(
+    'listing.locationServicesDisabled',
+    "Location services are disabled. Enable them or enter the coordinates manually.",
+  );
+
+  static String get enableLocationServices =>
+      L10n.text('listing.enableLocationServices', "Enable location services");
+
+  static String get locationTimeout => L10n.text(
+    'listing.locationTimeout',
+    "Getting your location took too long. Please retry or enter the coordinates manually.",
+  );
+
+  static String get locationError => L10n.text(
+    'listing.locationError',
+    "Could not get your location. Please try again or enter the coordinates manually.",
+  );
   static String get myListings =>
       L10n.text('listing.myListings', "My listings");
   static String get noOwnerListings => L10n.text(

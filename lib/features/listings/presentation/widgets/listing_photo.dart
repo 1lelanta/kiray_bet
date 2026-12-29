@@ -1,8 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../listing_strings.dart';
 
-/// Displays a listing photo with a theme-aware fallback and semantic label.
 class ListingPhoto extends StatelessWidget {
   const ListingPhoto({
     super.key,
@@ -19,37 +20,88 @@ class ListingPhoto extends StatelessWidget {
   final BoxFit fit;
   final String? semanticLabel;
 
-  bool get _hasValidUrl {
-    final uri = Uri.tryParse(photoUrl?.trim() ?? '');
+  String? get _photoPath {
+    final path = photoUrl?.trim();
+
+    if (path == null || path.isEmpty) {
+      return null;
+    }
+
+    return path;
+  }
+
+  Uri? get _uri {
+    final path = _photoPath;
+    if (path == null) return null;
+
+    return Uri.tryParse(path);
+  }
+
+  bool get _isNetworkImage {
+    final uri = _uri;
 
     return uri != null &&
         (uri.scheme == 'http' || uri.scheme == 'https') &&
         uri.host.isNotEmpty;
   }
 
+  bool get _isLocalImage {
+    final path = _photoPath;
+    final uri = _uri;
+
+    if (path == null || uri == null) return false;
+
+    // Windows paths, for example C:\Users\...\photo.png
+    final isWindowsPath = RegExp(r'^[a-zA-Z]:[\\/]').hasMatch(path);
+
+    return uri.scheme.isEmpty || uri.scheme == 'file' || isWindowsPath;
+  }
+
   @override
   Widget build(BuildContext context) {
     final label = semanticLabel ?? ListingStrings.photoLabel;
-    if (!_hasValidUrl) {
-      return _fallback(context, label);
+
+    if (_isNetworkImage) {
+      return Semantics(
+        image: true,
+        label: label,
+        child: Image.network(
+          _photoPath!,
+          width: width,
+          height: height,
+          fit: fit,
+          excludeFromSemantics: true,
+          errorBuilder: (context, error, stackTrace) =>
+              _fallback(context, label),
+        ),
+      );
     }
 
-    return Semantics(
-      image: true,
-      label: label,
-      child: Image.network(
-        photoUrl!.trim(),
-        width: width,
-        height: height,
-        fit: fit,
-        excludeFromSemantics: true,
-        errorBuilder: (context, error, stackTrace) => _fallback(context, label),
-      ),
-    );
+    if (_isLocalImage) {
+      final uri = _uri!;
+      final file = uri.scheme == 'file' ? File.fromUri(uri) : File(_photoPath!);
+
+      return Semantics(
+        image: true,
+        label: label,
+        child: Image.file(
+          file,
+          width: width,
+          height: height,
+          fit: fit,
+          excludeFromSemantics: true,
+          errorBuilder: (context, error, stackTrace) =>
+              _fallback(context, label),
+        ),
+      );
+    }
+
+    return _fallback(context, label);
   }
 
   Widget _fallback(BuildContext context, String label) {
     final colorScheme = Theme.of(context).colorScheme;
+
     return Semantics(
       image: true,
       label: label,

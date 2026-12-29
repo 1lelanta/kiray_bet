@@ -84,6 +84,19 @@ class L10n {
   };
   static const Map<String, String> _am = {
     'authentication.appName': 'ኪራይ ቤት',
+    "listing.useCurrentLocation": "የአሁኑን አካባቢዬን ተጠቀም",
+    "listing.nearMe": "በአቅራቢያዬ",
+    "listing.locationPermissionDenied":
+        "የአካባቢ ፈቃድ ተከልክሏል። አስተባባሪዎቹን በእጅ ማስገባት ይችላሉ።",
+    "listing.locationPermissionPermanentlyDenied":
+        "የአካባቢ ፈቃድ በቋሚነት ተከልክሏል። ፈቃዱን ለመፍቀድ የመተግበሪያውን ቅንብሮች ይክፈቱ።",
+    "listing.locationServicesDisabled":
+        "የአካባቢ አገልግሎት ተዘግቷል። ያብሩት ወይም አስተባባሪዎቹን በእጅ ያስገቡ።",
+    "listing.enableLocationServices": "የአካባቢ አገልግሎትን አብራ",
+    "listing.locationTimeout":
+        "አካባቢዎን ለማግኘት ብዙ ጊዜ ወስዷል። እንደገና ይሞክሩ ወይም አስተባባሪዎቹን በእጅ ያስገቡ።",
+    "listing.locationError":
+        "አካባቢዎን ማግኘት አልተቻለም። እንደገና ይሞክሩ ወይም አስተባባሪዎቹን በእጅ ያስገቡ።",
     "authentication.splashTitle": "ቀጣዩን ቤትዎን ያግኙ",
     "authentication.splashMessage": "ለመቀጠል ቋንቋ ይምረጡ።",
     "authentication.continueLabel": "ቀጥል",
@@ -169,11 +182,18 @@ class L10n {
     "listing.address": "አድራሻ",
     "listing.status": "የመኖሪያ ሁኔታ",
     "listing.photos": "ፎቶዎች",
-    "listing.addPhoto": "ምሳሌ ፎቶ ይጨምሩ",
+    "listing.addPhoto": "ፎቶ ያክሉ",
+    "listing.takePhoto": "ፎቶ ያንሱ",
+    "listing.chooseFromGallery": "ከፎቶ ማዕከል ይምረጡ",
+    "listing.cameraPermissionDenied": "ፎቶ ለማንሳት የካሜራ ፈቃድ አልተሰጠም።",
+    "listing.cameraPermissionPermanentlyDenied":
+        "የካሜራ ፈቃድ በቋሚነት ተከልክሏል። ፈቃዱን ለመስጠት ቅንብሮችን ይክፈቱ።",
+    "listing.openSettings": "ቅንብሮችን ይክፈቱ",
+    "listing.photoPickerError": "ፎቶውን መምረጥ አልተቻለም። እንደገና ይሞክሩ።",
+    "listing.photoRequired": "ቢያንስ አንድ ፎቶ ያክሉ።",
     "listing.saveListing": "ቤቱን ያስቀምጡ",
     "listing.required": "ይህን መስክ መሙላት ያስፈልጋል።",
     "listing.invalidNumber": "ትክክለኛ ዜሮ ወይም ከዚያ በላይ ቁጥር ያስገቡ።",
-    "listing.photoRequired": "ቢያንስ አንድ ምሳሌ ፎቶ ይጨምሩ።",
     "listing.signInRequired": "ለዚህ ተግባር መግባት ያስፈልጋል።",
     "listing.myListings": "የእኔ ቤቶች",
     "listing.noOwnerListings": "እስካሁን ምንም ቤት አላስታወቁም።",

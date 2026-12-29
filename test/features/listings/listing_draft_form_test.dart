@@ -14,6 +14,22 @@ import 'package:kiray_bet/features/listings/presentation/listing_strings.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/listing_data_providers.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/listing_draft_providers.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listing_form_screen.dart';
+import 'package:kiray_bet/features/listings/data/fake_photo_picker_service.dart';
+import 'package:kiray_bet/features/listings/domain/picked_photo.dart';
+import 'package:kiray_bet/features/listings/presentation/providers/photo_picker_providers.dart';
+
+FakePhotoPickerService _fakePhotoPicker() {
+  return FakePhotoPickerService(
+    galleryResults: [
+      PhotoPickerResult.selected(
+        const PickedPhoto(
+          path: '/test/listing_photo.jpg',
+          name: 'listing_photo.jpg',
+        ),
+      ),
+    ],
+  );
+}
 
 class _FailingListingRepository extends InMemoryListingRepository {
   @override
@@ -77,6 +93,7 @@ Future<void> _pumpForm(
         listingRepositoryProvider.overrideWithValue(
           listings ?? InMemoryListingRepository(),
         ),
+        photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
       ],
       child: MaterialApp.router(routerConfig: router),
     ),
@@ -130,7 +147,7 @@ Future<void> _fillValidListing(WidgetTester tester) async {
   for (final entry in values.entries) {
     await _enterField(tester, entry.key, entry.value);
   }
-  await _tapVisible(tester, find.byKey(Key(ListingStrings.addPhoto)));
+  await _tapVisible(tester, find.byKey(Key(ListingStrings.chooseFromGallery)));
 }
 
 void main() {

@@ -33,6 +33,9 @@ Future<void> _pumpWithTheme(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        listingRepositoryProvider.overrideWithValue(
+          InMemoryListingRepository(),
+        ),
         if (authRepo != null)
           authenticationRepositoryProvider.overrideWithValue(authRepo),
       ],
