@@ -131,6 +131,25 @@ void main() {
     });
   });
 
+  group('DriftListingDraftRepository load failures', () {
+    test('reports a malformed stored draft payload', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db
+          .into(db.listingDrafts)
+          .insert(
+            ListingDraftsCompanion.insert(
+              ownerId: 'owner-1',
+              payload: '{not-json',
+              updatedAt: DateTime(2026, 12, 1),
+            ),
+          );
+      final repository = DriftListingDraftRepository(db.listingDraftsDao);
+
+      await expectLater(repository.load('owner-1'), throwsFormatException);
+    });
+  });
+
   group('production wiring', () {
     test('databaseOverrides makes Drift the draft repository', () {
       final db = AppDatabase(NativeDatabase.memory());
