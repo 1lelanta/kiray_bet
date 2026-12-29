@@ -31,12 +31,19 @@ void main() {
   test('gives every seeded listing to the given owner', () async {
     final firestore = FakeFirebaseFirestore();
 
-    await seedListingsIfEmpty(firestore, demoListings, ownerId: 'firebase-uid-7');
+    await seedListingsIfEmpty(
+      firestore,
+      demoListings,
+      ownerId: 'firebase-uid-7',
+    );
 
     final seeded = await FirestoreListingRepository(firestore).getAllListings();
 
     expect(seeded, hasLength(demoListings.length));
-    expect(seeded.every((listing) => listing.ownerId == 'firebase-uid-7'), isTrue);
+    expect(
+      seeded.every((listing) => listing.ownerId == 'firebase-uid-7'),
+      isTrue,
+    );
   });
 
   test('keeps the demo owner when no owner is given', () async {

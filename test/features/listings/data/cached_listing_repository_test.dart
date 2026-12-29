@@ -4,6 +4,7 @@ import 'package:kiray_bet/features/listings/data/in_memory_listing_repository.da
 import 'package:kiray_bet/features/listings/domain/listing.dart';
 
 import '../fake_listing_local_data_source.dart';
+
 import 'package:kiray_bet/features/listings/data/listing_local_data_source.dart';
 
 /// A remote source that can be switched off.
@@ -90,15 +91,18 @@ void main() {
       expect(reads, [false]);
     });
 
-    test('removes listings from the cache that the remote no longer has', () async {
-      await repository.getAllListings();
+    test(
+      'removes listings from the cache that the remote no longer has',
+      () async {
+        await repository.getAllListings();
 
-      remote = _FlakyRemote(initialListings: seeded.take(2).toList());
-      repository = CachedListingRepository(remote: remote, cache: cache);
-      await repository.getAllListings();
+        remote = _FlakyRemote(initialListings: seeded.take(2).toList());
+        repository = CachedListingRepository(remote: remote, cache: cache);
+        await repository.getAllListings();
 
-      expect(await cache.getCachedListings(), hasLength(2));
-    });
+        expect(await cache.getCachedListings(), hasLength(2));
+      },
+    );
 
     test('caches a listing that was read by ID', () async {
       final id = seeded.first.id;
@@ -129,7 +133,10 @@ void main() {
         ListingStatus.hidden,
       );
 
-      expect((await cache.getCachedListingById('created'))?.status, hidden.status);
+      expect(
+        (await cache.getCachedListingById('created'))?.status,
+        hidden.status,
+      );
     });
   });
 

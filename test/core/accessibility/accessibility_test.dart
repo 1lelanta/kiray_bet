@@ -6,6 +6,7 @@ import 'package:kiray_bet/core/theme/app_theme.dart';
 import 'package:kiray_bet/features/authentication/data/in_memory_authentication_repository.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
 import 'package:kiray_bet/features/authentication/presentation/screens/login_screen.dart';
+import 'package:kiray_bet/features/compare/presentation/compare_strings.dart';
 import 'package:kiray_bet/features/favorites/presentation/favorites_strings.dart';
 import 'package:kiray_bet/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_listing_repository.dart';
@@ -228,11 +229,14 @@ void main() {
         );
 
         await tester.pumpWidget(const SizedBox.shrink());
-        await _pumpWithTheme(tester, const ListingsScreen(), authRepo: authRepo);
+        await _pumpWithTheme(
+          tester,
+          const ListingsScreen(),
+          authRepo: authRepo,
+        );
         for (final tooltip in [
-          ListingStrings.map,
-          ListingStrings.myListings,
-          ListingStrings.viewingRequests,
+          CompareStrings.title,
+          ListingStrings.refresh,
           ListingStrings.filter,
         ]) {
           final action = find.byTooltip(tooltip);
@@ -275,12 +279,7 @@ void main() {
     ];
 
     for (final screen in screens) {
-      await _pumpWithTheme(
-        tester,
-        screen,
-        textScale: 1.8,
-        authRepo: authRepo,
-      );
+      await _pumpWithTheme(tester, screen, textScale: 1.8, authRepo: authRepo);
       expect(tester.takeException(), isNull);
     }
   });

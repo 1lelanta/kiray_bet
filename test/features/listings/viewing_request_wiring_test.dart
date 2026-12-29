@@ -34,9 +34,7 @@ void main() {
 
   test('with Firestore viewing requests use the Firestore repository', () {
     final container = ProviderContainer(
-      overrides: [
-        firestoreProvider.overrideWithValue(FakeFirebaseFirestore()),
-      ],
+      overrides: [firestoreProvider.overrideWithValue(FakeFirebaseFirestore())],
     );
     addTearDown(container.dispose);
 

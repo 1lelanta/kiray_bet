@@ -5,6 +5,11 @@ import '../domain/viewing_request.dart';
 abstract final class ListingStrings {
   static String get browse => L10n.text('listing.browse', "Browse rentals");
   static String get filter => L10n.text('listing.filter', "Filter and sort");
+  static String get refresh => L10n.text('listing.refresh', "Refresh");
+  static String get searchHint =>
+      L10n.text('listing.searchHint', "Search area or title...");
+  static String get clearSearch =>
+      L10n.text('listing.clearSearch', "Clear search");
   static String get clear => L10n.text('listing.clear', "Reset filters");
   static String get empty =>
       L10n.text('listing.empty', "No listings match these filters.");

@@ -52,6 +52,7 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
               : all.where((item) => item.subCity == _area).toList();
 
           return Column(
+            spacing: 12,
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -190,7 +191,7 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                           title: ListingStrings.empty,
                         ),
                       )
-                    : ListView.builder(
+                    : ListView.separated(
                         itemCount: listings.length,
                         itemBuilder: (context, index) {
                           return ListingCard(listing: listings[index]);

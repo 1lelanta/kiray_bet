@@ -14,6 +14,5 @@ abstract class Report with _$Report {
     required bool resolved,
   }) = _Report;
 
-  factory Report.fromJson(Map<String, dynamic> json) =>
-      _$ReportFromJson(json);
+  factory Report.fromJson(Map<String, dynamic> json) => _$ReportFromJson(json);
 }
