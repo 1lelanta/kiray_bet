@@ -11,7 +11,16 @@ class AppConfig {
   );
 
   static const String developmentApiBaseUrl = 'http://10.0.2.2:8080';
-  static const String firebaseEmulatorHost = '10.0.2.2';
+  static const String _configuredFirebaseEmulatorHost = String.fromEnvironment(
+    'FIREBASE_EMULATOR_HOST',
+  );
+  static String get firebaseEmulatorHost =>
+      firebaseEmulatorHostFor(_configuredFirebaseEmulatorHost);
+  static String firebaseEmulatorHostFor(String? configuredHost) {
+    final host = configuredHost?.trim() ?? '';
+    return host.isEmpty ? '10.0.2.2' : host;
+  }
+
   static const int firebaseAuthEmulatorPort = 9099;
   static const int firebaseFirestoreEmulatorPort = 8081;
 

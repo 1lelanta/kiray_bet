@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../ai/presentation/widgets/description_suggestion_button.dart';
 import '../../../../core/localization/state_strings.dart';
 import '../../../../core/widgets/async_value_view.dart';
 import '../../domain/listing.dart';
 import '../../domain/listing_draft.dart';
 import '../../domain/listing_draft_repository.dart';
+import '../../domain/listing_draft_values.dart';
 import '../../domain/location_result.dart';
 import '../../domain/picked_photo.dart';
 import '../listing_draft_strings.dart';
@@ -165,6 +167,15 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
               bathrooms: int.tryParse(_bathrooms.text),
               amenities: _amenities.toList(),
             ),
+            builder: (context, values, controller) =>
+                DescriptionSuggestionButton(
+                  values: values,
+                  controller: controller,
+                  onApplied: () {
+                    setState(() {});
+                    _scheduleAutosave();
+                  },
+                ),
             onChanged: () => setState(() {}),
           ),
           _text(
@@ -830,21 +841,3 @@ const _subCityCoordinates = <String, (double, double)>{
   'Kolfe Keranio': (9.018, 38.690),
   'Gullele': (9.071, 38.758),
 };
-
-class ListingDraftValues {
-  ListingDraftValues({
-    this.subCity,
-    this.neighbourhood,
-    this.rentBirr,
-    this.bedrooms,
-    this.bathrooms,
-    this.amenities = const [],
-  });
-
-  final String? subCity;
-  final String? neighbourhood;
-  final int? rentBirr;
-  final int? bedrooms;
-  final int? bathrooms;
-  final List<String> amenities;
-}

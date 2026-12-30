@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kiray_bet/core/constants/demo_ids.dart';
+import 'package:kiray_bet/features/ai/domain/description_generator.dart';
+import 'package:kiray_bet/features/ai/presentation/providers/ai_description_providers.dart';
 import 'package:kiray_bet/features/listings/data/fake_photo_picker_service.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_listing_repository.dart';
 import 'package:kiray_bet/features/listings/domain/picked_photo.dart';
@@ -27,6 +29,26 @@ FakePhotoPickerService _fakePhotoPicker() {
       ),
     ],
   );
+}
+
+class _CapturingDescriptionGenerator implements DescriptionGenerator {
+  DescriptionInput? lastInput;
+  int callCount = 0;
+
+  @override
+  bool get sendsDataOffDevice => false;
+
+  @override
+  Future<GeneratedDescription> generate(DescriptionInput input) async {
+    lastInput = input;
+    callCount++;
+    return GeneratedDescription(
+      text: 'Generated listing description.',
+      source: DescriptionSource.offlineTemplate,
+      model: 'test-local',
+      generatedAt: DateTime.utc(2026, 12, 30),
+    );
+  }
 }
 
 void main() {
@@ -311,6 +333,87 @@ void main() {
     await _scrollTo(tester, find.byKey(Key(ListingStrings.status)));
 
     expect(find.text(ListingStrings.status), findsOneWidget);
+  });
+
+  testWidgets('Add and Edit forms draft from listing values and apply on tap', (
+    tester,
+  ) async {
+    final amenity = ListingStrings.availableAmenities.first;
+
+    for (final listingId in <String?>[null, 'bole-02']) {
+      final generator = _CapturingDescriptionGenerator();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+            listingRepositoryProvider.overrideWith(
+              (ref) => InMemoryListingRepository(),
+            ),
+            descriptionGeneratorProvider.overrideWithValue(generator),
+            photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+          ],
+          child: MaterialApp(home: ListingFormScreen(listingId: listingId)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final draftButton = find.byKey(const Key('ai-draft-description-button'));
+      await _scrollTo(tester, draftButton);
+      expect(draftButton, findsOneWidget);
+
+      await _enterField(tester, ListingStrings.monthlyRent, '27000');
+      await _enterField(tester, ListingStrings.bedrooms, '3');
+      await _enterField(tester, ListingStrings.bathrooms, '2');
+      await _enterField(tester, ListingStrings.neighbourhood, 'Bole Atlas');
+
+      final amenityChip = find.widgetWithText(FilterChip, amenity);
+      await tester.scrollUntilVisible(
+        amenityChip,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(amenityChip);
+
+      await _scrollTo(tester, draftButton);
+      await tester.tap(draftButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('ai-generate-button')));
+      await tester.pumpAndSettle();
+
+      expect(generator.callCount, 1);
+      expect(generator.lastInput?.subCity, 'Bole');
+      expect(generator.lastInput?.neighbourhood, 'Bole Atlas');
+      expect(generator.lastInput?.rentBirr, 27000);
+      expect(generator.lastInput?.bedrooms, 3);
+      expect(generator.lastInput?.bathrooms, 2);
+      if (listingId == null) {
+        expect(generator.lastInput?.amenities, contains(amenity));
+      } else {
+        expect(
+          generator.lastInput?.amenities,
+          containsAll(['Water', 'Electricity']),
+        );
+      }
+
+      expect(
+        tester
+            .widgetList<TextFormField>(find.byType(TextFormField))
+            .elementAt(1)
+            .controller
+            ?.text,
+        isNot('Generated listing description.'),
+      );
+      await tester.tap(find.byKey(const Key('ai-apply-button')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widgetList<TextFormField>(find.byType(TextFormField))
+            .elementAt(1)
+            .controller
+            ?.text,
+        'Generated listing description.',
+      );
+    }
   });
 
   testWidgets('saving an edit refreshes the listing detail data', (

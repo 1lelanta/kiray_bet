@@ -76,6 +76,16 @@ void main() {
     test('only development connects to Firebase emulators', () {
       expect(AppConfig.usesFirebaseEmulatorsFor('development'), isTrue);
       expect(AppConfig.usesFirebaseEmulatorsFor('production'), isFalse);
+      expect(AppConfig.firebaseEmulatorHostFor(null), '10.0.2.2');
+      expect(AppConfig.firebaseEmulatorHostFor(' 127.0.0.1 '), '127.0.0.1');
+    });
+
+    test('Firebase emulator host honors the build define', () {
+      const configuredHost = String.fromEnvironment('FIREBASE_EMULATOR_HOST');
+      expect(
+        AppConfig.firebaseEmulatorHost,
+        configuredHost.trim().isEmpty ? '10.0.2.2' : configuredHost.trim(),
+      );
     });
 
     test('production base URL gets exactly one /api/area-stats path', () {

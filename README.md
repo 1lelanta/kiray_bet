@@ -62,9 +62,9 @@ implementations for supported repositories (see `docs/firebase-setup.md`).
 
 | Role | Email | Password |
 |---|---|---|
-| Tenant | `tenant@kiray.demo` | `Demo1234` |
-| Owner | `owner@kiray.demo` | `Demo1234` |
-| Admin | `admin@kiray.demo` | `Demo1234` |
+| Tenant | `tenant@kiray.demo` | `demo123` |
+| Owner | `owner@kiray.demo` | `demo123` |
+| Admin | `admin@kiray.demo` | `demo123` |
 
 With Firebase the accounts live in the group's Firebase project (created as
 described in `docs/firebase-setup.md`). With in-memory data the same three

@@ -32,6 +32,10 @@ Future<void> bootstrap() async {
   // Without a Firebase configuration this is null and the app runs in memory.
   final firebase = await initializeFirebase();
   if (firebase != null && AppConfig.usesFirebaseEmulators) {
+    debugPrint(
+      'Using Firebase Auth emulator at '
+      '${AppConfig.firebaseEmulatorHost}:${AppConfig.firebaseAuthEmulatorPort}',
+    );
     firebase.auth.useAuthEmulator(
       AppConfig.firebaseEmulatorHost,
       AppConfig.firebaseAuthEmulatorPort,
