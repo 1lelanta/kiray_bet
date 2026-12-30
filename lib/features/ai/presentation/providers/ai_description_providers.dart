@@ -11,13 +11,11 @@ import '../../domain/description_generator.dart';
 /// Tries the project backend first, then drafts locally if that request fails.
 /// Consent is still required because the remote generator sends listing data
 /// off-device. The API key is held only by the backend.
-final descriptionGeneratorProvider = Provider<DescriptionGenerator>(
-  (ref) {
-    final client = http.Client();
-    ref.onDispose(client.close);
-    return FallbackDescriptionGenerator(
-      remote: HttpDescriptionGenerator(client: client),
-      local: OfflineDescriptionGenerator(),
-    );
-  },
-);
+final descriptionGeneratorProvider = Provider<DescriptionGenerator>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return FallbackDescriptionGenerator(
+    remote: HttpDescriptionGenerator(client: client),
+    local: OfflineDescriptionGenerator(),
+  );
+});
