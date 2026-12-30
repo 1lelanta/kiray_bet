@@ -1,9 +1,4 @@
 # AI usage disclosure: Kiray Bet, Milestone 1
-
-> This file contains the team's earlier Milestone 1/2 disclosures and the
-> additional final integration work below. Historical test totals are retained
-> as historical records, not as current CI results.
-
 ## Tools used
 
 | Member | Tool | Version / model | Used for |
