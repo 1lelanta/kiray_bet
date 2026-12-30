@@ -4,17 +4,39 @@ Kiray Bet is a Flutter app for finding and managing rental homes in Addis
 Ababa. Tenants browse, filter, favourite and request viewings; owners publish
 and manage listings; administrators moderate reports.
 
-Milestone 2 adds local persistence, a REST service for area statistics, and
-Firebase Authentication and Cloud Firestore.
+The app combines Firebase Authentication and Cloud Firestore, Drift local
+storage, SharedPreferences, a Node REST backend, map and location tools, listing
+comparison, and an optional consent-gated Gemini description service with a
+local fallback.
 
 ## Features
 
 - **Roles:** tenant, owner and administrator, with role-based navigation and route protection.
 - **Tenants:** browse, filter and sort, listing details with the **average rent in the area**, favourites that work offline, viewing requests, reporting a listing.
-- **Owners:** publish and edit listings (an unfinished form is saved as a draft), update availability, accept or decline viewing requests.
+- **Map and location:** browse listings on OpenStreetMap, select a sub-city or map point, and order listings by distance after granting location permission.
+- **Owners:** publish and edit listings, choose coordinates using device location or manual entry, save drafts, update availability, accept or decline viewing requests, and choose listing photos.
+- **Compare:** select listings and view their details side by side.
+- **AI descriptions:** optionally request a draft from Gemini after consent. If the backend request fails, an on-device template can draft the text. Generated text is applied only after the user chooses Apply.
 - **Administrators:** review and resolve reports, hide listings.
 - **Offline:** listings you opened are kept on the device and shown with an "offline" banner when there is no connection. Settings, language, theme and the last filter survive a restart.
 - **Localization:** English and Amharic.
+
+## Screens
+
+These are screenshots of the running Android app. The profile screenshot has
+its email and phone values covered before being included here.
+
+| Sign in | Browse |
+|---|---|
+| ![Kiray Bet sign-in screen](assets/screenshots/1.jpg) | ![Kiray Bet browse screen](assets/screenshots/photo_2_2026-12-30_18-39-35.jpg) |
+
+| Filter and sort | Map |
+|---|---|
+| ![Kiray Bet filter and sort screen](assets/screenshots/photo_1_2026-12-30_18-39-35.jpg) | ![Kiray Bet map screen](assets/screenshots/photo_3_2026-12-30_18-39-35.jpg) |
+
+| Listing details | Profile |
+|---|---|
+| ![Kiray Bet listing details screen](assets/screenshots/photo_4_2026-12-30_18-39-35.jpg) | ![Kiray Bet profile screen with contact values covered](assets/screenshots/profile_redacted.jpg) |
 
 ## How the data is stored
 
@@ -44,31 +66,55 @@ passes them to the app as provider overrides.
 - **Node 18 or newer** only if you want to run the REST service yourself.
 - Internet access: the app talks to the group's Firebase project.
 
-## Run the app
+## Run the app for a TA review
 
 ```bash
 git clone https://github.com/1lelanta/kiray_bet.git
 cd kiray_bet
 flutter pub get
-flutter run
 ```
 
-The Android Firebase configuration is included in the repository. Console
-access is not required for routine app startup, but sign-in uses the configured
-Firebase project. If Firebase is unavailable, the app uses in-memory
-implementations for supported repositories (see `docs/firebase-setup.md`).
+Install the Firebase CLI once (`npm install -g firebase-tools`) and log in
+using an authorized project account. In terminal 1, from the repository root,
+start the development Firebase emulators:
+
+```bash
+firebase emulators:start --only auth,firestore
+```
+
+In terminal 2, start the REST service:
+
+```bash
+cd backend
+npm start
+```
+
+In terminal 3, from the repository root, start the development app:
+
+```bash
+flutter run --flavor development --dart-define=FLAVOUR=development
+```
+
+The Android development Firebase config is
+`android/app/src/development/google-services.json`; the production config is
+`android/app/src/production/google-services.json`. The development app points
+to the Android emulator host (`10.0.2.2`) for Firebase Auth, Firestore and the
+REST server. Keep the emulators running while using the development app. More
+Firebase setup and account creation steps are in `docs/firebase-setup.md`.
 
 ### Demo accounts
 
-| Role | Email | Password |
+| Role | Demo email |
 |---|---|---|
-| Tenant | `tenant@kiray.demo` | `demo123` |
-| Owner | `owner@kiray.demo` | `demo123` |
-| Admin | `admin@kiray.demo` | `demo123` |
+| Tenant | `tenant@kiray.demo` |
+| Owner | `owner@kiray.demo` |
+| Admin | `admin@kiray.demo` |
 
-With Firebase the accounts live in the group's Firebase project (created as
-described in `docs/firebase-setup.md`). With in-memory data the same three
-accounts exist automatically.
+With Firebase, create demo accounts in the development Auth emulator or use
+accounts provisioned by the teaching team. Obtain demo credentials from the
+authorized project owner; they are intentionally not documented here. The
+admin account must be provisioned by an authorized Firebase operator because
+admins cannot self-register.
 
 ### The area statistics service
 
@@ -77,13 +123,17 @@ cd backend
 npm start            # http://localhost:8080
 ```
 
-On the **Android emulator** the app reaches it at `http://10.0.2.2:8080`,
-the default value of `AppConfig.apiBaseUrl`. A phone or hosted service requires
-`API_BASE_URL` to be set to the actual service endpoint using a Dart define.
+On the **Android emulator**, the development flavour reaches it at
+`http://10.0.2.2:8080`. Production uses the HTTPS service URL supplied with
+`API_BASE_URL` at build time.
 
 When the service is unavailable, the area card on Listing details displays an
 error and a retry action. Other features use their configured data sources.
 See `backend/README.md`.
+
+The Gemini description endpoint is `POST /api/generate-description`. Its
+server key belongs in the backend host's environment as `GEMINI_API_KEY`; do
+not add it to Flutter or Git. See `backend/README.md` for Render setup.
 
 ### Debug Firestore seeding
 
@@ -109,6 +159,24 @@ cd .. && flutter build apk --release --flavor production --dart-define=FLAVOUR=p
 - Firestore Reports `get` and `list` rules have automated emulator tests in `rules_test/`; remaining rule cases are in `docs/firestore-rules-checks.md`.
 
 ## Project structure
+
+```mermaid
+flowchart TD
+  UI[Flutter screens and widgets] --> State[Riverpod providers]
+  State --> Repos[Repository interfaces]
+  Repos --> Firebase[Firebase Auth and Cloud Firestore]
+  Repos --> Drift[Drift local database]
+  State --> Prefs[SharedPreferences]
+  State --> Rest[Node REST backend]
+  Rest --> Stats[Area statistics data]
+  Rest --> Gemini[Gemini API]
+  State -. consent-gated description request .-> Rest
+  State -. local fallback .-> Template[Offline description template]
+```
+
+The Flutter app owns screens and state; repository interfaces separate UI from
+storage and network services. `bootstrap.dart` provides the real services for
+the app and keeps in-memory implementations as fallback/test options.
 
 ```text
 lib/
@@ -140,6 +208,9 @@ Each feature has `domain/` (models and repository contracts), `data/`
 |---|---|
 | `MILESTONE.md` | Milestone 1 and Milestone 2 report |
 | `AI_USAGE.md` | How AI tools were used |
+| `DECISIONS.md` | Architecture and implementation decisions with reasons |
+| `USER_TEST.md` | Team-reported exploratory user testing and fixes |
+| `presentation.html` | Browser-ready presentation slides |
 | `RELEASE.md`, `PRIVACY.md`, `ACCESSIBILITY.md` | Release, privacy and accessibility status |
 | `docs/firebase-setup.md` | Creating and connecting the Firebase project |
 | `docs/firestore-rules-checks.md` | The 24 checks for the security rules |

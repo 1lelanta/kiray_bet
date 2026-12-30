@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiray Bet — rental finder</title>
+  <style>
+    :root { color-scheme: light; --ink: #172554; --accent: #0f766e; --paper: #f8fafc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0f172a; color: var(--ink); font: 22px/1.4 Arial, sans-serif; }
+    main { scroll-snap-type: y mandatory; }
+    section { min-height: 100vh; padding: 6vh 8vw; background: var(--paper); scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; position: relative; }
+    section:nth-child(even) { background: #ecfeff; }
+    h1 { font-size: clamp(48px, 8vw, 100px); line-height: 1; margin: 0 0 22px; color: var(--accent); }
+    h2 { font-size: clamp(34px, 5vw, 62px); margin: 0 0 26px; }
+    h3 { color: var(--accent); margin-bottom: 6px; }
+    p, li { max-width: 1050px; }
+    ul { padding-left: 1.2em; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .14em; color: #475569; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: center; }
+    .card { background: white; border-radius: 18px; padding: 22px 28px; box-shadow: 0 8px 28px #0f172a18; }
+    img { max-width: 100%; max-height: 54vh; object-fit: contain; border-radius: 12px; background: white; }
+    small { font-size: 15px; color: #475569; }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
+    .node { border: 2px solid var(--accent); border-radius: 14px; padding: 18px; background: white; text-align: center; min-width: 180px; }
+    .arrow { font-size: 32px; color: var(--accent); }
+    footer { position: absolute; bottom: 20px; right: 32px; color: #64748b; font-size: 15px; }
+    @media (max-width: 760px) { section { padding: 36px 7vw; } .grid { grid-template-columns: 1fr; } img { max-height: 38vh; } body { font-size: 18px; } }
+    @media print { body { background: white; } section { min-height: 100vh; page-break-after: always; } }
+  </style>
+</head>
+<body>
+<main>
+  <section>
+    <p class="eyebrow">Flutter rental finder · Addis Ababa</p>
+    <h1>Kiray Bet</h1>
+    <p>Find a home, compare options, and manage rentals in one app.</p>
+    <p>Tenants browse and request viewings. Owners publish and manage listings. Administrators review reports.</p>
+    <footer>Project presentation · 30 December 2026</footer>
+  </section>
+
+  <section>
+    <h2>Built around rental tasks</h2>
+    <div class="grid">
+      <div class="card"><h3>For tenants</h3><ul><li>Browse, filter and sort listings</li><li>Open listing details and area averages</li><li>Save favourites and compare homes</li><li>Explore a map and search by sub-city</li><li>Request a viewing or report a listing</li></ul></div>
+      <img src="assets/screenshots/photo_2_2026-12-30_18-39-35.jpg" alt="Real Kiray Bet Browse screen screenshot">
+    </div>
+  </section>
+
+  <section>
+    <h2>Filter to the area and features you want</h2>
+    <div class="grid">
+      <div class="card"><ul><li>Sub-city and neighbourhood</li><li>Minimum and maximum rent</li><li>Bedroom count and sort order</li><li>Amenities such as parking, water and electricity</li></ul></div>
+      <img src="assets/screenshots/photo_1_2026-12-30_18-39-35.jpg" alt="Real Kiray Bet Filter and Sort screen screenshot">
+    </div>
+  </section>
+
+  <section>
+    <h2>Find homes around an area</h2>
+    <div class="grid">
+      <img src="assets/screenshots/photo_3_2026-12-30_18-39-35.jpg" alt="Real Kiray Bet map screen screenshot">
+      <div class="card"><ul><li>Markers link to listings</li><li>Choose a sub-city or tap a point on the map</li><li>Use Near me when location permission is granted</li><li>OpenStreetMap attribution is visible</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Listing details help tenants decide</h2>
+    <div class="grid">
+      <div class="card"><ul><li>Rent, rooms, address and description</li><li>Amenities and deposit</li><li>Area-average information when the REST service responds</li><li>Save a favourite, compare, or request a viewing</li></ul></div>
+      <img src="assets/screenshots/photo_4_2026-12-30_18-39-35.jpg" alt="Real Kiray Bet Listing Details screen screenshot">
+    </div>
+  </section>
+
+  <section>
+    <h2>Owners can publish and manage homes</h2>
+    <div class="card"><ul><li>Validated Add and Edit listing forms</li><li>Draft persistence while editing</li><li>Choose current or manual coordinates</li><li>Pick listing photos on device</li><li>Handle viewing requests and availability</li></ul><small>Photo upload to remote storage is not implemented; picked images remain local to the device.</small></div>
+  </section>
+
+  <section>
+    <h2>One UI, replaceable data services</h2>
+    <div class="flow">
+      <div class="node">Flutter screens</div><div class="arrow">→</div>
+      <div class="node">Riverpod state</div><div class="arrow">→</div>
+      <div class="node">Repository interfaces</div>
+    </div>
+    <p></p>
+    <div class="flow">
+      <div class="node">Firebase Auth<br>and Firestore</div>
+      <div class="node">Drift<br>local database</div>
+      <div class="node">SharedPreferences</div>
+      <div class="node">Node REST backend</div>
+    </div>
+    <p>Development connects to local Firebase emulators and the local REST service. Production requires real Firebase and an HTTPS REST URL.</p>
+    <footer>Real services are wired through app providers; in-memory implementations support tests and fallback operation.</footer>
+  </section>
+
+  <section>
+    <h2>AI drafting stays optional</h2>
+    <div class="flow">
+      <div class="node">User enters listing details</div><div class="arrow">→</div>
+      <div class="node">Consent prompt</div><div class="arrow">→</div>
+      <div class="node">Kiray Bet backend</div><div class="arrow">→</div>
+      <div class="node">Gemini</div>
+    </div>
+    <ul><li>The API key stays in the backend environment.</li><li>If the cloud request fails, a local template is available.</li><li>Generated text is previewed and applied only after a user tap.</li></ul>
+    <footer>Live Gemini service still needs the Render environment key and a deployment check.</footer>
+  </section>
+
+  <section>
+    <h2>Quality and next checks</h2>
+    <div class="grid">
+      <div class="card"><h3>Implemented</h3><ul><li>Development and production Android flavours</li><li>Repository, widget, and integration test coverage in source</li><li>Backend and Firestore rules tests</li><li>Consent-gated Gemini endpoint with local fallback</li></ul></div>
+      <div class="card"><h3>Still needs verification</h3><ul><li>New CI run after selecting the API 35 Google APIs x86_64 emulator</li><li>Real-phone GPS, permission, map tile, and photo-picker checks</li><li>Deploy the Gemini endpoint and add its key privately in Render</li><li>Confirm the live service and free-tier quota behavior</li></ul></div>
+    </div>
+    <footer>Use README.md for setup; no secrets or passwords are included in this deck.</footer>
+  </section>
+</main>
+</body>
+</html>

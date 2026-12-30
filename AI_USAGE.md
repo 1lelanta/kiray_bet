@@ -1,5 +1,9 @@
 # AI usage disclosure: Kiray Bet, Milestone 1
 
+> This file contains the team's earlier Milestone 1/2 disclosures and the
+> additional final integration work below. Historical test totals are retained
+> as historical records, not as current CI results.
+
 ## Tools used
 
 | Member | Tool | Version / model | Used for |
@@ -102,3 +106,35 @@ Milestone 2.
 | Molalign Michael | `lib/bootstrap.dart`; `lib/core/database/app_database.dart`; `lib/core/database/database_providers.dart`; `lib/core/database/open_database.dart`; `lib/core/database/open_database_native.dart`; `lib/core/database/open_database_unsupported.dart`; `lib/features/favorites/data/drift_favorites_repository.dart`; `lib/features/favorites/presentation/providers/favorites_providers.dart`; `lib/features/listings/data/drift_listing_draft_repository.dart`; `lib/features/listings/data/drift_listing_local_cache.dart`; `lib/features/listings/data/in_memory_listing_draft_repository.dart`; `lib/features/listings/data/in_memory_listing_local_cache.dart`; `lib/features/listings/domain/listing_draft_repository.dart`; `lib/features/listings/domain/listing_form_draft.dart`; `lib/features/listings/domain/listing_local_cache.dart`; `lib/features/listings/presentation/draft_strings.dart`; `lib/features/listings/presentation/providers/listing_cache_providers.dart`; `lib/features/listings/presentation/providers/listing_draft_providers.dart`; `lib/features/listings/presentation/screens/listing_form_screen.dart` |
 | Miruts Gebremeskel | `backend/README.md`; `backend/render.yaml`; `backend/server.js`; `backend/src/app.js`; `backend/src/area-stats.js`; `backend/test/app.test.js`; `lib/bootstrap.dart`; `lib/core/config/app_config.dart`; `lib/core/firebase/firebase_providers.dart`; `lib/core/firebase/firebase_setup.dart`; `lib/core/localization/state_strings.dart`; `lib/features/area_stats/data/area_stat_dto.dart`; `lib/features/area_stats/data/http_area_stats_repository.dart`; `lib/features/area_stats/data/in_memory_area_stats_repository.dart`; `lib/features/area_stats/domain/area_stat.dart`; `lib/features/area_stats/domain/area_stats_exception.dart`; `lib/features/area_stats/domain/area_stats_repository.dart`; `lib/features/area_stats/presentation/area_stats_strings.dart`; `lib/features/area_stats/presentation/providers/area_stats_providers.dart`; `lib/features/area_stats/presentation/widgets/area_average_card.dart`; `lib/features/listings/data/cached_listing_repository.dart`; `lib/features/listings/data/firestore_listing_repository.dart`; `lib/features/listings/data/firestore_viewing_request_repository.dart`; `lib/features/listings/data/listing_firestore_mapper.dart`; `lib/features/listings/data/listing_seeder.dart`; `lib/features/listings/data/viewing_request_firestore_mapper.dart`; `lib/features/listings/presentation/providers/listing_data_providers.dart`; `lib/features/listings/presentation/screens/listing_detail_screen.dart`; `lib/features/listings/presentation/screens/listing_form_screen.dart`; `lib/features/listings/presentation/screens/viewing_requests_screen.dart`; `lib/firebase_options.dart` |
 | Lelisa Tesfaye | `lib/bootstrap.dart`; `lib/core/config/app_config.dart`; `lib/features/authentication/data/firebase_authentication_errors.dart`; `lib/features/authentication/data/firebase_authentication_repository.dart`; `lib/features/authentication/data/user_profile_firestore_mapper.dart`; `lib/features/favorites/data/firestore_favorites_remote_data_source.dart`; `lib/features/favorites/data/synced_favorites_repository.dart`; `lib/features/favorites/domain/favorites_remote_data_source.dart`; `lib/features/favorites/presentation/providers/favorites_providers.dart`; `lib/features/listings/data/listing_seeder.dart`; `lib/features/report/data/firestore_reports_repository.dart`; `lib/features/report/data/report_firestore_mapper.dart`; `lib/features/report/presentation/providers/reports_providers.dart`; `test/flows/`; `README.md`; `MILESTONE.md`; `docs/firestore-rules-checks.md` |
+
+## Final integration work disclosure
+
+The final integration work used **Codex (GPT-6), AI-use level 3 — draft,
+implement, and verify**. The assistant wrote or changed the following files;
+the repository owner remains responsible for reviewing and explaining them.
+
+| File | Change made | How it was checked |
+|---|---|---|
+| `backend/src/description.js` | Added input validation and a server-side Gemini `generateContent` proxy with safe refusal and error handling. | Backend tests use an injected fake fetch; no real key or live Gemini call was used. |
+| `backend/src/app.js` | Added `POST /api/generate-description`, bounded request-body parsing, CORS POST support, and JSON error responses. | Endpoint tests cover success, invalid input, refusal, and missing configuration. |
+| `backend/test/app.test.js` | Added endpoint-level HTTP tests using an injected generator. | `cd backend && npm test` passed. |
+| `backend/test/description.test.js` | Added Gemini adapter tests using a fake fetch and a non-secret test-only key. | `cd backend && npm test` passed. |
+| `lib/features/ai/data/fallback_description_generator.dart` | Added cloud-first generation with local fallback for service failures; refusals remain refusals. | Fallback tests cover remote success, remote failure, and refusal. |
+| `lib/features/ai/presentation/providers/ai_description_providers.dart` | Wired the real HTTP generator and local template fallback; closes the HTTP client on provider disposal. | Flutter analyzer and AI/listing-form widget tests passed. |
+| `test/features/ai/fallback_description_generator_test.dart` | Added cloud/fallback/refusal unit tests. | Focused Flutter AI tests passed. |
+| `backend/README.md` | Documented the endpoint and Render environment variable setup without a key value. | Reviewed against the backend implementation. |
+| `README.md` | Updated TA setup, feature list, architecture, and linked real app screenshots; profile contact values are covered in the documentation copy. | Commands and image paths checked against project configuration. |
+| `MILESTONE.md` | Added a dated current-status snapshot and marked old test results as historical. | Claims cross-checked against the current source and known command output. |
+| `PRIVACY.md` | Added a data-safety table for local, Firebase, REST, and consent-gated Gemini data flows. | Cross-checked against providers and backend behavior. |
+| `DECISIONS.md` | Recorded implementation decisions and their reasons. | Cross-checked against current app wiring. |
+| `USER_TEST.md` | Recorded team-reported exploratory actions, findings, and fixes with unrecorded participant details made explicit. | Derived from the user's reports; not represented as a controlled usability study. |
+| `.github/workflows/ci.yml` | Changed the emulator image to API 35 `google_apis` / `x86_64`. | `git diff --check` passed; a new GitHub Actions run is still required. |
+| `presentation.html` | Created a browser-ready overview deck from repository facts and the real app screenshots. | Links and claims checked against the repository. |
+
+### One issue found and corrected
+
+The CI formatting check reported that
+`lib/features/ai/presentation/providers/ai_description_providers.dart` would be
+changed by `dart format`. The file was formatted with Dart from Flutter
+3.47.7; the repository-wide format check then reported 250 files and zero
+changes.

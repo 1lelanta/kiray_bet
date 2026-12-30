@@ -1,5 +1,10 @@
 # Kiray Bet — Milestone 1
 
+> **Current-status note (30 December 2026):** This file preserves the
+> Milestone 1 and Milestone 2 records below as historical snapshots. The
+> current final-submission snapshot is at the end; older test counts and
+> "not done" lists are not claims about the current tree.
+
 ## 1. What is done
 
 All 15 screens from `PROPOSAL.md` exist, are reachable through `go_router`, and run on in-memory data.
@@ -30,7 +35,7 @@ Extra route: `/onboarding`.
 
 **Language and currency.** English and Amharic, switched from the shared language provider; rent is shown in Birr through one shared formatter.
 
-**Demo accounts** (demo-only password `Demo1234`): `tenant@kiray.demo`, `owner@kiray.demo`, `admin@kiray.demo`.
+**Demo accounts:** `tenant@kiray.demo`, `owner@kiray.demo`, and `admin@kiray.demo`. See the authorized project setup instructions for account provisioning.
 
 ## 2. What is not done
 
@@ -258,3 +263,59 @@ scope.
 
 ### Known limitation
 - A favourite removed while offline can reappear at the next sync.
+
+---
+
+# Final submission snapshot — 30 December 2026
+
+## Done
+
+- Flutter screens for browse, filters, listing details, favourites, viewing
+  requests, owner listing management, moderation, compare, and profile flows.
+- Riverpod state and repository interfaces; real Firebase, Drift,
+  SharedPreferences, HTTP, and photo-picker services are wired through
+  `bootstrap.dart` or their app providers. In-memory versions remain available
+  for local/demo operation and tests.
+- Development and production Android flavours, strict production HTTPS REST
+  configuration, Firebase emulator settings, launcher/splash branding, and
+  release-signing validation.
+- Map markers use listing IDs for details navigation. Map location search
+  supports device location, manual map-point selection, and sub-city filtering.
+- AI description UI requires consent before a remote call and explicit Apply
+  before replacing form text. The backend proxy and local-template fallback are
+  implemented in source.
+- Compare flow, Browse controls, and tests for core data and UI flows.
+
+## Not done or still needs a real-world check
+
+- The Gemini key must be added privately to the Render service as
+  `GEMINI_API_KEY`, then the backend changes must be deployed and tried against
+  the live service. No live Gemini request was made during implementation.
+- The location permission states, GPS accuracy, map tiles, and camera/gallery
+  behavior still need a real-phone check. Listing image upload to remote
+  storage is not implemented; picked images are local to the device.
+- Runtime Android screenshots are stored under `assets/screenshots/` and
+  linked by README. The profile image published in the docs is a copy with its
+  email and phone values covered.
+- The automated emulator workflow was updated to use Android 35 `google_apis`
+  and `x86_64`; a successful GitHub Actions run after that change is still
+  needed to verify the CI fix.
+- The team-reported exploratory test details are recorded in `USER_TEST.md`;
+  participant names and counts were not provided.
+
+## PR authorship and review record
+
+The authored/reviewed PR numbers for each of the five members are recorded in
+the Milestone 2 and final PR tables above. Those entries are preserved from the
+existing project record and were not independently checked against GitHub in
+this documentation pass.
+
+## Self-score against the recorded mini-rubric
+
+| Rubric area | Self-score | Evidence |
+|---|---:|---|
+| Local persistence across restarts | 2 / 2 | Drift-backed listing/favourite persistence and restart coverage exist in the app and test suite. |
+| REST/Firebase repository boundaries and UI states | 2 / 2 | Repository interfaces, real service wiring, and loading/error/empty states are present in source. |
+| Data and flow tests | 2 / 2 | Historical suite runs are recorded above; focused AI/form and backend checks passed during the latest implementation work. |
+| TA setup instructions | 1 / 1 | README now documents Flutter 3.47.7, development emulator services, and app launch commands. |
+| **Total (oral check excluded)** | **7 / 7** | Score is a team self-assessment against the recorded rubric, not a TA score. |

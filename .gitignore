@@ -52,3 +52,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Unredacted profile screenshot contains personal contact details.
+/assets/screenshots/photo_5_2026-12-30_18-39-35.jpg
