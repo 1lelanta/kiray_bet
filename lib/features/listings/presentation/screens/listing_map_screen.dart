@@ -118,13 +118,13 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                         },
                       ),
                       children: [
-                        TileLayer(
-                          urlTemplate:
-                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                          // Replace this with the Android applicationId if
-                          // your project uses a different package identifier.
-                          userAgentPackageName: 'com.kiraybet.kiray_bet',
-                        ),
+                        if (ref.watch(mapTilesEnabledProvider))
+                          TileLayer(
+                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            // Replace this with the Android applicationId if
+                            // your project uses a different package identifier.
+                            userAgentPackageName: 'com.kiraybet.kiray_bet',
+                          ),
                         MarkerLayer(
                           markers: [
                             for (final listing in listings)

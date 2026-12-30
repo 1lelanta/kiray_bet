@@ -242,6 +242,30 @@ scope.
   implemented in source.
 - Compare flow, Browse controls, and tests for core data and UI flows.
 
+## Verification run on 
+
+Commands used Flutter 3.47.7 from `~/flutter-3.47.7/bin/flutter`.
+
+```text
+$ flutter pub get
+Got dependencies!
+34 packages have newer versions incompatible with dependency constraints.
+
+$ flutter analyze --fatal-infos
+No issues found! (ran in 2.6s)
+
+$ flutter test --coverage
+01:25 +534: All tests passed!
+```
+
+`coverage/lcov.info` reports 4,761 of 5,743 lines covered (82.90%), including
+generated code.
+
+The development-flavor integration suite passed on the connected Android phone:
+`flutter test integration_test/app_test.dart --flavor development -d
+0733637193101887` — all 3 tests passed. No Android emulator definitions were
+available in this environment (`flutter emulators` found no emulator sources).
+
 ## PR authorship and review record
 
 | Member | Authored | Reviewed |

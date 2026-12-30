@@ -9,3 +9,6 @@ import '../../domain/location_service.dart';
 final locationServiceProvider = Provider<LocationService>((ref) {
   return GeolocatorLocationService();
 });
+
+/// Lets widget and integration tests exercise map controls without network tiles.
+final mapTilesEnabledProvider = Provider<bool>((ref) => true);

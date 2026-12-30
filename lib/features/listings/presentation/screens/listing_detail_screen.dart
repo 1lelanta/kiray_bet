@@ -136,9 +136,7 @@ class _Details extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 4),
-        Text(ListingStrings.demoOwnerName),
-        const SizedBox(height: 2),
-        Text(ListingStrings.demoOwnerPhone),
+        Text(ListingStrings.ownerUnavailable),
         if (listing.status != ListingStatus.available) ...[
           const SizedBox(height: 12),
           Text(ListingStrings.listingStatusLabel(listing.status)),

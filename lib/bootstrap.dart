@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
@@ -15,7 +16,9 @@ import 'features/authentication/presentation/providers/authentication_providers.
 import 'features/area_stats/data/http_area_stats_repository.dart';
 import 'features/area_stats/presentation/providers/area_stats_providers.dart';
 import 'features/listings/data/in_memory_listing_repository.dart';
+import 'features/listings/data/firebase_listing_photo_repository.dart';
 import 'features/listings/data/listing_seeder.dart';
+import 'features/listings/presentation/providers/photo_picker_providers.dart';
 import 'features/onboarding/data/shared_preferences_onboarding_repository.dart';
 import 'features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'features/profile/data/shared_preferences_settings_repository.dart';
@@ -43,6 +46,10 @@ Future<void> bootstrap() async {
     firebase.firestore.useFirestoreEmulator(
       AppConfig.firebaseEmulatorHost,
       AppConfig.firebaseFirestoreEmulatorPort,
+    );
+    FirebaseStorage.instance.useStorageEmulator(
+      AppConfig.firebaseEmulatorHost,
+      9199,
     );
   }
   if (firebase != null && kDebugMode && AppConfig.seedFirestore) {
@@ -76,6 +83,9 @@ Future<void> bootstrap() async {
               auth: firebase.auth,
               firestore: firebase.firestore,
             ),
+          ),
+          listingPhotoRepositoryProvider.overrideWithValue(
+            FirebaseListingPhotoRepository(FirebaseStorage.instance),
           ),
         ],
         areaStatsRepositoryProvider.overrideWithValue(

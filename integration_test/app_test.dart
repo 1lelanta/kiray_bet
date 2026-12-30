@@ -12,21 +12,28 @@ import 'package:kiray_bet/core/database/app_database.dart';
 import 'package:kiray_bet/core/database/database_providers.dart';
 import 'package:kiray_bet/core/router/app_router.dart';
 import 'package:kiray_bet/features/authentication/data/in_memory_authentication_repository.dart';
+import 'package:kiray_bet/features/authentication/presentation/authentication_strings.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
+import 'package:kiray_bet/features/compare/presentation/compare_strings.dart';
 import 'package:kiray_bet/features/favorites/presentation/favorites_strings.dart';
 import 'package:kiray_bet/features/listings/data/fake_photo_picker_service.dart';
 import 'package:kiray_bet/features/listings/data/cached_listing_repository.dart';
 import 'package:kiray_bet/features/listings/data/drift_listing_local_data_source.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_listing_repository.dart';
 import 'package:kiray_bet/features/listings/domain/listing.dart';
+import 'package:kiray_bet/features/listings/domain/listing_photo_repository.dart';
 import 'package:kiray_bet/features/listings/domain/picked_photo.dart';
 import 'package:kiray_bet/features/listings/domain/listing_repository.dart';
+import 'package:kiray_bet/features/listings/data/in_memory_viewing_request_repository.dart';
 import 'package:kiray_bet/features/listings/presentation/listing_strings.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/listing_data_providers.dart';
+import 'package:kiray_bet/features/listings/presentation/providers/location_providers.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/photo_picker_providers.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listings_screen.dart';
+import 'package:kiray_bet/features/listings/presentation/screens/listing_map_screen.dart';
 import 'package:kiray_bet/features/onboarding/data/in_memory_onboarding_repository.dart';
 import 'package:kiray_bet/features/onboarding/presentation/providers/onboarding_providers.dart';
+import 'package:kiray_bet/features/profile/presentation/screens/my_listings_screen.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -95,6 +102,10 @@ void main() {
                 listingsFor(database, offline: database != initialDatabase),
               ),
               photoPickerServiceProvider.overrideWithValue(picker),
+              listingPhotoRepositoryProvider.overrideWithValue(
+                _IntegrationPhotoRepository(),
+              ),
+              mapTilesEnabledProvider.overrideWithValue(false),
             ],
             child: const KirayBetApp(),
           ),
@@ -128,7 +139,21 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('compare-submit-button')));
       await tester.pumpAndSettle();
-      expect(find.byType(DataTable), findsOneWidget);
+      // On phone widths the result is a vertical list of listing cards. Check
+      // the real comparison content and ensure it does not require sideways
+      // scrolling; a DataTable is only used on wider layouts.
+      expect(find.byType(DataTable), findsNothing);
+      expect(find.text(firstListing.title), findsOneWidget);
+      expect(find.text(demoListings[1].title), findsOneWidget);
+      expect(find.text(CompareStrings.monthlyRent), findsNWidgets(2));
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is SingleChildScrollView &&
+              widget.scrollDirection == Axis.horizontal,
+        ),
+        findsNothing,
+      );
 
       // Switch the in-memory test account to the owner and publish a listing.
       var container = ProviderScope.containerOf(
@@ -176,12 +201,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(saveButton);
       await tester.pumpAndSettle();
+      final uploadedListing = (await remoteListings.getAllListings())
+          .singleWhere((listing) => listing.title == 'Integration listing');
+      expect(uploadedListing.photoUrls, hasLength(1));
       expect(
-        (await remoteListings.getAllListings()).any(
-          (listing) => listing.title == 'Integration listing',
-        ),
-        isTrue,
+        uploadedListing.photoUrls.single,
+        startsWith('https://photos.test/${DemoIds.owner}/'),
       );
+      expect(uploadedListing.photoUrls.single, endsWith('/photo.jpg'));
       final createdTitle = find.text('Integration listing');
       await tester.scrollUntilVisible(
         createdTitle,
@@ -244,6 +271,139 @@ void main() {
       expect((await auth.restoreSession())?.id, DemoIds.tenant);
     },
   );
+
+  testWidgets('filter and viewing request stories work on device', (
+    tester,
+  ) async {
+    final auth = InMemoryAuthenticationRepository();
+    await auth.signIn(
+      email: 'tenant@kiray.demo',
+      password: InMemoryAuthenticationRepository.demoPassword,
+    );
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final requests = InMemoryViewingRequestRepository(requests: const []);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...databaseOverrides(database),
+          authenticationRepositoryProvider.overrideWithValue(auth),
+          onboardingRepositoryProvider.overrideWithValue(
+            InMemoryOnboardingRepository(hasSeenOnboarding: true),
+          ),
+          listingRepositoryProvider.overrideWithValue(
+            InMemoryListingRepository(),
+          ),
+          viewingRequestRepositoryProvider.overrideWithValue(requests),
+          mapTilesEnabledProvider.overrideWithValue(false),
+        ],
+        child: const KirayBetApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // US-02: filter results by sub-city and apply them to Browse.
+    await tester.tap(find.byTooltip(ListingStrings.filter));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yeka').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ListingStrings.apply));
+    await tester.pumpAndSettle();
+    final yekaListing = demoListings.firstWhere(
+      (item) => item.subCity == 'Yeka',
+    );
+    expect(find.text(yekaListing.title), findsOneWidget);
+    expect(find.text(demoListings.first.title), findsNothing);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(KirayBetApp)),
+    );
+    // US-06: open the location screen and use its selected-area control.
+    container.read(appRouterProvider).go(RoutePaths.listingMap);
+    await tester.pumpAndSettle();
+    expect(find.byType(ListingMapScreen), findsOneWidget);
+    expect(find.text(yekaListing.title), findsOneWidget);
+
+    // Return to the app shell route before testing a viewing request.
+    // US-07: request a future viewing from listing details.
+    container
+        .read(appRouterProvider)
+        .go(RoutePaths.listingDetailPath(yekaListing.id));
+    await tester.pumpAndSettle();
+    final requestButton = find.text(ListingStrings.requestViewing);
+    await tester.scrollUntilVisible(requestButton, 250);
+    await tester.tap(requestButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ListingStrings.submit));
+    await tester.pumpAndSettle();
+    expect(find.text(ListingStrings.requestSubmitted), findsOneWidget);
+    final savedRequests = await requests.listByTenant(DemoIds.tenant);
+    expect(savedRequests, hasLength(1));
+    expect(savedRequests.single.listingId, yekaListing.id);
+    expect(
+      savedRequests.single.proposedDateTime.isAfter(DateTime.now()),
+      isTrue,
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a new owner can register and reach My Listings', (tester) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...databaseOverrides(database),
+          authenticationRepositoryProvider.overrideWithValue(
+            InMemoryAuthenticationRepository(),
+          ),
+          onboardingRepositoryProvider.overrideWithValue(
+            InMemoryOnboardingRepository(hasSeenOnboarding: true),
+          ),
+        ],
+        child: const KirayBetApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('entry-continue')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AuthenticationStrings.noAccount));
+    await tester.pumpAndSettle();
+
+    await _enterField(tester, AuthenticationStrings.name, 'Integration Owner');
+    await _enterField(
+      tester,
+      AuthenticationStrings.email,
+      'integration-owner@example.com',
+    );
+    await _enterField(tester, AuthenticationStrings.phone, '+251912345678');
+    await _enterField(tester, AuthenticationStrings.password, 'secret123');
+    final roleField = find.byKey(Key(AuthenticationStrings.role));
+    await tester.ensureVisible(roleField);
+    await tester.tap(roleField);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AuthenticationStrings.owner).last);
+    await tester.pumpAndSettle();
+    final registerButton = find.byKey(const Key('registration-submit'));
+    await tester.ensureVisible(registerButton);
+    await tester.tap(registerButton);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MyListingsScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _IntegrationPhotoRepository implements ListingPhotoRepository {
+  @override
+  Future<String> upload({
+    required String ownerId,
+    required String listingId,
+    required String filePath,
+  }) async => 'https://photos.test/$ownerId/$listingId/photo.jpg';
 }
 
 class _UnavailableListingRepository implements ListingRepository {

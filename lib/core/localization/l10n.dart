@@ -164,6 +164,9 @@ class L10n {
     "listing.contactPlaceholder": "የእውቂያ መረጃ ከገቡ በኋላ ይገኛል",
     "listing.demoOwnerName": "የሙከራ ቤት ባለቤት",
     "listing.demoOwnerPhone": "ስልክ፦ +251 900 000 000 (ምሳሌ)",
+    "listing.ownerUnavailable": "የቤቱ ባለቤት የእውቂያ መረጃ አይገኝም።",
+    "listing.photoUploadError":
+        "ፎቶውን ማስቀመጥ አልተቻለም። ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ።",
     "listing.requestViewing": "ለማየት ቀጠሮ ይጠይቁ",
     "listing.report": "ቤቱን ሪፖርት ያድርጉ",
     "listing.any": "ሁሉም",

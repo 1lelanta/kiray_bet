@@ -47,6 +47,10 @@ abstract final class ListingStrings {
     'listing.demoOwnerPhone',
     "Phone: +251 900 000 000 (placeholder)",
   );
+  static String get ownerUnavailable => L10n.text(
+    'listing.ownerUnavailable',
+    'Owner contact details are unavailable.',
+  );
   static String get requestViewing =>
       L10n.text('listing.requestViewing', "Request viewing");
   static String get report => L10n.text('listing.report', "Report listing");
@@ -95,6 +99,10 @@ abstract final class ListingStrings {
   );
   static String get photoRequired =>
       L10n.text('listing.photoRequired', "Add at least one photo.");
+  static String get photoUploadError => L10n.text(
+    'listing.photoUploadError',
+    'Could not save the selected photo. Check your connection and try again.',
+  );
   static String get saveListing =>
       L10n.text('listing.saveListing', "Save listing");
   static String get required =>

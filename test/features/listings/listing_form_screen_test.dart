@@ -7,6 +7,7 @@ import 'package:kiray_bet/features/ai/domain/description_generator.dart';
 import 'package:kiray_bet/features/ai/presentation/providers/ai_description_providers.dart';
 import 'package:kiray_bet/features/listings/data/fake_photo_picker_service.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_listing_repository.dart';
+import 'package:kiray_bet/features/listings/domain/listing_photo_repository.dart';
 import 'package:kiray_bet/features/listings/domain/picked_photo.dart';
 import 'package:kiray_bet/features/listings/presentation/listing_strings.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/listing_data_providers.dart';
@@ -48,6 +49,23 @@ class _CapturingDescriptionGenerator implements DescriptionGenerator {
       model: 'test-local',
       generatedAt: DateTime.utc(2026, 12, 30),
     );
+  }
+}
+
+class _TestListingPhotoRepository implements ListingPhotoRepository {
+  _TestListingPhotoRepository({this.fail = false});
+  final bool fail;
+  int uploads = 0;
+
+  @override
+  Future<String> upload({
+    required String ownerId,
+    required String listingId,
+    required String filePath,
+  }) async {
+    uploads++;
+    if (fail) throw StateError('storage unavailable');
+    return 'https://photos.test/$ownerId/$listingId/photo.jpg';
   }
 }
 
@@ -320,6 +338,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('${ListingStrings.photos}: 1'), findsOneWidget);
+  });
+
+  testWidgets('selected photo upload failure keeps the listing unsaved', (
+    tester,
+  ) async {
+    final photoRepository = _TestListingPhotoRepository(fail: true);
+    final listings = InMemoryListingRepository(initialListings: const []);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          listingRepositoryProvider.overrideWithValue(listings),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+          listingPhotoRepositoryProvider.overrideWithValue(photoRepository),
+        ],
+        child: MaterialApp(home: ListingFormScreen()),
+      ),
+    );
+    await _fillRequiredFields(tester);
+    final addPhotoButton = find.byKey(Key(ListingStrings.chooseFromGallery));
+    await _scrollTo(tester, addPhotoButton);
+    await tester.tap(addPhotoButton);
+    await tester.pumpAndSettle();
+    final saveButton = find.byKey(Key(ListingStrings.saveListing));
+    await _scrollTo(tester, saveButton);
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(photoRepository.uploads, 1);
+    expect(await listings.getAllListings(), isEmpty);
+    expect(find.text(ListingStrings.photoUploadError), findsOneWidget);
   });
 
   testWidgets('add form removes a photo when the remove button is tapped', (

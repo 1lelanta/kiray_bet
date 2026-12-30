@@ -57,6 +57,7 @@ dependencies:
   latlong2: ^0.10.1
   integration_test:
     sdk: flutter
+  firebase_storage: ^14.2.0
 
 dev_dependencies:
   flutter_test:

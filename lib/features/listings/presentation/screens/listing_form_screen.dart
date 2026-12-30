@@ -629,6 +629,33 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     final previous = _existing;
     final now = DateTime.now();
 
+    final photoRepository = ref.read(listingPhotoRepositoryProvider);
+    final uploadedPhotos = <String>[];
+    try {
+      for (final photoPath in _photos) {
+        final uri = Uri.tryParse(photoPath);
+        if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
+          uploadedPhotos.add(photoPath);
+        } else {
+          uploadedPhotos.add(
+            await photoRepository.upload(
+              ownerId: ownerId,
+              listingId:
+                  previous?.id ?? 'listing-${now.microsecondsSinceEpoch}',
+              filePath: photoPath,
+            ),
+          );
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ListingStrings.photoUploadError)),
+        );
+      }
+      return;
+    }
+
     final listing = Listing(
       id: previous?.id ?? 'listing-${now.microsecondsSinceEpoch}',
       ownerId: ownerId,
@@ -645,7 +672,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       latitude: double.parse(_latitude.text),
       longitude: double.parse(_longitude.text),
       amenities: _amenities.toList(),
-      photoUrls: _photos,
+      photoUrls: uploadedPhotos,
       status: _status,
       createdAt: previous?.createdAt ?? now,
       updatedAt: now,
