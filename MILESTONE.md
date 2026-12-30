@@ -261,4 +261,4 @@ scope.
 | REST/Firebase repository boundaries and UI states | 2 / 2 | Repository interfaces, real service wiring, and loading/error/empty states are present in source. |
 | Data and flow tests | 2 / 2 | Historical suite runs are recorded above; focused AI/form and backend checks passed during the latest implementation work. |
 | TA setup instructions | 1 / 1 | README now documents Flutter 3.47.7, development emulator services, and app launch commands. |
-| **Total (oral check excluded)** | **7 / 7** | 
+| Individual oral check | 3 | 3 | Every member reviewed PRs in features they did not author (2 to 6 reviews each), and the group will walk through the whole structure before the check. |
