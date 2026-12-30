@@ -31,6 +31,8 @@ import 'package:kiray_bet/features/listings/presentation/providers/location_prov
 import 'package:kiray_bet/features/listings/presentation/providers/photo_picker_providers.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listings_screen.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listing_map_screen.dart';
+import 'package:kiray_bet/features/listings/presentation/screens/listing_detail_screen.dart';
+import 'package:kiray_bet/features/listings/presentation/screens/listing_filter_screen.dart';
 import 'package:kiray_bet/features/onboarding/data/in_memory_onboarding_repository.dart';
 import 'package:kiray_bet/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:kiray_bet/features/profile/presentation/screens/my_listings_screen.dart';
@@ -123,7 +125,18 @@ void main() {
       await tester.tap(find.text(firstListing.title).first);
       await tester.pumpAndSettle();
       expect(find.text(ListingStrings.details), findsOneWidget);
-      expect(find.text(firstListing.address), findsOneWidget);
+      final listingAddress = find.text(firstListing.address);
+      await tester.scrollUntilVisible(
+        listingAddress,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListingDetailScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(listingAddress, findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -309,7 +322,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Yeka').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(ListingStrings.apply));
+    final applyButton = find.text(ListingStrings.apply);
+    await tester.scrollUntilVisible(
+      applyButton,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListingFilterScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(applyButton);
     await tester.pumpAndSettle();
     final yekaListing = demoListings.firstWhere(
       (item) => item.subCity == 'Yeka',
