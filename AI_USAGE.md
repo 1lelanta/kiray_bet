@@ -123,7 +123,7 @@ the repository owner remains responsible for reviewing and explaining them.
 | `PRIVACY.md` | Added a data-safety table for local, Firebase, REST, and consent-gated Gemini data flows. | Cross-checked against providers and backend behavior. |
 | `DECISIONS.md` | Recorded implementation decisions and their reasons. | Cross-checked against current app wiring. |
 | `USER_TEST.md` | Recorded team-reported exploratory actions, findings, and fixes with unrecorded participant details made explicit. | Derived from the user's reports; not represented as a controlled usability study. |
-| `.github/workflows/ci.yml` | Changed the emulator image to API 35 `google_apis` / `x86_64`. | `git diff --check` passed; a new GitHub Actions run is still required. |
+| `.github/workflows/ci.yml` | Removed the Android emulator integration-test job; kept the Flutter analyze/coverage, debug APK, backend, and rules jobs. Integration tests remain available for local runs. | Checked the remaining job dependencies, `main` and `final` push triggers, and `git diff --check`. |
 | `presentation.html` | Created a browser-ready overview deck from repository facts and real tenant, owner, and admin app screenshots. | Links and claims checked against the repository. |
 
 ### One issue found and corrected
