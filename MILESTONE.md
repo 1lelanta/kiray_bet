@@ -215,3 +215,46 @@ When a favourite is removed while offline, it can reappear at the next sync
 because the local store does not retain a removal marker for later sync. This
 behavior is documented; GPS and camera support remain outside this milestone's
 scope.
+
+## Summary
+
+### UI and navigation
+- All 15 proposed screens built and reachable through `go_router`.
+- Feature-first structure with Riverpod state, freezed models and repository
+  interfaces.
+- Role-based navigation and route guards for tenant, owner and admin.
+- English and Amharic support, with rent shown in Birr.
+
+### Data and backend
+- Local persistence with Drift and SharedPreferences.
+- Node REST service for area rental statistics.
+- Firebase Authentication and Firestore, with security rules checked and
+  deployed.
+- Loading, error and empty states on the data screens.
+
+### Final features
+- Live GPS and OpenStreetMap map.
+- Camera and gallery photos.
+- AI house description generator with consent and explicit apply.
+- Side-by-side listing comparison and Browse screen cleanup.
+
+### Release and quality
+- Development and production Android flavours.
+- Branded launcher icon, splash screen and signed production release.
+- GitHub Actions CI.
+- Repository, widget-state and integration tests, including persistence after
+  restart.
+- Accessibility checks.
+
+### Pull requests per member
+
+| Member | Authored | Reviewed |
+|---|---|---|
+| Lelisa Tesfaye (1lelanta) | #1, #2, #17, #18, #19, #35, #38, #39 | #4, #8, #11, #13, #15, #20, #31, #32, #36, #37 |
+| Miruts Gebremeskel (miruts-code) | #3, #4, #5, #6, #31, #32, #33, #34, #36, #37 | #1, #7, #9, #14, #16, #17, #21, #22, #25, #26, #27 |
+| Molalign Michael (Mohamiki) | #11, #12, #28, #29, #30 | #1, #2, #38, #39 |
+| Natnael Girmay (nattygirmay-a11y) | #13, #14, #15, #16, #20, #21, #22, #23, #24 | #2, #3, #5 |
+| Lammi Abraham (kiyabr) | #7, #8, #9, #25, #26, #27 | #2, #6, #12, #18, #33, #34 |
+
+### Known limitation
+- A favourite removed while offline can reappear at the next sync.
