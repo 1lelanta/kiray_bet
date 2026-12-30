@@ -24,7 +24,8 @@ local fallback.
 ## Screens
 
 These are screenshots of the running Android app. The profile screenshot has
-its email and phone values covered before being included here.
+its email and phone values covered; report identifiers are covered in the
+moderation screenshot.
 
 | Sign in | Browse |
 |---|---|
@@ -37,6 +38,10 @@ its email and phone values covered before being included here.
 | Listing details | Profile |
 |---|---|
 | ![Kiray Bet listing details screen](assets/screenshots/photo_4_2026-12-30_18-39-35.jpg) | ![Kiray Bet profile screen with contact values covered](assets/screenshots/profile_redacted.jpg) |
+
+| Owner listing form | Admin moderation |
+|---|---|
+| ![Kiray Bet owner Add Listing form](assets/screenshots/homeowner.png) | ![Kiray Bet admin moderation screen with report identifiers covered](assets/screenshots/admin_redacted.png) |
 
 ## How the data is stored
 

@@ -295,8 +295,10 @@ scope.
   behavior still need a real-phone check. Listing image upload to remote
   storage is not implemented; picked images are local to the device.
 - Runtime Android screenshots are stored under `assets/screenshots/` and
-  linked by README. The profile image published in the docs is a copy with its
-  email and phone values covered.
+  linked by README and the presentation. The profile image published in the
+  docs has its email and phone values covered; the admin screenshot has report
+  and reporter identifiers covered. Owner Add Listing and admin moderation
+  screens are included.
 - The automated emulator workflow was updated to use Android 35 `google_apis`
   and `x86_64`; a successful GitHub Actions run after that change is still
   needed to verify the CI fix.

@@ -55,3 +55,6 @@ app.*.map.json
 
 # Unredacted profile screenshot contains personal contact details.
 /assets/screenshots/photo_5_2026-12-30_18-39-35.jpg
+
+# Unredacted moderation screenshot contains report and reporter identifiers.
+/assets/screenshots/admin.png

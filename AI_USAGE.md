@@ -123,13 +123,13 @@ the repository owner remains responsible for reviewing and explaining them.
 | `lib/features/ai/presentation/providers/ai_description_providers.dart` | Wired the real HTTP generator and local template fallback; closes the HTTP client on provider disposal. | Flutter analyzer and AI/listing-form widget tests passed. |
 | `test/features/ai/fallback_description_generator_test.dart` | Added cloud/fallback/refusal unit tests. | Focused Flutter AI tests passed. |
 | `backend/README.md` | Documented the endpoint and Render environment variable setup without a key value. | Reviewed against the backend implementation. |
-| `README.md` | Updated TA setup, feature list, architecture, and linked real app screenshots; profile contact values are covered in the documentation copy. | Commands and image paths checked against project configuration. |
+| `README.md` | Updated TA setup, feature list, architecture, and linked real app screenshots for tenant, owner, and admin flows; personal contact values and report identifiers are covered in documentation copies. | Commands and image paths checked against project configuration. |
 | `MILESTONE.md` | Added a dated current-status snapshot and marked old test results as historical. | Claims cross-checked against the current source and known command output. |
 | `PRIVACY.md` | Added a data-safety table for local, Firebase, REST, and consent-gated Gemini data flows. | Cross-checked against providers and backend behavior. |
 | `DECISIONS.md` | Recorded implementation decisions and their reasons. | Cross-checked against current app wiring. |
 | `USER_TEST.md` | Recorded team-reported exploratory actions, findings, and fixes with unrecorded participant details made explicit. | Derived from the user's reports; not represented as a controlled usability study. |
 | `.github/workflows/ci.yml` | Changed the emulator image to API 35 `google_apis` / `x86_64`. | `git diff --check` passed; a new GitHub Actions run is still required. |
-| `presentation.html` | Created a browser-ready overview deck from repository facts and the real app screenshots. | Links and claims checked against the repository. |
+| `presentation.html` | Created a browser-ready overview deck from repository facts and real tenant, owner, and admin app screenshots. | Links and claims checked against the repository. |
 
 ### One issue found and corrected
 
