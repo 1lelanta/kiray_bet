@@ -27,6 +27,11 @@ Firebase configuration is present, the app logs the initialization error and
 continues with the in-memory authentication demo. Firebase is not wired for
 web yet.
 
+The production Android config is the registered `com.kiraybet.kiray_bet` app.
+The development flavor uses the same project metadata with its `.dev` package
+identity and connects Auth and Firestore to local emulators; do not point the
+development flavor at production services.
+
 ## 3. Publish the rules
 
 ```bash

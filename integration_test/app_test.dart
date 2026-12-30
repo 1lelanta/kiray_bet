@@ -15,11 +15,16 @@ import 'package:kiray_bet/features/authentication/data/in_memory_authentication_
 import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
 import 'package:kiray_bet/features/favorites/presentation/favorites_strings.dart';
 import 'package:kiray_bet/features/listings/data/fake_photo_picker_service.dart';
+import 'package:kiray_bet/features/listings/data/cached_listing_repository.dart';
+import 'package:kiray_bet/features/listings/data/drift_listing_local_data_source.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_listing_repository.dart';
+import 'package:kiray_bet/features/listings/domain/listing.dart';
 import 'package:kiray_bet/features/listings/domain/picked_photo.dart';
+import 'package:kiray_bet/features/listings/domain/listing_repository.dart';
 import 'package:kiray_bet/features/listings/presentation/listing_strings.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/listing_data_providers.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/photo_picker_providers.dart';
+import 'package:kiray_bet/features/listings/presentation/screens/listings_screen.dart';
 import 'package:kiray_bet/features/onboarding/data/in_memory_onboarding_repository.dart';
 import 'package:kiray_bet/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:path/path.dart' as p;
@@ -31,6 +36,8 @@ void main() {
   testWidgets(
     'browse, detail, compare, create/edit a listing, and retain a favorite after restart',
     (tester) async {
+      tester.testTextInput.register();
+      addTearDown(tester.testTextInput.unregister);
       final directory = await getApplicationDocumentsDirectory();
       final databaseFile = File(
         p.join(
@@ -48,7 +55,15 @@ void main() {
         email: 'tenant@kiray.demo',
         password: InMemoryAuthenticationRepository.demoPassword,
       );
-      final listings = InMemoryListingRepository();
+      final remoteListings = InMemoryListingRepository();
+      AppDatabase? initialDatabase;
+      ListingRepository listingsFor(
+        AppDatabase database, {
+        bool offline = false,
+      }) => CachedListingRepository(
+        remote: offline ? _UnavailableListingRepository() : remoteListings,
+        cache: DriftListingLocalDataSource(database.cachedListingsDao),
+      );
       final picker = FakePhotoPickerService(
         galleryResults: const [
           PhotoPickerResult.selected(
@@ -76,7 +91,9 @@ void main() {
               onboardingRepositoryProvider.overrideWithValue(
                 InMemoryOnboardingRepository(hasSeenOnboarding: true),
               ),
-              listingRepositoryProvider.overrideWithValue(listings),
+              listingRepositoryProvider.overrideWithValue(
+                listingsFor(database, offline: database != initialDatabase),
+              ),
               photoPickerServiceProvider.overrideWithValue(picker),
             ],
             child: const KirayBetApp(),
@@ -86,10 +103,11 @@ void main() {
       }
 
       var database = openDatabase();
+      initialDatabase = database;
       await pumpApp(database);
 
       // Browse and open the listing detail page.
-      expect(find.text(ListingStrings.browse), findsOneWidget);
+      expect(find.byType(ListingsScreen), findsOneWidget);
       final firstListing = demoListings.first;
       await tester.tap(find.text(firstListing.title).first);
       await tester.pumpAndSettle();
@@ -123,6 +141,7 @@ void main() {
             email: 'owner@kiray.demo',
             password: InMemoryAuthenticationRepository.demoPassword,
           );
+      container.read(appRouterProvider).go(RoutePaths.myListings);
       await tester.pumpAndSettle();
       await tester.tap(find.text(ListingStrings.add));
       await tester.pumpAndSettle();
@@ -140,18 +159,39 @@ void main() {
         ListingStrings.address,
         'Bole Atlas, Addis Ababa',
       );
+      await _enterField(tester, ListingStrings.latitude, '8.995');
+      await _enterField(tester, ListingStrings.longitude, '38.789');
       final galleryButton = find.byKey(Key(ListingStrings.chooseFromGallery));
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
       await tester.ensureVisible(galleryButton);
+      await tester.pumpAndSettle();
       await tester.tap(galleryButton);
       await tester.pumpAndSettle();
+      expect(find.text('${ListingStrings.photos}: 1'), findsOneWidget);
       final saveButton = find.byKey(Key(ListingStrings.saveListing));
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
       await tester.ensureVisible(saveButton);
+      await tester.pumpAndSettle();
       await tester.tap(saveButton);
       await tester.pumpAndSettle();
-      expect(find.text('Integration listing'), findsOneWidget);
+      expect(
+        (await remoteListings.getAllListings()).any(
+          (listing) => listing.title == 'Integration listing',
+        ),
+        isTrue,
+      );
+      final createdTitle = find.text('Integration listing');
+      await tester.scrollUntilVisible(
+        createdTitle,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(createdTitle, findsOneWidget);
 
       // Edit that listing through the owner screen.
-      await tester.tap(find.text('Integration listing').first);
+      await tester.tap(createdTitle.first);
       await tester.pumpAndSettle();
       await _enterField(
         tester,
@@ -161,7 +201,13 @@ void main() {
       await tester.ensureVisible(saveButton);
       await tester.tap(saveButton);
       await tester.pumpAndSettle();
-      expect(find.text('Integration listing edited'), findsOneWidget);
+      final editedTitle = find.text('Integration listing edited');
+      await tester.scrollUntilVisible(
+        editedTitle,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(editedTitle, findsOneWidget);
 
       // Simulate an app restart: dispose the old scope and database, reopen the
       // same real SQLite file, and pump a fresh scope with a unique key.
@@ -175,6 +221,13 @@ void main() {
         password: InMemoryAuthenticationRepository.demoPassword,
       );
       await pumpApp(database);
+      final persistedTitle = find.text('Integration listing edited');
+      await tester.scrollUntilVisible(
+        persistedTitle,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(persistedTitle, findsOneWidget);
       container = ProviderScope.containerOf(
         tester.element(find.byType(KirayBetApp)),
       );
@@ -191,6 +244,32 @@ void main() {
       expect((await auth.restoreSession())?.id, DemoIds.tenant);
     },
   );
+}
+
+class _UnavailableListingRepository implements ListingRepository {
+  StateError get _unavailable => StateError('Remote listings are offline.');
+
+  @override
+  Future<List<Listing>> getAllListings() async => throw _unavailable;
+
+  @override
+  Future<Listing?> getListingById(String id) async => throw _unavailable;
+
+  @override
+  Future<List<Listing>> getListingsByOwner(String ownerId) async =>
+      throw _unavailable;
+
+  @override
+  Future<void> addListing(Listing listing) async => throw _unavailable;
+
+  @override
+  Future<void> updateListing(Listing listing) async => throw _unavailable;
+
+  @override
+  Future<Listing> updateListingStatus(
+    String listingId,
+    ListingStatus status,
+  ) async => throw _unavailable;
 }
 
 Future<void> _enterField(

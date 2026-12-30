@@ -820,6 +820,7 @@ class ListingDescriptionField extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       TextFormField(
+        key: Key(ListingStrings.description),
         controller: controller,
         onChanged: (_) => onChanged?.call(),
         minLines: 3,

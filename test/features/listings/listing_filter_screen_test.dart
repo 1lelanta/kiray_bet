@@ -2,10 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiray_bet/features/listings/domain/listing_filter.dart';
+import 'package:kiray_bet/features/listings/presentation/listing_strings.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/listing_providers.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listing_filter_screen.dart';
 
 void main() {
+  testWidgets('sub-city label stays visible with no filter selected', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: ListingFilterScreen())),
+    );
+
+    final subCityField = tester.widget<DropdownButtonFormField<String>>(
+      find.byType(DropdownButtonFormField<String>).first,
+    );
+
+    expect(
+      subCityField.decoration.floatingLabelBehavior,
+      FloatingLabelBehavior.always,
+    );
+    expect(find.text(ListingStrings.subCity), findsOneWidget);
+  });
+
   testWidgets('restores previously applied filter values', (tester) async {
     final container = ProviderContainer();
 

@@ -9,10 +9,16 @@ import '../listing_strings.dart';
 import '../widgets/listing_photo.dart';
 
 class ListingCard extends StatelessWidget {
-  const ListingCard({super.key, required this.listing, this.trailing});
+  const ListingCard({
+    super.key,
+    required this.listing,
+    this.trailing,
+    this.distanceKm,
+  });
 
   final Listing listing;
   final Widget? trailing;
+  final double? distanceKm;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +62,11 @@ class ListingCard extends StatelessWidget {
                     Text(
                       '${L10n.localizedSubCity(listing.subCity)} · ${L10n.localizedNeighbourhood(listing.neighbourhood)}',
                     ),
+                    if (distanceKm != null)
+                      Text(
+                        ListingStrings.distanceAway(distanceKm!),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     Text(
                       '${listing.bedrooms} ${ListingStrings.bedroomCount} · ${listing.bathrooms} ${ListingStrings.bathroomCount}',
                     ),

@@ -1,9 +1,9 @@
 # Checking the Firestore security rules
 
-The rules in `firestore.rules` cannot be covered by `flutter test`. Check them
-by hand in the Firebase console (*Firestore → Rules → Rules playground*) after
-every change, and once before the final submission. Create the three demo
-accounts first (see `docs/firebase-setup.md`) and copy their UIDs.
+The emulator suite runs the automated checks in `rules_test/`, including the
+Reports `get` and `list` cases below. Run it with `cd rules_test && npm ci &&
+npm test` after changing rules. The table remains a manual Rules Playground
+checklist for the remaining rules.
 
 Each row is one playground request. "Allowed" and "Denied" are the expected
 results.
@@ -31,6 +31,9 @@ results.
 | 19 | update `/reports/r1` changing only `resolved` | admin | Allowed |
 | 20 | update `/reports/r1` changing only `resolved` | the reporter | Denied |
 | 21 | get `/reports/r1` | an unrelated user | Denied |
+| 21a | list `/reports` with `reporterId` = own UID | reporter | Allowed |
+| 21b | list `/reports` without a reporter filter | reporter | Denied |
+| 21c | list `/reports` | admin | Allowed |
 | 22 | write `/users/<tenant UID>/favorites/bole-01` | the tenant | Allowed |
 | 23 | write `/users/<tenant UID>/favorites/bole-01` | the owner | Denied |
 | 24 | get `/somethingElse/x` | anyone | Denied |

@@ -18,7 +18,9 @@ import '../providers/location_providers.dart';
 import '../widgets/listing_card.dart';
 
 class ListingMapScreen extends ConsumerStatefulWidget {
-  const ListingMapScreen({super.key});
+  const ListingMapScreen({super.key, this.mapController});
+
+  final MapController? mapController;
 
   @override
   ConsumerState<ListingMapScreen> createState() => _ListingMapScreenState();
@@ -27,11 +29,14 @@ class ListingMapScreen extends ConsumerStatefulWidget {
 class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
   static const LatLng _addisAbabaCenter = LatLng(8.995, 38.789);
 
-  final MapController _mapController = MapController();
+  late final MapController _mapController =
+      widget.mapController ?? MapController();
 
   String? _area;
-  LatLng? _currentLocation;
+  LatLng? _searchCenter;
+  _MapCenterSource? _searchCenterSource;
   bool _isGettingLocation = false;
+  bool _isChoosingLocation = false;
   bool _mapReady = false;
 
   @override
@@ -47,9 +52,10 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
         },
         errorMessage: ListingStrings.error,
         dataBuilder: (all) {
-          final listings = _area == null
+          final areaListings = _area == null
               ? all
               : all.where((item) => item.subCity == _area).toList();
+          final listings = _orderedByDistance(areaListings);
 
           return Column(
             spacing: 12,
@@ -78,7 +84,7 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                     ),
                   ],
                   onChanged: (value) {
-                    setState(() => _area = value);
+                    _selectArea(value, all);
                   },
                 ),
               ),
@@ -96,11 +102,18 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                       options: MapOptions(
                         initialCenter: _addisAbabaCenter,
                         initialZoom: 11.5,
+                        onTap: (_, point) {
+                          if (!_isChoosingLocation) return;
+                          _selectManualLocation(point);
+                        },
                         onMapReady: () {
                           _mapReady = true;
 
-                          if (_currentLocation != null) {
-                            _mapController.move(_currentLocation!, 15);
+                          if (_searchCenter != null) {
+                            _mapController.move(
+                              _searchCenter!,
+                              _zoomForCenterSource(_searchCenterSource),
+                            );
                           }
                         },
                       ),
@@ -125,6 +138,15 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                                   height: 52,
                                   child: GestureDetector(
                                     onTap: () {
+                                      if (_isChoosingLocation) {
+                                        _selectManualLocation(
+                                          LatLng(
+                                            listing.latitude,
+                                            listing.longitude,
+                                          ),
+                                        );
+                                        return;
+                                      }
                                       context.push(
                                         RoutePaths.listingDetailPath(
                                           listing.id,
@@ -143,13 +165,20 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                                     ),
                                   ),
                                 ),
-                            if (_currentLocation != null)
+                            if (_searchCenter != null)
                               Marker(
-                                point: _currentLocation!,
+                                point: _searchCenter!,
                                 width: 44,
                                 height: 44,
                                 child: Icon(
-                                  Icons.my_location,
+                                  switch (_searchCenterSource) {
+                                    _MapCenterSource.device =>
+                                      Icons.my_location,
+                                    _MapCenterSource.manual => Icons.place,
+                                    _MapCenterSource.area =>
+                                      Icons.location_city,
+                                    null => Icons.place,
+                                  },
                                   size: 32,
                                   color: Theme.of(context).colorScheme.tertiary,
                                 ),
@@ -166,26 +195,47 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    key: const ValueKey('map-near-me-button'),
-                    onPressed: _isGettingLocation ? null : _useCurrentLocation,
-                    icon: _isGettingLocation
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.my_location),
-                    label: Text(ListingStrings.nearMe),
-                  ),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    OutlinedButton.icon(
+                      key: const ValueKey('map-near-me-button'),
+                      onPressed: _isGettingLocation
+                          ? null
+                          : _useCurrentLocation,
+                      icon: _isGettingLocation
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.my_location),
+                      label: Text(ListingStrings.nearMe),
+                    ),
+                    OutlinedButton.icon(
+                      key: const ValueKey('map-choose-location-button'),
+                      onPressed: () => setState(
+                        () => _isChoosingLocation = !_isChoosingLocation,
+                      ),
+                      icon: Icon(
+                        _isChoosingLocation
+                            ? Icons.close
+                            : Icons.place_outlined,
+                      ),
+                      label: Text(
+                        _isChoosingLocation
+                            ? ListingStrings.cancelLocationSelection
+                            : ListingStrings.chooseLocationOnMap,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              if (_isChoosingLocation)
+                Text(ListingStrings.tapMapToChooseLocation),
               Expanded(
                 child: listings.isEmpty
                     ? SingleChildScrollView(
@@ -197,7 +247,12 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
                     : ListView.separated(
                         itemCount: listings.length,
                         itemBuilder: (context, index) {
-                          return ListingCard(listing: listings[index]);
+                          final listing = listings[index];
+                          final distanceKm = _distanceFromSearchCenter(listing);
+                          return ListingCard(
+                            listing: listing,
+                            distanceKm: distanceKm,
+                          );
                         },
                         separatorBuilder: (context, index) =>
                             const SizedBox(height: 12),
@@ -211,11 +266,91 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
   }
 
   bool _hasValidCoordinates(Listing listing) {
-    return listing.latitude >= -90 &&
+    return listing.latitude.isFinite &&
+        listing.longitude.isFinite &&
+        (listing.latitude != 0 || listing.longitude != 0) &&
+        listing.latitude >= -90 &&
         listing.latitude <= 90 &&
         listing.longitude >= -180 &&
         listing.longitude <= 180;
   }
+
+  List<Listing> _orderedByDistance(List<Listing> listings) {
+    final center = _searchCenter;
+    if (center == null) return listings;
+
+    final ordered = [...listings];
+    ordered.sort((left, right) {
+      final leftDistance = _distanceFromSearchCenter(left) ?? double.infinity;
+      final rightDistance = _distanceFromSearchCenter(right) ?? double.infinity;
+      return leftDistance.compareTo(rightDistance);
+    });
+    return ordered;
+  }
+
+  double? _distanceFromSearchCenter(Listing listing) {
+    final center = _searchCenter;
+    if (center == null || !_hasValidCoordinates(listing)) return null;
+    return const Distance().as(
+      LengthUnit.Kilometer,
+      center,
+      LatLng(listing.latitude, listing.longitude),
+    );
+  }
+
+  LatLng? _areaCenter(String area, List<Listing> listings) {
+    final coordinates = listings
+        .where(
+          (listing) => listing.subCity == area && _hasValidCoordinates(listing),
+        )
+        .toList();
+    if (coordinates.isEmpty) return null;
+
+    final latitude = coordinates.fold<double>(
+      0,
+      (total, listing) => total + listing.latitude,
+    );
+    final longitude = coordinates.fold<double>(
+      0,
+      (total, listing) => total + listing.longitude,
+    );
+    return LatLng(
+      latitude / coordinates.length,
+      longitude / coordinates.length,
+    );
+  }
+
+  void _selectArea(String? area, List<Listing> listings) {
+    final center = area == null ? null : _areaCenter(area, listings);
+    setState(() {
+      _area = area;
+      _searchCenter = center;
+      _searchCenterSource = center == null ? null : _MapCenterSource.area;
+      _isChoosingLocation = false;
+    });
+
+    _moveMap(center ?? _addisAbabaCenter, area == null ? 11.5 : 13.5);
+  }
+
+  void _selectManualLocation(LatLng point) {
+    setState(() {
+      _area = null;
+      _searchCenter = point;
+      _searchCenterSource = _MapCenterSource.manual;
+      _isChoosingLocation = false;
+    });
+    _moveMap(point, 15);
+  }
+
+  void _moveMap(LatLng point, double zoom) {
+    if (_mapReady) _mapController.move(point, zoom);
+  }
+
+  double _zoomForCenterSource(_MapCenterSource? source) => switch (source) {
+    _MapCenterSource.device || _MapCenterSource.manual => 15,
+    _MapCenterSource.area => 13.5,
+    null => 11.5,
+  };
 
   Future<void> _useCurrentLocation() async {
     setState(() => _isGettingLocation = true);
@@ -279,11 +414,13 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
   void _focusOnLocation(LocationCoordinates coordinates) {
     final location = LatLng(coordinates.latitude, coordinates.longitude);
 
-    setState(() => _currentLocation = location);
-
-    if (_mapReady) {
-      _mapController.move(location, 15);
-    }
+    setState(() {
+      _area = null;
+      _searchCenter = location;
+      _searchCenterSource = _MapCenterSource.device;
+      _isChoosingLocation = false;
+    });
+    _moveMap(location, 15);
   }
 
   void _showLocationMessage(String message, {SnackBarAction? action}) {
@@ -291,3 +428,5 @@ class _ListingMapScreenState extends ConsumerState<ListingMapScreen> {
         .showSnackBar(SnackBar(content: Text(message), action: action));
   }
 }
+
+enum _MapCenterSource { device, manual, area }

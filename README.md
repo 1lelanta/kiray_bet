@@ -39,7 +39,7 @@ passes them to the app as provider overrides.
 
 ## Requirements
 
-- **Flutter 3.47.7** is the course toolchain. The current local test run used Flutter 3.50.4 stable.
+- **Flutter 3.47.7** is the course toolchain. The validation commands below were run with Flutter 3.47.7.
 - An emulator, simulator or phone. Use an Android emulator for the REST service (see below).
 - **Node 18 or newer** only if you want to run the REST service yourself.
 - Internet access: the app talks to the group's Firebase project.
@@ -95,14 +95,18 @@ owner account. The UID is specific to the configured project.
 
 ```bash
 flutter pub get
+find lib test -name '*.dart' ! -name '*.g.dart' ! -name '*.freezed.dart' -print0 | xargs -0 dart format --output=none --set-exit-if-changed
 flutter analyze --fatal-infos
 flutter test --coverage
+flutter test integration_test/app_test.dart --flavor development --dart-define=FLAVOUR=development
 cd backend && npm test
+cd ../rules_test && npm ci && npm test
+cd .. && flutter build apk --release --flavor production --dart-define=FLAVOUR=production --dart-define=API_BASE_URL=https://kiray-bet-vtb7.onrender.com
 ```
 
 - Drift tests use the SQLite library on the host. Linux requires `libsqlite3-dev` (available through `sudo apt install libsqlite3-dev`); Windows requires `sqlite3.dll` on `PATH`; macOS includes the library.
 - Generated files (`*.g.dart`, `*.freezed.dart`) are committed. Model or database-table changes use `dart run build_runner build --delete-conflicting-outputs`.
-- Firestore rules are manually validated using the cases in `docs/firestore-rules-checks.md`.
+- Firestore Reports `get` and `list` rules have automated emulator tests in `rules_test/`; remaining rule cases are in `docs/firestore-rules-checks.md`.
 
 ## Project structure
 
@@ -142,7 +146,7 @@ Each feature has `domain/` (models and repository contracts), `data/`
 
 ## Limitations
 
-- Live GPS, camera and gallery uploads, and an AI description generator are not implemented (final submission). Listing photos are placeholders.
+- Live GPS and real camera/gallery uploads are not implemented. AI listing descriptions use a consent-gated generator with preview and explicit apply. Listing photos remain placeholders.
 - A favourite removed while offline comes back at the next sync.
 - A user who opens the app offline with no cached profile appears signed out until the connection returns.
 - Notification settings do not deliver notifications.

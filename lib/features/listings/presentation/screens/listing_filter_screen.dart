@@ -59,7 +59,10 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
           DropdownButtonFormField<String>(
             isExpanded: true,
             initialValue: _subCity,
-            decoration: InputDecoration(labelText: ListingStrings.subCity),
+            decoration: InputDecoration(
+              labelText: ListingStrings.subCity,
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+            ),
             items: [
               DropdownMenuItem(value: null, child: Text(ListingStrings.any)),
               ...subCities.map(

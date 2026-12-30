@@ -55,11 +55,11 @@ dependencies:
   geolocator: ^14.2.0
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
+  integration_test:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:
-    sdk: flutter
-  integration_test:
     sdk: flutter
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.8
