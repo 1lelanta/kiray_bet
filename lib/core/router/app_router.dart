@@ -234,6 +234,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, shell) => AppShell(navigationShell: shell),
         branches: [
           StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.listingMap,
+                name: RouteNames.listingMap,
+                builder: (context, state) => ListingMapScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
             navigatorKey: _shellNavigatorKey,
             routes: [
               GoRoute(
@@ -275,15 +284,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     ],
                   ),
                 ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: RoutePaths.listingMap,
-                name: RouteNames.listingMap,
-                builder: (context, state) => ListingMapScreen(),
               ),
             ],
           ),

@@ -23,11 +23,28 @@ import 'features/profile/presentation/providers/app_settings_provider.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Resolve this before opening services so an unsafe production URL fails
+  // immediately with a clear configuration error.
+  final apiBaseUrl = AppConfig.apiBaseUrl;
   final prefs = await SharedPreferences.getInstance();
   final database = AppDatabase();
 
   // Without a Firebase configuration this is null and the app runs in memory.
   final firebase = await initializeFirebase();
+  if (firebase != null && AppConfig.usesFirebaseEmulators) {
+    debugPrint(
+      'Using Firebase Auth emulator at '
+      '${AppConfig.firebaseEmulatorHost}:${AppConfig.firebaseAuthEmulatorPort}',
+    );
+    firebase.auth.useAuthEmulator(
+      AppConfig.firebaseEmulatorHost,
+      AppConfig.firebaseAuthEmulatorPort,
+    );
+    firebase.firestore.useFirestoreEmulator(
+      AppConfig.firebaseEmulatorHost,
+      AppConfig.firebaseFirestoreEmulatorPort,
+    );
+  }
   if (firebase != null && kDebugMode && AppConfig.seedFirestore) {
     try {
       final count = await seedListingsIfEmpty(
@@ -64,7 +81,7 @@ Future<void> bootstrap() async {
         areaStatsRepositoryProvider.overrideWithValue(
           HttpAreaStatsRepository(
             client: http.Client(),
-            baseUrl: AppConfig.apiBaseUrl,
+            baseUrl: apiBaseUrl,
             timeout: AppConfig.apiTimeout,
           ),
         ),

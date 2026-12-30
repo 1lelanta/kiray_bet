@@ -30,6 +30,7 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
+**/node_modules/
 /build/
 /coverage/
 
@@ -44,5 +45,16 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Android release signing material (keep outside version control)
+/android/key.properties
+*.jks
+*.keystore
+
 # Widget Preview related
 .widget_preview/
+
+# Unredacted profile screenshot contains personal contact details.
+/assets/screenshots/photo_5_2026-12-30_18-39-35.jpg
+
+# Unredacted moderation screenshot contains report and reporter identifiers.
+/assets/screenshots/admin.png

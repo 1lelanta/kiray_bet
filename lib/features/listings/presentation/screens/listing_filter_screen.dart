@@ -55,10 +55,17 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
     return AppScaffold(
       title: ListingStrings.filter,
       body: ListView(
+        // Floating labels paint above the input's outline. Keep the first
+        // field below the viewport edge so its label is not clipped.
+        padding: const EdgeInsets.only(top: 12, bottom: 12),
         children: [
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _subCity,
-            decoration: InputDecoration(labelText: ListingStrings.subCity),
+            decoration: InputDecoration(
+              labelText: ListingStrings.subCity,
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+            ),
             items: [
               DropdownMenuItem(value: null, child: Text(ListingStrings.any)),
               ...subCities.map(
@@ -93,6 +100,7 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<int>(
+            isExpanded: true,
             initialValue: _bedrooms,
             decoration: InputDecoration(labelText: ListingStrings.bedrooms),
             items: [
@@ -104,6 +112,7 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<ListingSortOrder>(
+            isExpanded: true,
             initialValue: _sort,
             items: [
               DropdownMenuItem(

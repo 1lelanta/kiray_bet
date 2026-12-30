@@ -5,6 +5,7 @@ import 'package:kiray_bet/features/ai/domain/description_generator.dart';
 import 'package:kiray_bet/features/ai/presentation/ai_strings.dart';
 import 'package:kiray_bet/features/ai/presentation/providers/ai_description_providers.dart';
 import 'package:kiray_bet/features/ai/presentation/widgets/description_suggestion_button.dart';
+import 'package:kiray_bet/features/listings/domain/listing_draft_values.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listing_form_screen.dart';
 
 class _FakeDescriptionGenerator implements DescriptionGenerator {

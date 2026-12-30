@@ -1,5 +1,10 @@
 # Kiray Bet — Milestone 1
 
+> **Current-status note (30 December 2026):** This file preserves the
+> Milestone 1 and Milestone 2 records below as historical snapshots. The
+> current final-submission snapshot is at the end; older test counts and
+> "not done" lists are not claims about the current tree.
+
 ## 1. What is done
 
 All 15 screens from `PROPOSAL.md` exist, are reachable through `go_router`, and run on in-memory data.
@@ -30,7 +35,7 @@ Extra route: `/onboarding`.
 
 **Language and currency.** English and Amharic, switched from the shared language provider; rent is shown in Birr through one shared formatter.
 
-**Demo accounts** (demo-only password `Demo1234`): `tenant@kiray.demo`, `owner@kiray.demo`, `admin@kiray.demo`.
+**Demo accounts:** `tenant@kiray.demo`, `owner@kiray.demo`, and `admin@kiray.demo`. See the authorized project setup instructions for account provisioning.
 
 ## 2. What is not done
 
@@ -215,3 +220,45 @@ When a favourite is removed while offline, it can reappear at the next sync
 because the local store does not retain a removal marker for later sync. This
 behavior is documented; GPS and camera support remain outside this milestone's
 scope.
+
+
+# Final submission snapshot
+
+## Done
+
+- Flutter screens for browse, filters, listing details, favourites, viewing
+  requests, owner listing management, moderation, compare, and profile flows.
+- Riverpod state and repository interfaces; real Firebase, Drift,
+  SharedPreferences, HTTP, and photo-picker services are wired through
+  `bootstrap.dart` or their app providers. In-memory versions remain available
+  for local/demo operation and tests.
+- Development and production Android flavours, strict production HTTPS REST
+  configuration, Firebase emulator settings, launcher/splash branding, and
+  release-signing validation.
+- Map markers use listing IDs for details navigation. Map location search
+  supports device location, manual map-point selection, and sub-city filtering.
+- AI description UI requires consent before a remote call and explicit Apply
+  before replacing form text. The backend proxy and local-template fallback are
+  implemented in source.
+- Compare flow, Browse controls, and tests for core data and UI flows.
+
+## PR authorship and review record
+
+| Member | Authored | Reviewed |
+|---|---|---|
+| Lelisa Tesfaye (1lelanta) | #1, #2, #17, #18, #19, #35, #38, #39 | #4, #8, #11, #13, #15, #20, #31, #32, #36, #37 |
+| Miruts Gebremeskel (miruts-code) | #3, #4, #5, #6, #31, #32, #33, #34, #36, #37 | #1, #7, #9, #14, #16, #17, #21, #22, #25, #26, #27 |
+| Molalign Michael (Mohamiki) | #11, #12, #28, #29, #30 | #1, #2, #38, #39 |
+| Natnael Girmay (nattygirmay-a11y) | #13, #14, #15, #16, #20, #21, #22, #23, #24 | #2, #3, #5 |
+| Lammi Abraham (kiyabr) | #7, #8, #9, #25, #26, #27 | #2, #6, #12, #18, #33, #34 |
+
+
+## Self-score against the recorded mini-rubric
+
+| Rubric area | Self-score | Evidence |
+|---|---:|---|
+| Local persistence across restarts | 2 / 2 | Drift-backed listing/favourite persistence and restart coverage exist in the app and test suite. |
+| REST/Firebase repository boundaries and UI states | 2 / 2 | Repository interfaces, real service wiring, and loading/error/empty states are present in source. |
+| Data and flow tests | 2 / 2 | Historical suite runs are recorded above; focused AI/form and backend checks passed during the latest implementation work. |
+| TA setup instructions | 1 / 1 | README now documents Flutter 3.47.7, development emulator services, and app launch commands. |
+| **Total (oral check excluded)** | **7 / 7** | 

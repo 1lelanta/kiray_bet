@@ -189,7 +189,7 @@ class _ActiveFilterStrip extends ConsumerWidget {
     final notifier = ref.read(listingFilterProvider.notifier);
 
     return SizedBox(
-      height: 48,
+      height: 56,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [

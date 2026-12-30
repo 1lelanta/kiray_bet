@@ -27,6 +27,11 @@ Firebase configuration is present, the app logs the initialization error and
 continues with the in-memory authentication demo. Firebase is not wired for
 web yet.
 
+The production Android config is the registered `com.kiraybet.kiray_bet` app.
+The development flavor uses the same project metadata with its `.dev` package
+identity and connects Auth and Firestore to local emulators; do not point the
+development flavor at production services.
+
 ## 3. Publish the rules
 
 ```bash
@@ -42,15 +47,15 @@ Without Firebase configuration, the app uses the seeded in-memory demo
 accounts. With Firebase configured, create the tenant and owner accounts once
 through the app's *Create account* screen. The admin must be created by hand:
 
-| Account | Password | How |
-|---|---|---|
-| `tenant@kiray.demo` | `demo1234` | App: *Create account*, role Tenant |
-| `owner@kiray.demo` | `demo1234` | App: *Create account*, role Owner |
-| `admin@kiray.demo` | `demo123` | Firebase console (admins cannot self-register) |
+| Account | How |
+|---|---|
+| Tenant | Create through the app or Auth emulator. |
+| Owner | Create through the app or Auth emulator. |
+| Admin | An authorized Firebase operator provisions this account. |
 
 **Admin account (by hand):**
 
-1. *Authentication → Users → Add user*: `admin@kiray.demo` / `Demo1234`. Copy the *User UID*.
+1. *Authentication → Users → Add user*: create the admin account using credentials supplied privately by the authorized project owner. Copy the *User UID*.
 2. *Firestore → Start collection* `users` → document ID = that UID, with the fields
    `name` (string) `Demo Admin`, `email` (string) `admin@kiray.demo`,
    `phone` (string) `+251900000003`, `role` (string) `admin`,
@@ -71,8 +76,9 @@ created there but not from the app.
 
 - A user who is signed in but opens the app without a connection and without a
   cached profile is shown as signed out until the connection is back.
-- The rules for listings and viewing requests are intentionally open only for
-  the prototype. Do not deploy them for real users; PR-16 must add role-based
-  access before that data is stored in Firebase.
+- The current Firestore rules include role-aware checks for the app's
+  collections and have emulator tests under `rules_test/`. Review rule changes
+  and run those tests before deployment; prototype rules are not a substitute
+  for a production security review.
 - Test rule changes in the Firebase console's *Rules playground* before
   deployment.

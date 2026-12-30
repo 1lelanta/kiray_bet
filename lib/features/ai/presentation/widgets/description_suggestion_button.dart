@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../listings/presentation/screens/listing_form_screen.dart';
+import '../../../listings/domain/listing_draft_values.dart';
 import '../../domain/description_generator.dart';
 import '../ai_strings.dart';
 import '../providers/ai_description_providers.dart';

@@ -139,61 +139,139 @@ class _ComparisonTable extends StatelessWidget {
       ),
     ];
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowHeight: 72,
-          dataRowMinHeight: 52,
-          dataRowMaxHeight: 92,
-          columnSpacing: 20,
-          columns: [
-            DataColumn(
-              label: Text(
-                CompareStrings.property,
-                style: theme.textTheme.titleSmall,
-              ),
-            ),
-            for (final listing in listings)
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 620) {
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              for (var index = 0; index < listings.length; index++) ...[
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => context.push(
+                            RoutePaths.listingDetailPath(listings[index].id),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 16,
+                                  child: Text('${index + 1}'),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    L10n.localizedListingTitle(listings[index]),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(
+                                          color: theme.colorScheme.primary,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                ),
+                                const Icon(Icons.open_in_new, size: 18),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Divider(height: 24),
+                        for (final (label, cells) in rows) ...[
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                  width: 112,
+                                  child: Text(
+                                    label,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(child: cells[index]),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ],
+          );
+        }
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: DataTable(
+            headingRowHeight: 72,
+            dataRowMinHeight: 52,
+            dataRowMaxHeight: 92,
+            columnSpacing: 20,
+            columns: [
               DataColumn(
-                label: SizedBox(
-                  width: 150,
-                  child: InkWell(
-                    onTap: () =>
-                        context.push(RoutePaths.listingDetailPath(listing.id)),
-                    child: Text(
-                      L10n.localizedListingTitle(listing),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                        decoration: TextDecoration.underline,
+                label: Text(
+                  CompareStrings.property,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              for (final listing in listings)
+                DataColumn(
+                  label: SizedBox(
+                    width: 150,
+                    child: InkWell(
+                      onTap: () => context.push(
+                        RoutePaths.listingDetailPath(listing.id),
+                      ),
+                      child: Text(
+                        L10n.localizedListingTitle(listing),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
-          rows: [
-            for (final (label, cells) in rows)
-              DataRow(
-                cells: [
-                  DataCell(
-                    Text(
-                      label,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+            ],
+            rows: [
+              for (final (label, cells) in rows)
+                DataRow(
+                  cells: [
+                    DataCell(
+                      Text(
+                        label,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                  for (final cell in cells)
-                    DataCell(SizedBox(width: 150, child: cell)),
-                ],
-              ),
-          ],
-        ),
-      ),
+                    for (final cell in cells)
+                      DataCell(SizedBox(width: 150, child: cell)),
+                  ],
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

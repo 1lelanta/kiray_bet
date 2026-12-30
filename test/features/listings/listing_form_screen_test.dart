@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kiray_bet/core/constants/demo_ids.dart';
+import 'package:kiray_bet/features/ai/domain/description_generator.dart';
+import 'package:kiray_bet/features/ai/presentation/providers/ai_description_providers.dart';
 import 'package:kiray_bet/features/listings/data/fake_photo_picker_service.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_listing_repository.dart';
 import 'package:kiray_bet/features/listings/domain/picked_photo.dart';
@@ -27,6 +29,26 @@ FakePhotoPickerService _fakePhotoPicker() {
       ),
     ],
   );
+}
+
+class _CapturingDescriptionGenerator implements DescriptionGenerator {
+  DescriptionInput? lastInput;
+  int callCount = 0;
+
+  @override
+  bool get sendsDataOffDevice => false;
+
+  @override
+  Future<GeneratedDescription> generate(DescriptionInput input) async {
+    lastInput = input;
+    callCount++;
+    return GeneratedDescription(
+      text: 'Generated listing description.',
+      source: DescriptionSource.offlineTemplate,
+      model: 'test-local',
+      generatedAt: DateTime.utc(2026, 12, 30),
+    );
+  }
 }
 
 void main() {
@@ -70,6 +92,71 @@ void main() {
     expect(latitudeField.controller?.text, '9.01');
     expect(longitudeField.controller?.text, '38.76');
     expect(locationService.getCurrentLocationCalls, 1);
+  });
+
+  testWidgets('GPS coordinates are saved on a new listing', (tester) async {
+    _setTallTestViewport(tester);
+    final repository = InMemoryListingRepository(initialListings: const []);
+    final locationService = FakeLocationService(
+      results: [
+        LocationResult.success(
+          LocationCoordinates(latitude: 9.01, longitude: 38.76),
+        ),
+      ],
+    );
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.push('/add'),
+              child: const Text('Open add form'),
+            ),
+          ),
+        ),
+        GoRoute(path: '/add', builder: (context, state) => ListingFormScreen()),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+          listingRepositoryProvider.overrideWith((ref) => repository),
+          photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+          locationServiceProvider.overrideWith((ref) => locationService),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.tap(find.text('Open add form'));
+    await tester.pumpAndSettle();
+
+    await _fillRequiredFields(tester);
+    final gpsButton = find.byKey(
+      const ValueKey('form-use-current-location-button'),
+    );
+    await _scrollTo(tester, gpsButton);
+    await tester.tap(gpsButton);
+    await tester.pumpAndSettle();
+
+    final addPhotoButton = find.byKey(Key(ListingStrings.chooseFromGallery));
+    await _scrollTo(tester, addPhotoButton);
+    await tester.tap(addPhotoButton);
+    await tester.pumpAndSettle();
+    expect(find.text('${ListingStrings.photos}: 1'), findsOneWidget);
+
+    final saveButton = find.byKey(Key(ListingStrings.saveListing));
+    await _scrollToBottom(tester);
+    await _tapVisibleTop(tester, saveButton);
+    await tester.pumpAndSettle();
+
+    final saved = (await repository.getAllListings()).single;
+    expect(saved.latitude, 9.01);
+    expect(saved.longitude, 38.76);
   });
 
   testWidgets('GPS permission denial keeps manual coordinate entry available', (
@@ -313,10 +400,99 @@ void main() {
     expect(find.text(ListingStrings.status), findsOneWidget);
   });
 
+  testWidgets('Add and Edit forms draft from listing values and apply on tap', (
+    tester,
+  ) async {
+    final amenity = ListingStrings.availableAmenities.first;
+
+    for (final listingId in <String?>[null, 'bole-02']) {
+      final generator = _CapturingDescriptionGenerator();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
+            listingRepositoryProvider.overrideWith(
+              (ref) => InMemoryListingRepository(),
+            ),
+            descriptionGeneratorProvider.overrideWithValue(generator),
+            photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+          ],
+          child: MaterialApp(home: ListingFormScreen(listingId: listingId)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final draftButton = find.byKey(const Key('ai-draft-description-button'));
+      await _scrollTo(tester, draftButton);
+      expect(draftButton, findsOneWidget);
+
+      await _enterField(tester, ListingStrings.monthlyRent, '27000');
+      await _enterField(tester, ListingStrings.bedrooms, '3');
+      await _enterField(tester, ListingStrings.bathrooms, '2');
+      await _enterField(tester, ListingStrings.neighbourhood, 'Bole Atlas');
+
+      final amenityChip = find.widgetWithText(FilterChip, amenity);
+      await tester.scrollUntilVisible(
+        amenityChip,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(amenityChip);
+
+      await _scrollTo(tester, draftButton);
+      await tester.tap(draftButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('ai-generate-button')));
+      await tester.pumpAndSettle();
+
+      expect(generator.callCount, 1);
+      expect(generator.lastInput?.subCity, 'Bole');
+      expect(generator.lastInput?.neighbourhood, 'Bole Atlas');
+      expect(generator.lastInput?.rentBirr, 27000);
+      expect(generator.lastInput?.bedrooms, 3);
+      expect(generator.lastInput?.bathrooms, 2);
+      if (listingId == null) {
+        expect(generator.lastInput?.amenities, contains(amenity));
+      } else {
+        expect(
+          generator.lastInput?.amenities,
+          containsAll(['Water', 'Electricity']),
+        );
+      }
+
+      expect(
+        tester
+            .widgetList<TextFormField>(find.byType(TextFormField))
+            .elementAt(1)
+            .controller
+            ?.text,
+        isNot('Generated listing description.'),
+      );
+      await tester.tap(find.byKey(const Key('ai-apply-button')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widgetList<TextFormField>(find.byType(TextFormField))
+            .elementAt(1)
+            .controller
+            ?.text,
+        'Generated listing description.',
+      );
+    }
+  });
+
   testWidgets('saving an edit refreshes the listing detail data', (
     tester,
   ) async {
+    _setTallTestViewport(tester);
     final repository = InMemoryListingRepository();
+    final locationService = FakeLocationService(
+      results: [
+        LocationResult.success(
+          LocationCoordinates(latitude: 9.01, longitude: 38.76),
+        ),
+      ],
+    );
 
     final router = GoRouter(
       initialLocation: '/listings/bole-02/edit',
@@ -344,6 +520,7 @@ void main() {
           currentOwnerIdProvider.overrideWith((ref) => DemoIds.owner),
           listingRepositoryProvider.overrideWith((ref) => repository),
           photoPickerServiceProvider.overrideWithValue(_fakePhotoPicker()),
+          locationServiceProvider.overrideWith((ref) => locationService),
         ],
         child: MaterialApp.router(routerConfig: router),
       ),
@@ -358,12 +535,16 @@ void main() {
       'Updated listing title',
     );
 
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    final gpsButton = find.byKey(
+      const ValueKey('form-use-current-location-button'),
+    );
+    await _scrollTo(tester, gpsButton);
+    await tester.tap(gpsButton);
     await tester.pumpAndSettle();
 
+    final saveButton = find.byKey(Key(ListingStrings.saveListing));
     await _scrollToBottom(tester);
-
-    await tester.tap(find.byKey(Key(ListingStrings.saveListing)));
+    await _tapVisibleTop(tester, saveButton);
     await tester.pumpAndSettle();
 
     expect(find.text('Updated listing title'), findsOneWidget);
@@ -372,6 +553,9 @@ void main() {
       (await repository.getListingById('bole-02'))?.title,
       'Updated listing title',
     );
+    final saved = await repository.getListingById('bole-02');
+    expect(saved?.latitude, 9.01);
+    expect(saved?.longitude, 38.76);
   });
 
   testWidgets('owner cannot edit another owner listing', (tester) async {
@@ -393,6 +577,18 @@ void main() {
     expect(find.text(ListingStrings.signInRequired), findsOneWidget);
     expect(find.text(ListingStrings.saveListing), findsNothing);
   });
+}
+
+void _setTallTestViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 1000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+Future<void> _tapVisibleTop(WidgetTester tester, Finder finder) async {
+  final rect = tester.getRect(finder);
+  await tester.tapAt(rect.topCenter + const Offset(0, 8));
 }
 
 Future<void> _fillRequiredFields(WidgetTester tester) async {

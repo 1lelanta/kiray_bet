@@ -117,3 +117,111 @@ describe('HTTP API', () => {
     assert.equal(response.status, 204);
   });
 });
+
+describe('description generation endpoint', () => {
+  async function withServer(options, run) {
+    const server = createApp(options);
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const base = `http://127.0.0.1:${server.address().port}`;
+    try {
+      await run(base);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  }
+
+  const validBody = {
+    instruction: 'client instructions are ignored by the server',
+    language: 'en',
+    data: {
+      subCity: 'Bole',
+      neighbourhood: 'Bole Atlas',
+      monthlyRentBirr: 32000,
+      bedrooms: 2,
+      bathrooms: 1,
+      amenities: ['Water', 'Parking'],
+    },
+  };
+
+  it('validates and forwards listing details, returning the generated draft', async () => {
+    let captured;
+    await withServer({
+      generateDescription: async (input) => {
+        captured = input;
+        return { description: 'A two-bedroom home in Bole Atlas.', model: 'test-model' };
+      },
+    }, async (base) => {
+      const response = await fetch(`${base}/api/generate-description`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validBody),
+      });
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), {
+        description: 'A two-bedroom home in Bole Atlas.',
+        model: 'test-model',
+      });
+    });
+    assert.deepEqual(captured, {
+      language: 'en',
+      data: {
+        subCity: 'Bole',
+        neighbourhood: 'Bole Atlas',
+        monthlyRentBirr: 32000,
+        bedrooms: 2,
+        bathrooms: 1,
+        amenities: ['Water', 'Parking'],
+      },
+    });
+  });
+
+  it('rejects malformed and empty listing data before calling the generator', async () => {
+    let calls = 0;
+    await withServer({ generateDescription: async () => { calls++; return {}; } }, async (base) => {
+      for (const data of [null, {}, { bedrooms: 'two' }]) {
+        const response = await fetch(`${base}/api/generate-description`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ data }),
+        });
+        assert.equal(response.status, 400);
+        assert.equal((await response.json()).error.code, 'invalid_request');
+      }
+    });
+    assert.equal(calls, 0);
+  });
+
+  it('returns a safe refusal response', async () => {
+    await withServer({
+      generateDescription: async () => ({ refused: true }),
+    }, async (base) => {
+      const response = await fetch(`${base}/api/generate-description`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validBody),
+      });
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), { status: 'refused', refused: true });
+    });
+  });
+
+  it('reports missing server configuration without exposing credentials', async () => {
+    await withServer({
+      generateDescription: async () => {
+        const error = new Error('do not leak the provider key');
+        error.code = 'not_configured';
+        throw error;
+      },
+    }, async (base) => {
+      const response = await fetch(`${base}/api/generate-description`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validBody),
+      });
+      assert.equal(response.status, 503);
+      assert.deepEqual(await response.json(), {
+        error: { code: 'not_configured', message: 'Description generation is not configured.' },
+      });
+    });
+  });
+});

@@ -180,6 +180,10 @@ void main() {
       find.text(AuthenticationStrings.moderationUnavailable),
       findsOneWidget,
     );
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountSettingsScreen), findsOneWidget);
   });
 
   testWidgets('signed-out users get no shortcuts and a Sign in entry', (

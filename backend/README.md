@@ -1,8 +1,8 @@
 # Kiray Bet area statistics service
 
-A very small REST service that returns the average monthly rent for an area
-and a number of bedrooms. The Flutter app shows it on the listing details
-screen ("Average rent in this area").
+A small REST service that returns average area rent and proxies rental listing
+description requests to Gemini. The Gemini key stays on this server and must
+never be added to Flutter, Git, or a checked-in config file.
 
 The figures in `data/area-stats.json` are **illustrative sample data** for the
 course project, not real market figures. The service has no dependencies:
@@ -31,6 +31,38 @@ https://your-service.example.com is only a placeholder, not a working backend ad
 | `GET /health` | `200 {"status":"ok"}` |
 | `GET /api/area-stats?subCity=&neighbourhood=&bedrooms=` | `200 {"count": n, "data": [...]}`. Every filter is optional; no match gives an empty list. `400` when `bedrooms` is not a whole number from 1 to 10. |
 | `GET /api/area-stats/{neighbourhood}/{bedrooms}` | `200` with one statistic, or `404 {"error": {"code": "not_found", ...}}` |
+| `POST /api/generate-description` | Validates listing details and returns `{"description": "...", "model": "..."}`. A provider refusal is returned as `{"status":"refused","refused":true}`. |
+
+The description endpoint reads `GEMINI_API_KEY` from the server environment.
+If it is absent, the endpoint returns `503`; the Flutter app then uses its
+offline description template. `GEMINI_MODEL` is optional and defaults to
+`gemini-3.8-flash`. The app asks for consent before sending listing details to
+the backend.
+
+### Set the Gemini key on Render
+
+In the Render dashboard, open the deployed Kiray Bet backend service, choose
+**Environment**, then add:
+
+| Key | Value |
+|---|---|
+| `GEMINI_API_KEY` | Paste your Google AI Studio Gemini API key here |
+| `GEMINI_MODEL` | `gemini-3.8-flash` (optional; this is the default) |
+
+Save the environment changes to restart/redeploy the service. Do not put the
+key in `backend/`, `firebase_options.dart`, a `--dart-define`, or a Flutter
+build command. For local development, set `GEMINI_API_KEY` in the shell
+environment before running `npm start`; no `.env` file is loaded by this
+service.
+
+Try the endpoint without a real key by sending a request to your own local
+server only after setting the environment variable:
+
+```bash
+curl -X POST http://localhost:8080/api/generate-description \
+  -H 'Content-Type: application/json' \
+  -d '{"language":"en","data":{"subCity":"Bole","neighbourhood":"Bole Atlas","monthlyRentBirr":32000,"bedrooms":2,"bathrooms":1,"amenities":["Water","Parking"]}}'
+```
 
 A statistic looks like this:
 

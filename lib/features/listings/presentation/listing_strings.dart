@@ -193,6 +193,18 @@ abstract final class ListingStrings {
   static String get map => L10n.text('listing.map', "Map");
   static String get selectedArea =>
       L10n.text('listing.selectedArea', "Selected area");
+  static String get chooseLocationOnMap =>
+      L10n.text('listing.chooseLocationOnMap', "Choose location on map");
+  static String get cancelLocationSelection =>
+      L10n.text('listing.cancelLocationSelection', "Cancel location selection");
+  static String get tapMapToChooseLocation => L10n.text(
+    'listing.tapMapToChooseLocation',
+    "Tap the map to choose a location.",
+  );
+  static String distanceAway(double distanceKm) => L10n.text(
+    'listing.distanceAway',
+    "{distance} km away",
+  ).replaceAll('{distance}', distanceKm.toStringAsFixed(1));
   static String get nearMeLater =>
       L10n.text('listing.nearMeLater', "Near me (coming later)");
   static List<String> get availableAmenities => L10n.list(

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiray_bet/core/constants/demo_ids.dart';
@@ -6,14 +9,21 @@ import 'package:kiray_bet/core/theme/app_theme.dart';
 import 'package:kiray_bet/features/authentication/data/in_memory_authentication_repository.dart';
 import 'package:kiray_bet/features/authentication/presentation/providers/authentication_providers.dart';
 import 'package:kiray_bet/features/authentication/presentation/screens/login_screen.dart';
+import 'package:kiray_bet/features/authentication/presentation/screens/registration_screen.dart';
 import 'package:kiray_bet/features/compare/presentation/compare_strings.dart';
+import 'package:kiray_bet/features/compare/presentation/screens/compare_result_screen.dart';
+import 'package:kiray_bet/features/compare/presentation/screens/compare_selection_screen.dart';
 import 'package:kiray_bet/features/favorites/presentation/favorites_strings.dart';
+import 'package:kiray_bet/features/favorites/presentation/screens/favorites_screen.dart';
 import 'package:kiray_bet/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_listing_repository.dart';
 import 'package:kiray_bet/features/listings/data/in_memory_viewing_request_repository.dart';
 import 'package:kiray_bet/features/listings/presentation/listing_strings.dart';
 import 'package:kiray_bet/features/listings/presentation/providers/listing_data_providers.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listing_map_screen.dart';
+import 'package:kiray_bet/features/listings/presentation/screens/listing_detail_screen.dart';
+import 'package:kiray_bet/features/listings/presentation/screens/listing_filter_screen.dart';
+import 'package:kiray_bet/features/listings/presentation/screens/listing_form_screen.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/listings_screen.dart';
 import 'package:kiray_bet/features/listings/presentation/screens/viewing_requests_screen.dart';
 import 'package:kiray_bet/features/listings/presentation/widgets/listing_photo.dart';
@@ -22,6 +32,9 @@ import 'package:kiray_bet/features/onboarding/presentation/screens/onboarding_sc
 import 'package:kiray_bet/features/profile/presentation/profile_strings.dart';
 import 'package:kiray_bet/features/profile/presentation/screens/account_settings_screen.dart';
 import 'package:kiray_bet/features/profile/presentation/screens/profile_details_screen.dart';
+import 'package:kiray_bet/features/profile/presentation/screens/my_listings_screen.dart';
+import 'package:kiray_bet/features/report/presentation/screens/moderation_screen.dart';
+import 'package:kiray_bet/features/report/presentation/screens/report_scam_screen.dart';
 
 Future<void> _pumpWithTheme(
   WidgetTester tester,
@@ -286,4 +299,171 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets(
+    'main screens fit 360px and 900px at normal and 2.0x text scale',
+    (tester) async {
+      final tenant = InMemoryAuthenticationRepository();
+      final owner = InMemoryAuthenticationRepository();
+      final admin = InMemoryAuthenticationRepository();
+      await tenant.signIn(
+        email: 'tenant@kiray.demo',
+        password: InMemoryAuthenticationRepository.demoPassword,
+      );
+      await owner.signIn(
+        email: 'owner@kiray.demo',
+        password: InMemoryAuthenticationRepository.demoPassword,
+      );
+      await admin.signIn(
+        email: 'admin@kiray.demo',
+        password: InMemoryAuthenticationRepository.demoPassword,
+      );
+
+      final screens = <(String, Widget, InMemoryAuthenticationRepository)>[
+        ('Login', const LoginScreen(), tenant),
+        ('Registration', const RegistrationScreen(), tenant),
+        ('Browse', const ListingsScreen(), tenant),
+        ('Map', const ListingMapScreen(), tenant),
+        (
+          'Detail',
+          ListingDetailScreen(listingId: demoListings.first.id),
+          tenant,
+        ),
+        ('Filter', const ListingFilterScreen(), tenant),
+        ('Create listing', const ListingFormScreen(), owner),
+        (
+          'Edit listing',
+          ListingFormScreen(listingId: demoListings.first.id),
+          owner,
+        ),
+        ('My listings', const MyListingsScreen(), owner),
+        ('Viewing requests', const ViewingRequestsScreen(), tenant),
+        ('Favorites', const FavoritesScreen(), tenant),
+        ('Compare selection', const CompareSelectionScreen(), tenant),
+        ('Compare result', const CompareResultScreen(), tenant),
+        ('Settings', const AccountSettingsScreen(), tenant),
+        ('Profile', const ProfileDetailsScreen(), tenant),
+        ('Moderation', const ModerationScreen(), admin),
+        (
+          'Report listing',
+          ReportScamScreen(listingId: demoListings.first.id),
+          tenant,
+        ),
+      ];
+
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final width in [360.0, 900.0]) {
+        tester.view.physicalSize = Size(width, 900);
+        for (final textScale in [1.0, 2.0]) {
+          for (final (name, screen, authRepo) in screens) {
+            await tester.pumpWidget(const SizedBox.shrink());
+            await _pumpWithTheme(
+              tester,
+              screen,
+              textScale: textScale,
+              authRepo: authRepo,
+            );
+            final layoutError = tester.takeException();
+            expect(
+              layoutError,
+              isNull,
+              reason:
+                  '$name at $width px and text scale $textScale: $layoutError',
+            );
+          }
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'screen tap targets are labeled and text contrast passes in light and dark themes',
+    (tester) async {
+      final tenant = InMemoryAuthenticationRepository();
+      final owner = InMemoryAuthenticationRepository();
+      final admin = InMemoryAuthenticationRepository();
+      await tenant.signIn(
+        email: 'tenant@kiray.demo',
+        password: InMemoryAuthenticationRepository.demoPassword,
+      );
+      await owner.signIn(
+        email: 'owner@kiray.demo',
+        password: InMemoryAuthenticationRepository.demoPassword,
+      );
+      await admin.signIn(
+        email: 'admin@kiray.demo',
+        password: InMemoryAuthenticationRepository.demoPassword,
+      );
+
+      final screens = <(String, Widget, InMemoryAuthenticationRepository)>[
+        ('Login', const LoginScreen(), tenant),
+        ('Registration', const RegistrationScreen(), tenant),
+        ('Browse', const ListingsScreen(), tenant),
+        ('Map', const ListingMapScreen(), tenant),
+        (
+          'Detail',
+          ListingDetailScreen(listingId: demoListings.first.id),
+          tenant,
+        ),
+        ('Filter', const ListingFilterScreen(), tenant),
+        ('Create listing', const ListingFormScreen(), owner),
+        (
+          'Edit listing',
+          ListingFormScreen(listingId: demoListings.first.id),
+          owner,
+        ),
+        ('My listings', const MyListingsScreen(), owner),
+        ('Viewing requests', const ViewingRequestsScreen(), tenant),
+        ('Favorites', const FavoritesScreen(), tenant),
+        ('Compare selection', const CompareSelectionScreen(), tenant),
+        ('Compare result', const CompareResultScreen(), tenant),
+        ('Settings', const AccountSettingsScreen(), tenant),
+        ('Profile', const ProfileDetailsScreen(), tenant),
+        ('Moderation', const ModerationScreen(), admin),
+        (
+          'Report listing',
+          ReportScamScreen(listingId: demoListings.first.id),
+          tenant,
+        ),
+      ];
+
+      final semantics = tester.ensureSemantics();
+      const pathProviderChannel = MethodChannel(
+        'plugins.flutter.io/path_provider',
+      );
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            pathProviderChannel,
+            (_) async => Directory.systemTemp.path,
+          );
+      try {
+        for (final theme in [AppTheme.light, AppTheme.dark]) {
+          for (final (name, screen, authRepo) in screens) {
+            await tester.pumpWidget(const SizedBox.shrink());
+            await _pumpWithTheme(
+              tester,
+              screen,
+              theme: theme,
+              authRepo: authRepo,
+            );
+            await expectLater(
+              tester,
+              meetsGuideline(labeledTapTargetGuideline),
+              reason: '$name in ${theme.brightness.name} theme',
+            );
+            await expectLater(
+              tester,
+              meetsGuideline(textContrastGuideline),
+              reason: '$name in ${theme.brightness.name} theme',
+            );
+          }
+        }
+      } finally {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(pathProviderChannel, null);
+        semantics.dispose();
+      }
+    },
+  );
 }
