@@ -37,7 +37,10 @@ test('listing photos are readable and only the owner can upload images', async (
   const uploaded = await assertSucceeds(
     uploadBytes(ref(owner, path), bytes, { contentType: 'image/jpeg' }),
   );
-  assert.deepEqual(await assertSucceeds(getBytes(uploaded.ref)), bytes);
+  const downloaded = new Uint8Array(
+    await assertSucceeds(getBytes(uploaded.ref)),
+  );
+  assert.deepEqual(downloaded, bytes);
   await assertFails(
     uploadBytes(ref(otherOwner, path), bytes, { contentType: 'image/jpeg' }),
   );
