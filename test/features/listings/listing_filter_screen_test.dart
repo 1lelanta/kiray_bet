@@ -10,6 +10,10 @@ void main() {
   testWidgets('sub-city label stays visible with no filter selected', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(
       const ProviderScope(child: MaterialApp(home: ListingFilterScreen())),
     );
@@ -23,6 +27,11 @@ void main() {
       FloatingLabelBehavior.always,
     );
     expect(find.text(ListingStrings.subCity), findsOneWidget);
+    final labelTop = tester.getTopLeft(find.text(ListingStrings.subCity)).dy;
+    final fieldTop = tester
+        .getTopLeft(find.byType(DropdownButtonFormField<String>).first)
+        .dy;
+    expect(labelTop, greaterThan(fieldTop));
   });
 
   testWidgets('restores previously applied filter values', (tester) async {

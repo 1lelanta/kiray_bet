@@ -55,6 +55,9 @@ class _ListingFilterScreenState extends ConsumerState<ListingFilterScreen> {
     return AppScaffold(
       title: ListingStrings.filter,
       body: ListView(
+        // Floating labels paint above the input's outline. Keep the first
+        // field below the viewport edge so its label is not clipped.
+        padding: const EdgeInsets.only(top: 12, bottom: 12),
         children: [
           DropdownButtonFormField<String>(
             isExpanded: true,
